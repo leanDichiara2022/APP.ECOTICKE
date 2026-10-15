@@ -1,0 +1,21 @@
+{
+  "name": "EcoTicke",
+  "short_name": "EcoTicke",
+  "description": "Envío de facturas y remitos por WhatsApp",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#139b2d",
+  "icons": [
+    {
+      "src": "/images/TickECO-icon-white.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/TickECO-icon-white.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

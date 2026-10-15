@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/TickECO-icon-white.png">
+  <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png">
+  <meta name="theme-color" content="#139b2d">
+  <meta name="robots" content="noindex, nofollow">
   <title data-i18n="title">Panel de Tickets</title>
-  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/main.css?v=1.1" />
   <style>
     .hidden { display: none; }
     .preview-box {
@@ -27,21 +32,32 @@
       object-fit: contain;
     }
     .preview-actions { margin-top: 8px; }
+    .small-note { font-size: 0.9em; color:#666; }
 
-    #adBanner {
-      margin-top: 18px;
-      width: 100%;
-      max-width: 980px;
-      height: 90px;
-      border-radius: 6px;
+    .radio-doc-label {
       display: flex;
       align-items: center;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.2rem;
+      background: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 2px solid #ccc;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      flex: 1 1 auto;
       justify-content: center;
-      background: #f7f7f7;
-      border: 1px dashed #ddd;
+      text-align: center;
     }
-
-    .small-note { font-size: 0.9em; color:#666; }
+    @media(max-width: 600px) {
+      .radio-doc-label {
+        font-size: 1rem;
+        padding: 8px 10px;
+      }
+      .radio-doc-label input {
+        transform: scale(1.2) !important;
+      }
+    }
   </style>
 
   <meta http-equiv="Cache-Control" content="no-store" />
@@ -55,22 +71,40 @@
         <h1 data-i18n="main_heading">Panel de Envío de Tickets</h1>
       </div>
 
-      <div class="language-selector">
-        <label for="language" data-i18n="language_label">Idioma:</label>
-        <select id="language">
-          <option value="es">Español</option>
-          <option value="en">English</option>
-          <option value="pt">Português</option>
-        </select>
-        <button type="button" class="logout-button" onclick="logout()" data-i18n="logout_button">Cerrar sesión</button>
+      <div class="header-buttons-container">
+        <div class="header-row">
+           <label for="language" data-i18n="language_label">Idioma:</label>
+           <select id="language">
+             <option value="es">Español</option>
+             <option value="en">English</option>
+             <option value="pt">Português</option>
+           </select>
+           <button type="button" class="btn config-button" style="flex:1;" onclick="window.location.href='/configuracion.html'">Configuración</button>
+           <button type="button" class="btn logout-button" style="flex:1;" onclick="logout()" data-i18n="logout_button">Cerrar sesión</button>
+        </div>
+        <div class="header-row">
+           <button type="button" class="btn btn-sorteos" onclick="window.location.href='/sorteos.html'">🎁 Sorteos</button>
+           <button type="button" class="btn btn-videos" onclick="window.location.href='/videos.html'">🎥 Videos</button>
+        </div>
       </div>
     </header>
 
     <main>
+      <!-- INFO TICKECO DESKTOP -->
+      <div style="background: #e6f4ea; border: 2px solid #139b2d; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: center;">
+        <h3 style="margin-top: 0; color: #139b2d;">🖥️ Versión de Escritorio Necesaria</h3>
+        <p style="margin: 0; color: #333; font-size: 1rem;">La versión Web sirve para que el dueño vea las estadísticas, configure el negocio, cargue el logo o mande mensajes manuales. Para 'atajar' las impresiones de tu sistema de facturación, <b>SÍ o SÍ tenés que descargar un pequeño programa instalador en esa computadora</b> (un archivo .exe para Windows).</p>
+        
+        <div style="margin-top: 15px; padding: 10px; background: #fff; border-left: 4px solid #0284c7; text-align: left;">
+          <h4 style="margin: 0 0 5px 0; color: #0284c7;">¿Tenés más de una caja de cobro?</h4>
+          <p style="margin: 0; font-size: 0.9rem; color: #555;">Pensá en un kiosco grande o un minisupermercado: cada caja/computadora tiene su propia ticketera física conectada por USB o red. Si querés que la Caja 1, la Caja 2 y la Caja 3 atajen los tickets de sus propios clientes, el programa debe estar instalado y abierto en segundo plano en cada una de las computadoras. Lo bueno es que todas las computadoras van a estar conectadas a la misma cuenta web del negocio, compartiendo la misma base de datos de clientes y contactos guardados.</p>
+        </div>
+      </div>
+
       <section class="upload-section">
-        <form id="fileForm" enctype="multipart/form-data" novalidate>
-          <label for="archivo" class="file-label">Seleccionar archivo:</label>
-          <input type="file" id="archivo" name="archivo" accept="*/*" />
+        <form id="fileForm" enctype="multipart/form-data" novalidate style="border:2px dashed #139b2d; padding:20px; border-radius:8px; background:#f4fcf6; text-align:center;">
+          <label for="archivo" class="file-label" style="font-size:1.2rem; font-weight:bold; color:#139b2d; display:block; margin-bottom:10px;">📂 Subir Documento Existente:</label>
+          <input type="file" id="archivo" name="archivo" accept="*/*" style="font-size:1rem; cursor:pointer;" />
         </form>
 
         <p class="small-note">Podés subir cualquier archivo. Si no es PDF, lo convertimos si lo solicitás.</p>
@@ -81,36 +115,102 @@
           <div id="uploadedPreviewInner"></div>
         </div>
 
-        <section class="template-section" style="margin-top:18px;">
-          <h2 data-i18n="template_heading">Elegir Plantilla</h2>
-
-          <div class="template-options">
-            <label for="templateSelect" data-i18n="template_label">Selecciona una plantilla predefinida:</label>
-            <select id="templateSelect">
-              <option value="">-- Seleccionar --</option>
-              <option value="factura_detallada">Detallada</option>
-              <option value="factura_simple">Simple</option>
-              <option value="factura_editable">Editable</option>
-              <option value="pdf_template_2">PDF Template 2</option>
-            </select>
+        <section class="document-section" style="width: 100%; max-width: 100%; box-sizing: border-box; margin-top:18px; padding: 15px; border: 2px dashed #139b2d; border-radius: 8px; background: #fdfdfd; overflow: hidden;">
+          <h3 style="color: #139b2d; margin-bottom: 10px;">🛡️ Generar Comprobante</h3>
+          
+          <div style="display:flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; justify-content: center;">
+            <label class="radio-doc-label">
+              <input type="radio" name="docType" value="afip" id="radioAfip" style="margin-right: 10px; transform: scale(1.5);" />
+              Factura Electrónica AFIP
+            </label>
+            <label class="radio-doc-label">
+              <input type="radio" name="docType" value="remito" id="radioRemito" style="margin-right: 10px; transform: scale(1.5);" />
+              Remito X (común)
+            </label>
           </div>
 
-          <div class="upload-template" style="margin-top:8px;">
-            <label for="customTemplate" class="file-label" data-i18n="template_custom_label">O subir tu propia plantilla:</label>
-            <input type="file" id="customTemplate" name="customTemplate" accept=".html,.pdf,.htm" />
-          </div>
+          <div id="billingControls" class="hidden" style="border-top: 1px solid #ddd; padding-top: 20px;">
+            <p class="small-note" style="color:#d9534f; margin-bottom:10px;">Si generas un comprobante aquí, el sistema construirá el PDF automáticamente.</p>
+            
+            <div id="afipOptions" class="hidden">
+              <div class="input-group">
+                <label>Tipo de Comprobante AFIP:</label>
+                <select id="billType">
+                  <option value="C">Factura C</option>
+                  <option value="A">Factura A</option>
+                </select>
+              </div>
+            </div>
 
-          <div class="preview-actions">
-            <button id="previewTemplateBtn" type="button" class="btn-preview">Vista previa</button>
-          </div>
+            <div class="input-group" style="margin-top:15px;">
+              <label>DNI/CUIT:</label>
+              <input type="text" id="clientDoc" maxlength="11" placeholder="Opcional (Obligatorio para Factura A)" />
+            </div>
+            
+            <div class="input-group" style="margin-top:8px;">
+              <label>Razón Social:</label>
+              <input type="text" id="clientRazonSocial" placeholder="Obligatorio si usas CUIT" />
+            </div>
+            
+            <div class="input-group" style="margin-top:8px;">
+              <label>Nombre Completo:</label>
+              <input type="text" id="clientFullName" placeholder="Nombre completo del cliente" />
+            </div>
 
-          <div id="templatePreview" class="preview-box hidden" style="margin-top:8px;">
-            <div id="templatePreviewInner"></div>
+            <hr style="margin: 15px 0; border: none; border-top: 1px solid #ccc;">
+
+            <h4 style="margin-bottom:8px;">Lista de Productos</h4>
+            <div id="productsList">
+               <!-- Filas dinámicas -->
+            </div>
+            <button type="button" id="addProductBtn" class="btn" style="background:#139b2d; border-color:#139b2d; margin-top:8px; display:inline-block; width:auto; padding: 6px 12px; font-size: 0.9em;">➕ Añadir Producto</button>
+
+            <hr style="margin: 15px 0; border: none; border-top: 1px solid #ccc;">
+            
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap;">
+               <div style="display:flex; flex-direction:column; gap:8px;">
+                  <label style="display:block; cursor:pointer;">
+                     <input type="checkbox" id="applyIva" /> 🧾 Aplicar IVA (+21%)
+                  </label>
+
+                  <div style="display:flex; gap:10px; align-items:center;">
+                     <label style="color:#139b2d; font-weight:bold;">🟩 Descuento (%):</label>
+                     <input type="number" id="customDiscount" placeholder="Ej: 10" min="0" max="100" style="width:70px; border:1px solid #139b2d; border-radius:4px; padding:4px;" />
+                  </div>
+
+                  <div style="display:flex; gap:10px; align-items:center;">
+                     <label style="color:#0275d8; font-weight:bold;">🟦 Recargo (%):</label>
+                     <input type="number" id="customSurcharge" placeholder="Ej: 15" min="0" max="100" style="width:70px; border:1px solid #0275d8; border-radius:4px; padding:4px;" />
+                  </div>
+
+                  <div style="display:flex; gap:10px; align-items:center;">
+                     <label style="color:#8b5cf6; font-weight:bold;">🟪 Pago en Cuotas:</label>
+                     <select id="customInstallments" style="border:1px solid #8b5cf6; border-radius:4px; padding:4px; color:#8b5cf6; font-weight:bold;">
+                        <option value="1">1 pago</option>
+                        <option value="2">2 cuotas</option>
+                        <option value="3">3 cuotas</option>
+                        <option value="6">6 cuotas</option>
+                        <option value="8">8 cuotas</option>
+                        <option value="12">12 cuotas</option>
+                        <option value="18">18 cuotas</option>
+                        <option value="24">24 cuotas</option>
+                        <option value="36">36 cuotas</option>
+                     </select>
+                  </div>
+               </div>
+               <div style="text-align: right; min-width: 150px; margin-top:10px;">
+                  <p style="margin:0; color:#555;">Subtotal: <b id="subtotalDisplay">$ 0,00</b></p>
+                  <p style="margin:0; color:#139b2d;" id="discountRow" class="hidden">Desc: <b id="discountDisplay">-$ 0,00</b></p>
+                  <p style="margin:0; color:#0275d8;" id="surchargeRow" class="hidden">Recargo: <b id="surchargeDisplay">+$ 0,00</b></p>
+                  <p style="margin:0; color:#555;" id="ivaRow" class="hidden">IVA: <b id="ivaDisplay">+$ 0,00</b></p>
+                  <h3 style="margin:5px 0 0 0; color:#139b2d;">Total: <b id="totalDisplay">$ 0,00</b></h3>
+                  <p style="margin:5px 0 0 0; color:#8b5cf6; font-weight:bold;" id="installmentsRow" class="hidden"></p>
+               </div>
+            </div>
           </div>
         </section>
-      </section>
 
-      <section class="send-ticket-section" style="margin-top:18px;">
+      <section class="send-ticket-section" style="width: 100%; max-width: 100%; box-sizing: border-box; margin-top:18px; border:2px dashed #139b2d; padding:20px; border-radius:8px; background:#f4fcf6; overflow: hidden;">
         <div class="input-group">
           <label for="countryCode" data-i18n="label_country">Código País:</label>
           <select id="countryCode">
@@ -126,7 +226,7 @@
         </div>
 
         <div class="input-group" style="margin-top:8px;">
-          <label for="email" data-i18n="label_email">Correo Electrónico:</label>
+          <label for="email" data-i18n="label_email">Correo Electrónico (Opcional):</label>
           <input type="email" id="email" placeholder="cliente@correo.com" />
         </div>
 
@@ -135,45 +235,90 @@
           <textarea id="extraDetails" placeholder="Opcional..."></textarea>
         </div>
 
-        <div class="send-options" style="margin-top:12px;">
-          <button id="sendWhatsappBtn" type="button" class="send-btn">
-            <img src="/images/whatsapp.png" alt="WhatsApp" class="icon" />
+        <div class="send-options" style="margin-top:15px; display:flex; justify-content:center; gap:15px;">
+          <button id="sendWhatsappBtn" type="button" class="send-btn" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+            <img src="/images/whatsapp.png" alt="WhatsApp" class="icon" style="width:24px; height:24px;" />
             Enviar por WhatsApp
           </button>
 
-          <button id="sendEmailBtn" type="button" class="send-btn">
-            <img src="/images/mail.png" alt="Email" class="icon" />
+          <button id="sendEmailBtn" type="button" class="send-btn" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+            <img src="/images/mail.png" alt="Email" class="icon" style="width:24px; height:24px;" />
             Enviar por Email
           </button>
         </div>
 
-        <div style="margin-top:8px;">
+        <div id="printerControlBox" style="margin-top:8px;">
           <button id="detectPrinterBtn" type="button">Detectar impresora (prueba)</button>
           <span id="printerStatus" class="small-note" style="margin-left:8px;">No detectada</span>
         </div>
       </section>
 
       <section class="historial-button" style="margin-top:18px;">
-        <a href="/tickets">
+        <a href="/tickets.html">
           <button type="button" class="btn-historial" id="viewHistoryBtn" data-i18n="button_history">
             Ver Historial
           </button>
         </a>
       </section>
 
-      <div id="adBanner">
-        <span style="color:#888;">Espacio para banner publicitario</span>
-      </div>
-
     </main>
 
+    <!-- Modal Compartir -->
+    <div id="shareModal" class="modal-overlay hidden">
+      <div style="background:#fff; padding:20px; border-radius:12px; width:90%; max-width:500px; text-align:center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+        <h3 style="margin-top:0; color:#139b2d;">¡Ticket Generado!</h3>
+        <p class="small-note" style="margin-bottom:10px;">Revisá cómo quedó el documento antes de compartir.</p>
+        <div id="sharePreviewContainer" style="width:100%; height:350px; border:1px solid #ddd; border-radius:8px; margin-bottom:15px; overflow:auto; background:#f9f9f9;"></div>
+        
+        <div id="modalPhoneContainer" style="text-align: left; margin-bottom: 15px; background: #e0f2fe; padding: 15px; border-radius: 8px; border: 2px solid #0284c7;">
+          <label style="font-weight: bold; color: #0284c7; display: block; margin-bottom: 5px;">👤 Nombre Completo:</label>
+          <input type="text" id="fullName" placeholder="Ej: Juan Pérez (Opcional)" style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #0284c7; border-radius: 4px; font-size: 1.1rem; margin-bottom: 10px;">
+
+          <label style="font-weight: bold; color: #0284c7; display: block; margin-bottom: 5px;">📱 AGREGAR CELULAR (Opcional si ya está cargado):</label>
+          <div style="display: flex; align-items: center; border: 1px solid #0284c7; border-radius: 4px; overflow: hidden; margin-bottom: 10px; background: white;">
+             <span style="background: #e0f2fe; padding: 8px 12px; font-weight: bold; color: #0284c7; border-right: 1px solid #0284c7; user-select: none;">+54 9</span>
+             <input type="tel" id="modalPhoneNumber" placeholder="Ej: 2392538059 o 1123456789 (Área + Número, sin 0 y sin 15)" style="width: 100%; box-sizing: border-box; padding: 8px; border: none; font-size: 1.1rem; outline: none;">
+          </div>
+          
+          <label style="cursor: pointer; font-weight: bold; color: #333; display: flex; align-items: center;">
+            <input type="checkbox" id="saveContactCheckbox" checked style="transform: scale(1.2); margin-right: 8px;">
+            ¿Desea guardar este contacto?
+          </label>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button id="modalShareWaBtn" class="btn" style="background:#25D366; border-color:#1EBE5D;">💬 Compartir WhatsApp</button>
+          <button id="modalPrintBypassBtn" class="btn" style="background:#000000; border-color:#000000; color:white;">🖨️ Cerrar e Imprimir en Papel</button>
+          <button id="modalDownloadBtn" class="btn" style="background:#0275d8; border-color:#025aa5;">⬇️ Descargar Archivo</button>
+          <button id="modalCloseBtn" class="btn" style="background:#ccc; border-color:#999; color:#333;">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="support-section" style="width: 100%; max-width: 100%; box-sizing: border-box; margin:40px 0; padding:25px; border-radius:12px; background:#fff3e0; border:2px solid #ff9800; box-shadow:0 4px 10px rgba(0,0,0,0.1); text-align:center; overflow: hidden;">
+      <h3 style="color:#e65100; margin-bottom:15px;">¿Necesitás Ayuda o Trabajos Personalizados?</h3>
+      <p style="color:#555; margin-bottom:20px; font-size:1.1rem;">
+        Si querés hacer una consulta, tenés algún problema, querés agregar algo al programa o contratar servicios, comunícate con el desarrollador escribiendo acá un mensaje.
+      </p>
+      
+      <form id="supportForm" style="display:flex; flex-direction:column; gap:15px; max-width:500px; margin:0 auto; text-align:left;">
+        <input type="text" id="suppLocalidad" placeholder="Localidad" style="padding:10px; border:1px solid #ccc; border-radius:6px; font-size:1rem;" required />
+        <input type="email" id="suppEmail" placeholder="Tu Email" style="padding:10px; border:1px solid #ccc; border-radius:6px; font-size:1rem;" required />
+        <input type="text" id="suppCelular" placeholder="Tu Celular" style="padding:10px; border:1px solid #ccc; border-radius:6px; font-size:1rem;" required />
+        <textarea id="suppProblema" placeholder="Describe tu consulta o problema..." rows="4" style="padding:10px; border:1px solid #ccc; border-radius:6px; font-size:1rem; resize:vertical;" required></textarea>
+        
+        <button type="submit" class="btn" style="background:#ff9800; border-color:#e65100; color:#fff; font-size:1.1rem; padding:10px; font-weight:bold;">✉️ Enviar Mensaje</button>
+      </form>
+      <p id="supportMsg" style="margin-top:10px; font-weight:bold;"></p>
+    </section>
+
     <footer>
-      <p data-i18n="footer_rights">© 2025 Tu Empresa. Todos los derechos reservados.</p>
+      <p data-i18n="footer_rights">© 2025 EcoTicke. Todos los derechos reservados.</p>
     </footer>
   </div>
 
-  <script src="/scripts/scripts.js?v=2"></script>
-  <script src="/js/main.js?v=2"></script>
+  <script src="/scripts/main-extra.js?v=1.1"></script>
+  <script src="/js/main.js?v=1.1"></script>
 
   <!-- CAMBIO: BASE_URL dinámico -->
   <script>
@@ -181,6 +326,29 @@
   </script>
 
   <script>
+    function showInlineToast(msg, type = 'success') {
+      const toast = document.createElement('div');
+      toast.style.position = 'fixed';
+      toast.style.top = '20px';
+      toast.style.left = '50%';
+      toast.style.transform = 'translateX(-50%)';
+      toast.style.padding = '15px 25px';
+      toast.style.background = type === 'success' ? '#2ecc71' : '#e74c3c';
+      toast.style.color = '#fff';
+      toast.style.borderRadius = '8px';
+      toast.style.boxShadow = '0 4px 10px rgba(0,0,0,0.2)';
+      toast.style.zIndex = '9999';
+      toast.style.fontSize = '1.1rem';
+      toast.style.fontWeight = 'bold';
+      toast.innerText = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.5s ease';
+        setTimeout(() => toast.remove(), 500);
+      }, 3000);
+    }
+
     function clearElement(el) {
       while (el.firstChild) el.removeChild(el.firstChild);
     }
@@ -214,7 +382,258 @@
       container.classList.remove('hidden');
     }
 
+    function showShareModal(pdfUrl, waLink, fileType = 'application/pdf') {
+      document.getElementById('shareModal').classList.remove('hidden');
+      
+      const container = document.getElementById('sharePreviewContainer');
+      clearElement(container);
+      
+      if (pdfUrl) {
+        if (fileType.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.src = pdfUrl;
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = 'contain';
+          container.appendChild(img);
+        } else {
+          const obj = document.createElement('object');
+          obj.type = 'application/pdf';
+          obj.data = pdfUrl;
+          obj.style.width = '100%';
+          obj.style.height = '100%';
+          container.appendChild(obj);
+        }
+      }
+      
+      const dlBtn = document.getElementById('modalDownloadBtn');
+      dlBtn.onclick = () => {
+         if (!pdfUrl) return showInlineToast("❌ No hay archivo para descargar", "error");
+         const a = document.createElement('a');
+         a.href = pdfUrl;
+         a.download = pdfUrl.split('/').pop() || "documento.pdf";
+         a.click();
+      };
+
+      const waBtn = document.getElementById('modalShareWaBtn');
+      waBtn.onclick = async (e) => {
+         e.preventDefault();
+         waBtn.disabled = true;
+
+         const modalPhone = document.getElementById('modalPhoneNumber');
+         if (modalPhone && modalPhone.value.trim() !== '') {
+            let chk = modalPhone.value.replace(/\D/g, "");
+            if (chk.startsWith("0")) chk = chk.replace(/^0+/, "");
+            if (chk.length !== 10) {
+               waBtn.disabled = false;
+               return showInlineToast("El número debe tener 10 dígitos (Ej: 2392538059)", "error");
+            }
+            document.getElementById('phoneNumber').value = modalPhone.value.trim();
+         }
+
+         const fnInput = document.getElementById('fullName');
+         if (fnInput) {
+            let hiddenFn = document.getElementById('clientFullName');
+            if(!hiddenFn) {
+               hiddenFn = document.createElement('input');
+               hiddenFn.type = 'hidden';
+               hiddenFn.id = 'clientFullName';
+               document.body.appendChild(hiddenFn);
+            }
+            hiddenFn.value = fnInput.value.trim();
+         }
+
+         if (!waLink || waLink === "null") {
+            document.getElementById('shareModal').classList.add('hidden');
+            window.isUploadingFromModal = true;
+            document.getElementById('sendWhatsappBtn').click();
+            waBtn.disabled = false;
+            return;
+         }
+
+         if (navigator.share && navigator.canShare) {
+            try {
+               waBtn.textContent = "⏳ Abriendo menú...";
+               const response = await fetch(pdfUrl);
+               const blob = await response.blob();
+               const fileName = pdfUrl ? pdfUrl.split('/').pop() : "Factura.pdf";
+               const file = new File([blob], fileName || "Factura.pdf", { type: "application/pdf" });
+               
+               if (navigator.canShare({ files: [file] })) {
+                  await navigator.share({
+                     files: [file]
+                  });
+               } else {
+                  if (waLink) window.open(waLink, '_blank');
+               }
+            } catch(e) {
+               console.error("Web Share API falló", e);
+               if (waLink) window.open(waLink, '_blank');
+            } finally {
+               waBtn.textContent = "💬 Compartir WhatsApp";
+               waBtn.disabled = false;
+               document.getElementById('shareModal').classList.add('hidden');
+            }
+         } else {
+            if (waLink) window.open(waLink, '_blank');
+            waBtn.disabled = false;
+            document.getElementById('shareModal').classList.add('hidden');
+         }
+      };
+
+      const bypassBtn = document.getElementById('modalPrintBypassBtn');
+      if (bypassBtn) {
+         bypassBtn.onclick = () => {
+            if (typeof window !== 'undefined' && window.require && window.currentLocalPrintFile) {
+               const { ipcRenderer } = window.require('electron');
+               ipcRenderer.send('bypass-print', window.currentLocalPrintFile);
+               bypassBtn.textContent = "⏳ Imprimiendo...";
+               ipcRenderer.once('bypass-print-response', (event, res) => {
+                  if (res.success) {
+                     bypassBtn.textContent = "✅ Impreso en papel";
+                     setTimeout(() => document.getElementById('modalCloseBtn').click(), 1000);
+                  } else {
+                     showInlineToast("❌ Error al imprimir: " + res.error, "error");
+                     bypassBtn.textContent = "🖨️ Cerrar e Imprimir en Papel";
+                  }
+               });
+            } else if (window.currentLocalPrintFile) {
+               bypassBtn.textContent = "⏳ Imprimiendo (Web API)...";
+               fetch('http://localhost:3005/api/printer/bypass-print', {
+                 method: 'POST',
+                 headers: {
+                   'Content-Type': 'application/json'
+                 },
+                 body: JSON.stringify({ filePath: window.currentLocalPrintFile })
+               }).then(res => res.json()).then(res => {
+                  if (res.success) {
+                     bypassBtn.textContent = "✅ Impreso en papel";
+                     setTimeout(() => document.getElementById('modalCloseBtn').click(), 1000);
+                  } else {
+                     showInlineToast("❌ Error al imprimir: " + res.error, "error");
+                     bypassBtn.textContent = "🖨️ Cerrar e Imprimir en Papel";
+                  }
+               }).catch(e => {
+                  showInlineToast("❌ Error de red.", "error");
+                  bypassBtn.textContent = "🖨️ Cerrar e Imprimir en Papel";
+               });
+            } else {
+               showInlineToast("⚠️ La impresión directa en papel solo está disponible con un archivo recién capturado.", "error");
+            }
+         };
+      }
+
+      document.getElementById('modalCloseBtn').onclick = () => {
+         document.getElementById('shareModal').classList.add('hidden');
+         clearElement(document.getElementById('sharePreviewContainer'));
+         
+         // Limpiamos del spool si se canceló usando el botón cerrar
+         if (window.currentLocalPrintFile) {
+             fetch('http://localhost:3005/api/printer/delete-spool', {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json' },
+               body: JSON.stringify({ filePath: window.currentLocalPrintFile })
+             }).catch(e => console.log("Error delete-spool:", e));
+             window.currentLocalPrintFile = null;
+         }
+      };
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      if (typeof window !== 'undefined' && window.require) {
+        const { ipcRenderer } = window.require('electron');
+        ipcRenderer.on('new-print-file', (event, filePath) => {
+           window.currentLocalPrintFile = filePath;
+           
+           const fs = window.require('fs');
+           const path = window.require('path');
+           
+           // LECTURA ASINCRONA para optimizar velocidad y no bloquear la UI
+           fs.promises.readFile(filePath).then(buffer => {
+             const fileName = path.basename(filePath);
+             const ext = fileName.split('.').pop().toLowerCase();
+             let mimeType = 'application/pdf';
+             if (ext === 'png') mimeType = 'image/png';
+             else if (ext === 'jpg' || ext === 'jpeg') mimeType = 'image/jpeg';
+             else if (ext === 'doc' || ext === 'docx') mimeType = 'application/msword';
+             
+             const file = new File([buffer], fileName, { type: mimeType });
+             const dataTransfer = new DataTransfer();
+             dataTransfer.items.add(file);
+             const fileInput = document.getElementById('archivo');
+             fileInput.files = dataTransfer.files;
+             
+             // NOTA: NO DISPARAMOS EL EVENTO 'change' ACA para evitar dependencias
+             // sincronas con el servidor web (upload) antes de mostrar el emergente.
+             // El archivo se subirá solo cuando se presione "Compartir WhatsApp"
+             
+             // ABRIR DIRECTAMENTE EL RECUADRO DE VISTA PREVIA (MODAL)
+             const blobUrl = createBlobURL(file);
+             showShareModal(blobUrl, null, mimeType);
+             
+             showInlineToast("🖨️ ¡Nueva impresión detectada!", "success");
+           }).catch(e => {
+             console.error("Error leyendo archivo spool de forma asíncrona:", e);
+           });
+        });
+      } else {
+        function setupEventSource(url) {
+           console.log("Conectando a EventSource:", url);
+           const es = new EventSource(url);
+           
+           es.onmessage = async (e) => {
+              console.log("Evento recibido en main.html, abriendo modal...");
+              try {
+                const data = JSON.parse(e.data);
+                const filePath = data.filePath;
+                window.currentLocalPrintFile = filePath;
+                
+                const fetchUrl = url.includes('3005') 
+                    ? 'http://localhost:3005/api/printer/download-spool?path=' + encodeURIComponent(filePath)
+                    : '/api/printer/download-spool?path=' + encodeURIComponent(filePath);
+                
+                const response = await fetch(fetchUrl);
+                if (!response.ok) throw new Error("Error fetching file");
+                const blob = await response.blob();
+             const fileName = filePath.split('\\').pop() || filePath.split('/').pop() || 'ticket.pdf';
+             const ext = fileName.split('.').pop().toLowerCase();
+             let mimeType = 'application/pdf';
+             if (ext === 'png') mimeType = 'image/png';
+             else if (ext === 'jpg' || ext === 'jpeg') mimeType = 'image/jpeg';
+             else if (ext === 'doc' || ext === 'docx') mimeType = 'application/msword';
+             
+             const file = new File([blob], fileName, { type: mimeType });
+             const dataTransfer = new DataTransfer();
+             dataTransfer.items.add(file);
+             const fileInput = document.getElementById('archivo');
+             fileInput.files = dataTransfer.files;
+             
+             // NOTA: NO DISPARAMOS EL EVENTO 'change' ACA para evitar dependencias
+             // sincronas con el servidor web (upload) antes de mostrar el emergente.
+             
+             // ABRIR DIRECTAMENTE EL RECUADRO DE VISTA PREVIA (MODAL)
+             console.log("Archivo cargado, abriendo modal...");
+             const blobUrl = createBlobURL(file);
+             showShareModal(blobUrl, null, mimeType);
+             
+             showInlineToast("🖨️ ¡Nueva impresión detectada (Web)!", "success");
+           } catch (error) {
+             console.error("Error leyendo archivo spool desde web:", error);
+           }
+        };
+
+        es.onerror = () => {
+           if (url.includes('3005')) {
+               console.warn("Fallo conexión a localhost:3005, intentando fallback a servidor local...");
+               es.close();
+               setupEventSource('/api/printer/events');
+           }
+        };
+        return es;
+      }
+      
+      const eventSource = setupEventSource('http://localhost:3005/api/printer/events');
+    }
 
       const fileInput = document.getElementById('archivo');
       if (fileInput) {
@@ -231,53 +650,196 @@
 
       // CAMBIO: función robusta
       async function sendFileToEndpoint(url) {
-
-        const file = document.getElementById('archivo').files?.[0];
-        if (!file) return alert('⚠️ Primero seleccioná un archivo');
+        const radioAfip = document.getElementById("radioAfip");
+        const radioRemito = document.getElementById("radioRemito");
+        const isGenerated = radioAfip?.checked || radioRemito?.checked;
+        const genType = radioAfip?.checked ? 'afip' : 'remito';
 
         const phone = document.getElementById('phoneNumber').value.trim();
         const email = document.getElementById('email').value.trim();
+        
+        if (url.includes('whatsapp')) {
+           if (!phone) return showInlineToast("⚠️ Debes ingresar un número de celular", "error");
+           let checkPhone = phone.replace(/\D/g, "");
+           if (checkPhone.startsWith("0")) checkPhone = checkPhone.replace(/^0+/, "");
+           if (checkPhone.length !== 10) {
+              return showInlineToast("El número debe tener 10 dígitos (Área sin 0 + Número sin 15. Ej: 2392538059)", "error");
+           }
+        }
         const extraDetails = document.getElementById('extraDetails').value.trim();
         const country = document.getElementById('countryCode').value.trim();
 
-        const fd = new FormData();
-        fd.append('archivo', file);
-        fd.append('filename', file.name);
-        fd.append('phone', phone);
-        fd.append('countryCode', country);
-        fd.append('email', email);
-        fd.append('extra', extraDetails);
-
-        try {
-          const resp = await fetch(`${BASE_URL}${url}`, {
-            method: 'POST',
-            body: fd
+        if (isGenerated) {
+          const items = [];
+          document.querySelectorAll('.product-row').forEach(row => {
+             const detail = row.querySelector('.prod-detail').value.trim();
+             const priceRaw = row.querySelector('.prod-price').value.replace(/[^0-9,.]/g, '').replace(',', '.');
+             const price = parseFloat(priceRaw) || 0;
+             if (detail || price > 0) items.push({ detail: detail || 'Producto sin descripción', price });
           });
 
-          if (!resp.ok) {
-            return alert('❌ Error en el servidor');
+          if (items.length === 0) return showInlineToast("⚠️ Agrega al menos un producto válido.", "error");
+
+          const applyIva = document.getElementById('applyIva').checked;
+          const discountPct = parseFloat(document.getElementById('customDiscount').value) || 0;
+          const surchargePct = parseFloat(document.getElementById('customSurcharge').value) || 0;
+          const installments = parseInt(document.getElementById('customInstallments').value) || 1;
+
+          const clientDoc = document.getElementById("clientDoc").value.trim();
+          const rs = document.getElementById("clientRazonSocial").value.trim();
+          const fn = document.getElementById("clientFullName").value.trim();
+          const clientName = [rs, fn].filter(Boolean).join(" - ");
+          const billType = document.getElementById("billType").value || 'C';
+
+          if (genType === 'afip' && billType === "A" && (!clientDoc || !clientName)) {
+             return showInlineToast("⚠️ Para Factura A debes ingresar CUIT y Razón Social del cliente", "error");
           }
 
-          const data = await resp.json();
+          document.getElementById('pdfMessage').textContent = "⏳ Generando documento...";
+          document.getElementById('pdfMessage').style.color = "blue";
 
-          // link directo generado en backend
-          if (data.fileUrl) {
-            window.open(data.fileUrl, "_blank");
+          const saveContact = document.getElementById('saveContactCheckbox')?.checked || false;
+
+          const bodyData = {
+            docType: genType,
+            billType, items, applyIva, discountPct, surchargePct, installments,
+            clientDoc, clientName,
+            phone, countryCode: country, email, extra: extraDetails,
+            saveContact,
+            method: url.includes('whatsapp') ? 'whatsapp' : 'email'
+          };
+
+          try {
+            const token = localStorage.getItem("authToken");
+            const resp = await fetch('/api/afip/generar', {
+              method: 'POST',
+              headers: { 
+                "Content-Type": "application/json",
+                "Authorization": token ? `Bearer ${token}` : ""
+              },
+              body: JSON.stringify(bodyData),
+              credentials: 'include'
+            });
+
+            const data = await resp.json();
+            if (!resp.ok) {
+              document.getElementById('pdfMessage').textContent = "❌ Error: " + (data.error || "Fallo en la generación");
+              document.getElementById('pdfMessage').style.color = "red";
+              return showInlineToast('❌ Error: ' + (data.error || 'Desconocido'), "error");
+            }
+
+            document.getElementById('pdfMessage').textContent = "✅ Documento Generado Oficialmente";
+            document.getElementById('pdfMessage').style.color = "green";
+
+            if (data.whatsappLink) {
+              showShareModal(data.relativeUrl || data.fileUrl, data.whatsappLink);
+            } else if (data.success && bodyData.method === 'email') {
+              if (typeof showToast === "function") showToast("✅ Correo enviado con éxito!", "success");
+              else showInlineToast("✅ Correo enviado con éxito!", "success");
+            }
+            
+            // Limpiar todo después de enviar
+            document.getElementById('clientDoc').value = '';
+            document.getElementById('clientRazonSocial').value = '';
+            document.getElementById('clientFullName').value = '';
+            document.getElementById('productsList').innerHTML = '';
+            document.getElementById('phoneNumber').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('extraDetails').value = '';
+            updateCalculator();
+            
+          } catch(e) {
+            console.error(e);
+            showInlineToast('❌ Error al conectar con el servidor', 'error');
+          }
+          return;
+        }
+
+        const file = document.getElementById('archivo').files?.[0];
+        if (!file) return showInlineToast('⚠️ Primero seleccioná un archivo', 'error');
+
+        const fd = new FormData();
+        fd.append('archivo', file);
+
+        try {
+          document.getElementById('pdfMessage').textContent = "⏳ Subiendo archivo...";
+          const tokenUpload = localStorage.getItem("authToken");
+          const respUpload = await fetch('/api/pdf/upload', {
+            method: 'POST',
+            body: fd,
+            headers: {
+              'Authorization': tokenUpload ? `Bearer ${tokenUpload}` : ""
+            }
+          });
+
+          if (!respUpload.ok) {
+            return showInlineToast('❌ Error al subir el archivo', 'error');
           }
 
-          // enlace de WhatsApp
+          const dataUpload = await respUpload.json();
+          const filename = dataUpload.fileName;
+
+          const saveContact = document.getElementById('saveContactCheckbox')?.checked || false;
+          
+          let clientName = '';
+          const hiddenFn = document.getElementById('clientFullName');
+          if (hiddenFn) clientName = hiddenFn.value.trim();
+
+          const bodyData = {
+            filename,
+            phone,
+            countryCode: country,
+            email,
+            extra: extraDetails,
+            clientName: clientName,
+            saveContact,
+            method: url.includes('whatsapp') ? 'whatsapp' : 'email'
+          };
+
+          document.getElementById('pdfMessage').textContent = "⏳ Enviando...";
+
+          const token = localStorage.getItem("authToken");
+          const respSend = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ""
+            },
+            credentials: 'include',
+            body: JSON.stringify(bodyData)
+          });
+
+          if (!respSend.ok) {
+            return showInlineToast('❌ Error en el envío', 'error');
+          }
+
+          const data = await respSend.json();
+
           if (data.whatsappLink) {
-            window.open(data.whatsappLink, "_blank");
+            if (window.isUploadingFromModal) {
+              window.isUploadingFromModal = false;
+              document.getElementById('shareModal').classList.add('hidden');
+              window.open(data.whatsappLink, '_blank');
+            } else {
+              showShareModal(data.relativeUrl || data.pdfUrl || dataUpload.pdfUrl, data.whatsappLink);
+            }
+          } else if (data.success && bodyData.method === 'email') {
+            if (typeof showToast === "function") showToast("✅ Correo enviado con éxito!", "success");
+            else showInlineToast("✅ Correo enviado con éxito!", "success");
           }
 
-          // fallback
-          if (!data.fileUrl && !data.whatsappLink) {
-            alert('⚠️ No se recibió ningún link desde el servidor');
-          }
-
+          document.getElementById('pdfMessage').textContent = "✅ Procesado exitosamente";
+          
+          // Limpiar el formulario
+          document.getElementById('fileForm').reset();
+          document.getElementById('phoneNumber').value = '';
+          document.getElementById('email').value = '';
+          document.getElementById('extraDetails').value = '';
+          document.getElementById('uploadedPreview').classList.add('hidden');
+          
         } catch(e){
           console.error(e);
-          alert('❌ Error en el envío');
+          showInlineToast('❌ Error de conexión', 'error');
         }
       }
 
@@ -294,6 +856,210 @@
           sendFileToEndpoint('/api/send/email');
         });
       }
+
+      function formatCurrency(val) {
+         return "$ " + val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function updateCalculator() {
+         let subtotal = 0;
+         document.querySelectorAll('.prod-price').forEach(input => {
+            let rawStr = input.value.replace(/\./g, '').replace(',', '.');
+            const val = parseFloat(rawStr) || 0;
+            subtotal += val;
+         });
+
+         const applyIva = document.getElementById('applyIva').checked;
+         const discPct = parseFloat(document.getElementById('customDiscount').value) || 0;
+         const surPct = parseFloat(document.getElementById('customSurcharge').value) || 0;
+         const installments = parseInt(document.getElementById('customInstallments').value) || 1;
+
+         let discountAmount = subtotal * (discPct / 100);
+         let surchargeAmount = subtotal * (surPct / 100);
+         
+         let baseIva = subtotal - discountAmount + surchargeAmount;
+         let ivaAmount = applyIva ? (baseIva * 0.21) : 0;
+
+         let total = subtotal - discountAmount + surchargeAmount + ivaAmount;
+
+         document.getElementById('subtotalDisplay').textContent = formatCurrency(subtotal);
+         
+         const dRow = document.getElementById('discountRow');
+         if (discPct > 0) {
+            document.getElementById('discountDisplay').textContent = "-" + formatCurrency(discountAmount) + ` (${discPct}%)`;
+            dRow.classList.remove('hidden');
+         } else {
+            dRow.classList.add('hidden');
+         }
+
+         const sRow = document.getElementById('surchargeRow');
+         if (surPct > 0) {
+            document.getElementById('surchargeDisplay').textContent = "+" + formatCurrency(surchargeAmount) + ` (${surPct}%)`;
+            sRow.classList.remove('hidden');
+         } else {
+            sRow.classList.add('hidden');
+         }
+
+         const iRow = document.getElementById('ivaRow');
+         if (applyIva) {
+            document.getElementById('ivaDisplay').textContent = "+" + formatCurrency(ivaAmount);
+            iRow.classList.remove('hidden');
+         } else {
+            iRow.classList.add('hidden');
+         }
+
+         document.getElementById('totalDisplay').textContent = formatCurrency(total);
+
+         const instRow = document.getElementById('installmentsRow');
+         if (installments > 1 && total > 0) {
+            const valPerInst = total / installments;
+            instRow.textContent = `${installments} cuotas de ${formatCurrency(valPerInst)}`;
+            instRow.classList.remove('hidden');
+         } else {
+            instRow.classList.add('hidden');
+         }
+      }
+
+      function createProductRow() {
+         const row = document.createElement('div');
+         row.className = "product-row";
+         row.style.display = "flex";
+         row.style.gap = "10px";
+         row.style.marginBottom = "8px";
+         row.style.alignItems = "center";
+         
+         const det = document.createElement('input');
+         det.type = "text";
+         det.placeholder = "Ej: Remera negra";
+         det.className = "prod-detail";
+         det.style.flex = "2";
+         det.style.padding = "8px";
+         det.style.border = "1px solid #ccc";
+         det.style.borderRadius = "4px";
+
+         const prcWrapper = document.createElement('div');
+         prcWrapper.style.display = 'flex';
+         prcWrapper.style.alignItems = 'center';
+         prcWrapper.style.flex = "1";
+         prcWrapper.style.background = "#fff";
+         prcWrapper.style.border = "1px solid #ccc";
+         prcWrapper.style.borderRadius = "4px";
+         prcWrapper.style.padding = "0 8px";
+
+         const sign = document.createElement('span');
+         sign.textContent = "$";
+         sign.style.color = "#139b2d";
+         sign.style.fontWeight = "bold";
+         sign.style.marginRight = "5px";
+
+         const prc = document.createElement('input');
+         prc.type = "text";
+         prc.placeholder = "10.000,50";
+         prc.className = "prod-price";
+         prc.style.flex = "1";
+         prc.style.border = "none";
+         prc.style.outline = "none";
+         prc.style.padding = "8px 0";
+         prc.style.background = "transparent";
+
+         prcWrapper.appendChild(sign);
+         prcWrapper.appendChild(prc);
+
+         const delBtn = document.createElement('button');
+         delBtn.type = "button";
+         delBtn.textContent = "✖";
+         delBtn.className = "btn";
+         delBtn.style.padding = "6px 12px";
+         delBtn.style.background = "#d9534f";
+         delBtn.style.borderColor = "#d9534f";
+
+         delBtn.onclick = () => { row.remove(); updateCalculator(); };
+         
+         prc.addEventListener('input', updateCalculator);
+         prc.addEventListener('blur', (e) => {
+             let rawStr = e.target.value.replace(/\./g, '').replace(',', '.');
+             let val = parseFloat(rawStr);
+             if(!isNaN(val)){
+                 e.target.value = val.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+             }
+             updateCalculator();
+         });
+
+         row.appendChild(det);
+         row.appendChild(prcWrapper);
+         row.appendChild(delBtn);
+
+         document.getElementById('productsList').appendChild(row);
+      }
+
+      const radioAfip = document.getElementById('radioAfip');
+      const radioRemito = document.getElementById('radioRemito');
+      const billControls = document.getElementById('billingControls');
+      const afipOpt = document.getElementById('afipOptions');
+
+      function toggleDocType() {
+         if (radioAfip.checked || radioRemito.checked) {
+            billControls.classList.remove('hidden');
+         } else {
+            billControls.classList.add('hidden');
+         }
+
+         if (radioAfip.checked) {
+            afipOpt.classList.remove('hidden');
+         } else {
+            afipOpt.classList.add('hidden');
+         }
+      }
+
+      radioAfip?.addEventListener('change', toggleDocType);
+      radioRemito?.addEventListener('change', toggleDocType);
+
+      document.getElementById('addProductBtn')?.addEventListener('click', createProductRow);
+      document.getElementById('applyIva')?.addEventListener('change', updateCalculator);
+      document.getElementById('customDiscount')?.addEventListener('input', updateCalculator);
+      document.getElementById('customSurcharge')?.addEventListener('input', updateCalculator);
+      document.getElementById('customInstallments')?.addEventListener('change', updateCalculator);
+
+      // --- LOGICA FORMULARIO DE SOPORTE ---
+      document.getElementById('supportForm')?.addEventListener('submit', async (e) => {
+         e.preventDefault();
+         const msgEl = document.getElementById('supportMsg');
+         msgEl.textContent = "⏳ Enviando mensaje...";
+         msgEl.style.color = "blue";
+
+         const data = {
+            localidad: document.getElementById('suppLocalidad').value.trim(),
+            email: document.getElementById('suppEmail').value.trim(),
+            celular: document.getElementById('suppCelular').value.trim(),
+            problema: document.getElementById('suppProblema').value.trim()
+         };
+
+         try {
+            const resp = await fetch('/api/send/support', {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json' },
+               body: JSON.stringify(data)
+            });
+            const resData = await resp.json();
+            if (resp.ok && resData.success) {
+               msgEl.textContent = "✅ Redirigiendo a WhatsApp...";
+               msgEl.style.color = "green";
+               if (resData.whatsappLink) {
+                 window.open(resData.whatsappLink, '_blank');
+               }
+               e.target.reset();
+            } else {
+               msgEl.textContent = "❌ Error: " + (resData.error || "No se pudo enviar");
+               msgEl.style.color = "red";
+            }
+         } catch(err) {
+            msgEl.textContent = "❌ Error de conexión al enviar el mensaje.";
+            msgEl.style.color = "red";
+         }
+      });
+
+      // Iniciar con 1 renglón
+      createProductRow();
     });
   </script>
 
@@ -305,11 +1071,16 @@
           if (typeof showToast === "function") showToast("📄 Nuevo archivo detectado", "success");
         });
       } catch {}
+    } else {
+      document.addEventListener("DOMContentLoaded", () => {
+        const pBox = document.getElementById("printerControlBox");
+        if(pBox) pBox.style.display = "none";
+      });
     }
   </script>
 
-  <script src="/scripts/main-extra.js?v=2"></script>
 
   <div id="toastContainer" class="toast-container"></div>
+  <script src="/js/pwa-update.js"></script>
 </body>
 </html>

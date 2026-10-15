@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cómo Funciona EcoTicke - Digitalización de Tickets sin Impresora</title>
+  <meta name="description" content="Descubra cómo funciona EcoTicke: el software gratuito que reemplaza impresoras y rollos térmicos mediante una impresora virtual para Windows y envíos automáticos por WhatsApp.">
+  <link rel="canonical" href="https://ecoticke.com/como-funciona" />
+  <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/index.css?v=1.2" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
+  <style>
+    .content-container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .article-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+      margin-bottom: 40px;
+      line-height: 1.8;
+      color: #334155;
+    }
+    .article-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .article-header h1 {
+      color: #139b2d;
+      font-size: 2.6rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+      line-height: 1.2;
+    }
+    .article-header p.lead {
+      font-size: 1.25rem;
+      color: #475569;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin: 40px 0;
+    }
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 25px;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .step-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: #139b2d;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.2rem;
+      border-radius: 50%;
+      margin-bottom: 15px;
+    }
+    .step-card h3 {
+      font-size: 1.3rem;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 30px 0;
+    }
+    .comparison-table th, .comparison-table td {
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    .comparison-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .feature-check {
+      color: #16a34a;
+      font-weight: bold;
+    }
+    .feature-cross {
+      color: #dc2626;
+      font-weight: bold;
+    }
+    .cta-banner {
+      background: linear-gradient(135deg, #139b2d, #0d7020);
+      color: white;
+      padding: 40px;
+      border-radius: 16px;
+      text-align: center;
+      margin-top: 50px;
+    }
+    .cta-banner h2 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+    .cta-banner a {
+      display: inline-block;
+      margin-top: 15px;
+      background: #ffffff;
+      color: #139b2d;
+      font-weight: 700;
+      padding: 14px 30px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: background 0.2s;
+    }
+    .cta-banner a:hover {
+      background: #f1f5f9;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Navegación -->
+  <header class="navbar">
+    <div class="logo">
+      <a href="/"><img src="/images/TickECO-Photoroom.png" alt="EcoTicke Logo" /></a>
+    </div>
+    <nav class="nav-links">
+      <a href="/" class="nav-btn">Inicio</a>
+      <a href="/como-funciona" class="nav-btn" style="color:#139b2d; font-weight:700;">Cómo Funciona</a>
+      <a href="/guias" class="nav-btn">Guías</a>
+      <a href="/faq" class="nav-btn">Preguntas Frecuentes</a>
+      <a href="/contacto" class="nav-btn">Contacto</a>
+      <a href="/login.html" class="nav-btn login-btn">Iniciar Sesión</a>
+      <a href="/register.html" class="nav-btn register-btn">Registrarse</a>
+    </nav>
+  </header>
+
+  <main class="content-container">
+    <article class="article-card">
+      <header class="article-header">
+        <h1>Cómo Funciona EcoTicke</h1>
+        <p class="lead">Tecnología inteligente para que cualquier comercio, kiosco o empresa entregue comprobantes digitales sin comprar ticketeras físicas ni gastar en rollos térmicos.</p>
+      </header>
+
+      <section>
+        <h2>¿Qué es y cómo opera la arquitectura de EcoTicke?</h2>
+        <p>EcoTicke es una plataforma integral compuesta por dos componentes perfectamente coordinados: un <strong>panel en la nube</strong> (para gestión centralizada, reportes, branding y estadísticas) y un <strong>módulo de escritorio para Windows (Virtual Spooler)</strong> que se integra con cualquier sistema de facturación o punto de venta existente.</p>
+        <p>A diferencia de los sistemas tradicionales que fuerzan la compra de costosas impresoras térmicas y cientos de rollos de papel cada mes, EcoTicke crea una <strong>Impresora Virtual</strong> dentro de su sistema operativo Windows. Al momento de cobrar en caja, usted selecciona 'Impresora TickECO' tal como lo haría con una impresora física tradicional.</p>
+      </section>
+
+      <section>
+        <h2 style="margin-top: 40px;">El Flujo de Trabajo en 5 Pasos Simples</h2>
+        <div class="step-grid">
+          <div class="step-card">
+            <span class="step-number">1</span>
+            <h3>Registro y Configuración</h3>
+            <p>Crea tu cuenta de comercio en segundos. Carga el logo de tu empresa, tu nombre comercial, CUIT y datos de contacto desde la plataforma web.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-number">2</span>
+            <h3>Instalación del Módulo Windows</h3>
+            <p>Descarga nuestro instalador nativo (.EXE). Al ejecutarlo, se crea automáticamente la impresora virtual del sistema 'Impresora TickECO' sin necesidad de drivers complejos.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-number">3</span>
+            <h3>Facturación Habitual</h3>
+            <p>Usa tu sistema de cobro, software de gestión o facturación de siempre. Cuando emitas un ticket, selecciona la impresora virtual de EcoTicke como destino de impresión.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-number">4</span>
+            <h3>Conversión Instantánea a PDF</h3>
+            <p>El motor de EcoTicke intercepta el flujo de impresión en milisegundos, lo procesa y genera un comprobante PDF vectorizado, estético y con el diseño institucional de tu marca.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-number">5</span>
+            <h3>Envío por WhatsApp o Email</h3>
+            <p>Aparece una pequeña ventana flotante rápida donde ingresas el celular del cliente (o lo seleccionas de tus contactos habituales) y el ticket se envía de inmediato a su WhatsApp.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-number">6</span>
+            <h3>Historial y Fidelización</h3>
+            <p>Todos los comprobantes quedan archivados en tu panel web seguro. Además, puedes activar sorteos automáticos para premiar a los clientes que reciben tickets digitales.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 style="margin-top: 40px;">Comparativa: Impresora Térmica Tradicional vs. EcoTicke</h2>
+        <p>Analizamos las diferencias operativas y económicas entre el método físico y la solución digital sustentable:</p>
+        <div style="overflow-x: auto;">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Factor</th>
+                <th>Impresora Térmica Tradicional</th>
+                <th>Solución Digital EcoTicke</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Costo de Hardware Inicial</strong></td>
+                <td>$150 - $400 USD por ticketera física.</td>
+                <td><span class="feature-check">$0 USD (utiliza tu PC actual).</span></td>
+              </tr>
+              <tr>
+                <td><strong>Costo Mensual de Insumos</strong></td>
+                <td>Rollos de papel térmico, repuestos de cabezal.</td>
+                <td><span class="feature-check">$0 en papel y tinta.</span></td>
+              </tr>
+              <tr>
+                <td><strong>Impacto Ambiental y Salud</strong></td>
+                <td>Papel térmico no reciclable con Bisfenol-A (BPA).</td>
+                <td><span class="feature-check">100% Ecológico y sin químicos tóxicos.</span></td>
+              </tr>
+              <tr>
+                <td><strong>Durabilidad del Comprobante</strong></td>
+                <td>Se borra o desvanece con el calor en pocos meses.</td>
+                <td><span class="feature-check">PDF digital permanente en el celular del cliente.</span></td>
+              </tr>
+              <tr>
+                <td><strong>Contacto con el Cliente</strong></td>
+                <td>Transacción anónima sin posibilidad de recompra.</td>
+                <td><span class="feature-check">Canal directo de WhatsApp para fidelización y sorteos.</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 style="margin-top: 40px;">Requisitos Técnicos del Sistema</h2>
+        <ul>
+          <li><strong>Sistema Operativo del Módulo de Impresión:</strong> Microsoft Windows 10 o Windows 11 (32 o 64 bits).</li>
+          <li><strong>Compatibilidad de Software:</strong> Funciona con cualquier sistema que permita imprimir (Word, Excel, programas de TPV, sistemas de facturación ERP, browsers web o sistemas fiscales).</li>
+          <li><strong>Panel de Gestión:</strong> Accesible desde cualquier navegador moderno (Google Chrome, Firefox, Edge, Safari) tanto en computadoras de escritorio como en teléfonos móviles.</li>
+          <li><strong>Conexión:</strong> Acceso a Internet estándar para la sincronización de comprobantes y apertura de WhatsApp Web / WhatsApp Desktop.</li>
+        </ul>
+      </section>
+
+      <div class="cta-banner">
+        <h2>¿Listo para modernizar tu negocio y ahorrar papel?</h2>
+        <p>Únete a cientos de comercios que ya han dado el paso a la facturación y comprobantes ecológicos sin costo.</p>
+        <a href="/register.html">Comenzar Gratis con EcoTicke</a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Pie de página -->
+  <footer>
+    <div class="footer-content">
+      <div class="developer-info">
+        <h4>EcoTicke</h4>
+        <p>Solución ecológica para la eliminación de impresoras y papel térmico en comercios.</p>
+        <p>Desarrollado por Leandro Javier Dichiara</p>
+        <p>Trenque Lauquen (6400), Bs. As., Argentina</p>
+        <p>Email: <a href="mailto:lean04_23@hotmail.com">lean04_23@hotmail.com</a></p>
+      </div>
+      <div>
+        <h4>Navegación</h4>
+        <p><a href="/">Inicio</a></p>
+        <p><a href="/como-funciona">Cómo Funciona</a></p>
+        <p><a href="/guias">Guías y Artículos</a></p>
+        <p><a href="/faq">Preguntas Frecuentes</a></p>
+        <p><a href="/contacto">Contacto y Soporte</a></p>
+      </div>
+      <div class="privacy-policy">
+        <h4>Legal</h4>
+        <p><a href="/politica-de-privacidad">Política de Privacidad</a></p>
+        <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
+        <p><a href="/cookies">Política de Cookies</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Desarrollado de forma sustentable.</p>
+    </div>
+  </footer>
+
+  <script src="/js/cookie-consent.js"></script>
+</body>
+</html>

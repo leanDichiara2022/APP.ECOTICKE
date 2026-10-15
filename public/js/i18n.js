@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const translations = {
     es: {
-      welcome_title: "Bienvenido - TickECO",
+      welcome_title: "EcoTicke - Comprobantes Digitales y Tickets por WhatsApp sin Impresora",
       welcome: "Bienvenido",
       register: "Registrarse",
       login: "Iniciar Sesión",
@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       back_home: "⬅ Volver al Inicio"
     },
     en: {
-      welcome_title: "Welcome - TickECO",
+      welcome_title: "EcoTicke - Digital Receipts and WhatsApp Tickets without Printers",
       welcome: "Welcome",
       register: "Register",
       login: "Log In",
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
       back_home: "⬅ Back to Home"
     },
     pt: {
-      welcome_title: "Bem-vindo - TickECO",
+      welcome_title: "EcoTicke - Recibos Digitais e Ingressos por WhatsApp sem Impressora",
       welcome: "Bem-vindo",
       register: "Registrar-se",
       login: "Entrar",

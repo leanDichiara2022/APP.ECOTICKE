@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/TickECO-icon-white.png">
+  <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png">
+  <meta name="theme-color" content="#139b2d">
+  <meta name="robots" content="noindex, nofollow"/>
+  <title>Configuración Fiscal y Branding - EcoTicke</title>
+  <link rel="stylesheet" href="/css/main.css?v=1.1" />
+  <style>
+    .config-container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .config-group {
+      margin-bottom: 20px;
+    }
+    .config-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    .config-group input, .config-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    .btn-save {
+      background: #139b2d;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      width: 100%;
+      font-weight: bold;
+    }
+    .btn-save:hover { background: #117a24; }
+    .btn-back { margin-top: 15px; background: transparent; border: 1px solid #ccc; color: #333; }
+  </style>
+</head>
+<body>
+  <div class="container-historial">
+    <header>
+      <div id="appTitle">
+        <img src="/images/TickECO-Photoroom.png" alt="App Logo" class="app-logo" />
+        <h1>Configuración</h1>
+      </div>
+      <button onclick="window.location.href='/main.html'" class="btn-back">⬅ Volver al Panel</button>
+    </header>
+
+    <main>
+      <div class="config-container">
+        <h2>Datos Fiscales (AFIP)</h2>
+        <p class="small-note" style="margin-bottom:20px;">Estos datos son obligatorios si deseas usar la facturación electrónica A/B/C.</p>
+        
+        <form id="configForm">
+          <div class="config-group">
+            <label>CUIT del Comercio (11 dígitos, sin guiones)</label>
+            <input type="text" id="cuit" maxlength="11" placeholder="Ej: 20123456789" required />
+          </div>
+
+          <div class="config-group">
+            <label>Razón Social / Nombre Fantasía</label>
+            <input type="text" id="razonSocial" placeholder="Ej: Supermercado Eco" required />
+          </div>
+
+          <div class="config-group">
+            <label>Condición Fiscal frente al IVA</label>
+            <select id="condicionIva" required>
+              <option value="Monotributista">Monotributista</option>
+              <option value="Responsable Inscripto">Responsable Inscripto</option>
+            </select>
+          </div>
+
+          <div class="config-group">
+            <label>Punto de Venta (Ej: 1)</label>
+            <input type="number" id="puntoVenta" placeholder="1" required />
+          </div>
+
+          <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;" />
+
+          <!-- SECCION INSTALADOR IMPRESORA VIRTUAL -->
+          <div id="desktopPrinterSection" style="background: #e6f4ea; border: 2px dashed #139b2d; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 20px; display: none;">
+            <h3 style="color: #139b2d; margin-top: 0;">Activar Ahorro de Papel (Captura de Tickets)</h3>
+            <p style="color: #333; font-size: 1rem;">Al activar esta opción, TickECO creará una impresora virtual llamada <b>'Impresora TickECO'</b>. Cuando uses tu sistema de facturación de siempre, simplemente elegí esta impresora para que los tickets se envíen automáticamente por WhatsApp.</p>
+            <button type="button" id="btnInstallPrinter" class="btn-save" style="background: #0284c7; width: auto; padding: 10px 30px; margin-top: 10px;">[ ACTIVAR AHORA ]</button>
+            <p id="printerInstallStatus" style="margin-top: 10px; font-weight: bold;"></p>
+          </div>
+
+          <h2>Branding y Seguridad</h2>
+
+          <div class="config-group">
+            <label>Logo de la Empresa (Facturación / PWA)</label>
+            <input type="file" id="logoUpload" accept="image/png, image/jpeg, image/webp" />
+            <input type="hidden" id="logoUrl" />
+            <div id="logoPreviewContainer" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="config-group">
+            <label>Límite de Dispositivos (Cajas simultáneas)</label>
+            <input type="number" id="limiteDispositivos" placeholder="1" min="1" max="100" />
+            <p class="small-note">¿En cuántos celulares/PCs se puede abrir esta cuenta al mismo tiempo?</p>
+          </div>
+
+          <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;" />
+
+          <h2>Datos Adicionales (Remitos / Tickets)</h2>
+          
+          <div class="config-group">
+            <label>Dirección Local / Sucursal</label>
+            <input type="text" id="direccion" placeholder="Ej: Av. Siempreviva 742" />
+          </div>
+
+          <div class="config-group">
+            <label>Teléfono / Celular de Contacto</label>
+            <input type="text" id="telefonoCelular" placeholder="Ej: +54 9 11 1234-5678" />
+          </div>
+
+          <div class="config-group">
+            <label>Horarios de Atención</label>
+            <input type="text" id="horariosAtencion" placeholder="Ej: Lun a Vie de 9 a 18hs" />
+          </div>
+
+          <button type="submit" class="btn-save" style="margin-top:20px;">Guardar Configuración</button>
+        </form>
+      </div>
+      <div id="toastContainer" class="toast-container"></div>
+    </main>
+  </div>
+
+  <script src="/scripts/scripts.js?v=1.1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Mostrar instalador siempre (aunque avise si no está en Electron)
+      const desktopPrinterSection = document.getElementById('desktopPrinterSection');
+      if (desktopPrinterSection) {
+        desktopPrinterSection.style.display = 'block';
+      }
+
+      const btnInstall = document.getElementById('btnInstallPrinter');
+      const status = document.getElementById('printerInstallStatus');
+      
+      async function checkPrinterStatus() {
+         try {
+            const res = await fetch('http://localhost:3005/api/printer/status');
+            const data = await res.json();
+            if (data.success) {
+               localStorage.setItem('printerInstalled', 'true');
+               if (btnInstall) btnInstall.style.display = 'none';
+               if (status) {
+                 status.innerHTML = "✅ <b>Conectado</b> - El driver de fondo está activo";
+                 status.style.color = "green";
+               }
+               return true;
+            }
+         } catch(e) {
+            if (status) {
+               status.innerHTML = "❌ <b>Desconectado</b> - La App de escritorio no está corriendo";
+               status.style.color = "red";
+            }
+            if (btnInstall) btnInstall.style.display = 'inline-block';
+            return false;
+         }
+      }
+
+      // Check on load and every 5 seconds
+      checkPrinterStatus();
+      setInterval(checkPrinterStatus, 5000);
+
+      if (btnInstall) {
+        btnInstall.addEventListener('click', async () => {
+          status.textContent = "Buscando el driver TickECO en tu PC...";
+          status.style.color = "blue";
+
+          const isRunning = await checkPrinterStatus();
+          
+          if (!isRunning) {
+            // MOSTRAR MODAL INFORMATIVO PARA DESCARGAR
+            status.textContent = "";
+            const modalHtml = `
+              <div id="webModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+                <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                  <h3 style="color: #0284c7; margin-top: 0; font-size: 1.5rem;">Descargar Aplicación de Escritorio</h3>
+                  <p style="color: #333; font-size: 1.1rem; line-height: 1.5; margin-bottom: 25px;">Para activar la intercepción automática de tickets de tu sistema de facturación, debés descargar y ejecutar nuestra aplicación nativa de escritorio para Windows.</p>
+                  <p style="color: #666; font-size: 0.95rem; margin-bottom: 15px;">(Si ya la descargaste, por favor <b>ejecutala</b> y volvé a tocar este botón).</p>
+                  <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button onclick="document.getElementById('webModal').remove()" style="padding: 10px 20px; border: 1px solid #ccc; background: #f3f4f6; color: #333; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold;">Cancelar</button>
+                    <a href="/downloads/EcoTicke-Setup.exe" download style="text-decoration: none; padding: 10px 20px; background: #0284c7; color: white; border-radius: 8px; font-weight: bold; font-size: 1rem;" onclick="document.getElementById('webModal').remove()">Descargar App (.EXE)</a>
+                  </div>
+                </div>
+              </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+          }
+        });
+      }
+
+      // Cargar la configuración actual
+      try {
+        const res = await fetch("/api/configuracion", { 
+          credentials: "include",
+          headers: {
+            "Authorization": "Bearer " + (localStorage.getItem("authToken") || "")
+          }
+        });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.exists) {
+            document.getElementById("cuit").value = result.data.cuit;
+            document.getElementById("razonSocial").value = result.data.razonSocial;
+            document.getElementById("condicionIva").value = result.data.condicionIva;
+            document.getElementById("puntoVenta").value = result.data.puntoVenta;
+            document.getElementById("limiteDispositivos").value = result.data.limiteDispositivos;
+            document.getElementById("direccion").value = result.data.direccion || "";
+            document.getElementById("telefonoCelular").value = result.data.telefonoCelular || "";
+            document.getElementById("horariosAtencion").value = result.data.horariosAtencion || "";
+            if (result.data.logoUrl) {
+              document.getElementById("logoUrl").value = result.data.logoUrl;
+              document.getElementById("logoPreviewContainer").innerHTML = `<img src="${result.data.logoUrl}" style="max-height:80px; border-radius:8px; border:1px solid #ddd; padding:5px;">`;
+            }
+          }
+        }
+      } catch (e) { console.error("Error cargando configuración", e); }
+
+      document.getElementById("logoUpload").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const fd = new FormData();
+        fd.append("logo", file);
+        try {
+          const res = await fetch("/api/configuracion/upload-logo", { 
+            method: "POST", 
+            body: fd, 
+            credentials: "include",
+            headers: {
+              "Authorization": "Bearer " + (localStorage.getItem("authToken") || "")
+            }
+          });
+          const data = await res.json();
+          if (data.success) {
+            document.getElementById("logoUrl").value = data.logoUrl;
+            document.getElementById("logoPreviewContainer").innerHTML = `<img src="${data.logoUrl}" style="max-height:80px; border-radius:8px; border:1px solid #ddd; padding:5px;">`;
+            showToast("Logo subido correctamente", "success");
+          } else {
+            showToast(data.error || "Error al subir logo", "error");
+          }
+        } catch (err) {
+          showToast("Error de conexión al subir logo", "error");
+        }
+      });
+
+      document.getElementById("configForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const cuit = document.getElementById("cuit").value.trim();
+        const razonSocial = document.getElementById("razonSocial").value.trim();
+        const condicionIva = document.getElementById("condicionIva").value;
+        const configData = {
+          cuit,
+          razonSocial,
+          condicionIva,
+          puntoVenta: parseInt(document.getElementById("puntoVenta").value),
+          logoUrl: document.getElementById("logoUrl").value,
+          limiteDispositivos: parseInt(document.getElementById("limiteDispositivos").value) || 1,
+          direccion: document.getElementById("direccion").value.trim(),
+          telefonoCelular: document.getElementById("telefonoCelular").value.trim(),
+          horariosAtencion: document.getElementById("horariosAtencion").value.trim()
+        };
+
+        if (cuit.length !== 11 || isNaN(cuit)) {
+          return showToast("El CUIT debe tener exactamente 11 números.", "error");
+        }
+
+        try {
+          const res = await fetch("/api/configuracion", {
+            method: "POST",
+            headers: { 
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + (localStorage.getItem("authToken") || "")
+            },
+            credentials: "include",
+            body: JSON.stringify(configData)
+          });
+          const data = await res.json();
+          if (res.ok) {
+            showToast("Configuración guardada correctamente", "success");
+            setTimeout(() => {
+              window.location.href = '/main.html';
+            }, 1500);
+          } else {
+            showToast(data.error || "Error al guardar", "error");
+          }
+        } catch (error) {
+          showToast("Error de conexión", "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

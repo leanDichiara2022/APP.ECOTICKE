@@ -6,11 +6,10 @@ const sendEmail = require("../utils/sendEmail");
 const generarWhatsappLink = require("../utils/sendWhatsapp");
 
 // 🔥 BASE_URL correcta (VPS o dominio)
-// ejemplo: http://TU-IP:3000  o  https://tudominio.com
 const BASE_URL =
   process.env.BASE_URL ||
   process.env.PUBLIC_URL ||
-  "http://TU_IP_DEL_VPS:3000";
+  "https://ecoticke.com";
 
 // Generar PDF y enviar por email/whatsapp link
 const generarPDF = async (req, res) => {

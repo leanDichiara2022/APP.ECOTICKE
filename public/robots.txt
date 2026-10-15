@@ -1,0 +1,39 @@
+# Robots.txt para EcoTicke (https://ecoticke.com)
+# Permite a los rastreadores indexar contenido editorial y procesar directivas noindex en páginas de utilidad.
+
+User-agent: *
+Allow: /
+Allow: /como-funciona
+Allow: /guias
+Allow: /faq
+Allow: /contacto
+Allow: /politica-de-privacidad
+Allow: /terminos-y-condiciones
+Allow: /cookies
+Allow: /css/
+Allow: /js/
+Allow: /images/
+
+# Bloqueo de endpoints de API y archivos privados generados (evita indexar PDFs o llamadas internas)
+Disallow: /api/
+Disallow: /generated_pdfs/
+Disallow: /uploads/
+Disallow: /downloads/
+
+# Rastreador oficial de Google AdSense
+User-agent: Mediapartners-Google
+Allow: /
+Allow: /como-funciona
+Allow: /guias
+Allow: /faq
+Allow: /contacto
+Allow: /politica-de-privacidad
+Allow: /terminos-y-condiciones
+Allow: /cookies
+Disallow: /api/
+Disallow: /generated_pdfs/
+Disallow: /uploads/
+Disallow: /downloads/
+
+# Mapa de sitio XML canónico
+Sitemap: https://ecoticke.com/sitemap.xml

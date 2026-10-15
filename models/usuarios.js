@@ -48,7 +48,8 @@ const UsuarioSchema = new mongoose.Schema({
             deviceId: { type: String },
             lastUsed: { type: Date, default: Date.now }
         }
-    ]
+    ],
+    activeTokens: [{ type: String }]
 }, {
     timestamps: true
 });

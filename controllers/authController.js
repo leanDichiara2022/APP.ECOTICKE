@@ -73,7 +73,7 @@ exports.login = async (req, res) => {
     const token = jwt.sign(
       { id: usuario._id, email: usuario.email, deviceId },
       process.env.SESSION_SECRET,
-      { expiresIn: '8h' }
+      { expiresIn: '365d' }
     );
 
     // 🔥 COOKIE CORREGIDA 🔥
@@ -82,7 +82,7 @@ exports.login = async (req, res) => {
       secure: true,       // Ecoticke usa HTTPS
       sameSite: "none",   // Chrome lo exige si secure = true
       path: "/",
-      maxAge: 30 * 24 * 60 * 60 * 1000 // 30 días
+      maxAge: 365 * 24 * 60 * 60 * 1000 // 365 días
     });
 
     res.json({

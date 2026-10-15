@@ -3,9 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Gestión de Tickets</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <title>Gestión de Tickets y Estadísticas</title>
   <link rel="stylesheet" href="/css/tickets.css" />
   <script src="/scripts/scripts.js" defer></script>
+  <style>
+    .stat-card { flex:1; min-width: 150px; padding:15px; border-radius:5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .stat-green { background:#f0fdf4; border-left:4px solid #16a34a; }
+    .stat-blue { background:#f0f9ff; border-left:4px solid #0284c7; }
+    .stat-yellow { background:#fefce8; border-left:4px solid #ca8a04; }
+    .filters-container { display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap; align-items:center; background:#fff; padding:15px; border-radius:8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .filter-input { padding:8px; border:1px solid #ccc; border-radius:4px; flex:1; min-width: 150px; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-card { background: #fff; padding: 20px; border-radius: 8px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+    .client-stat-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+  </style>
 </head>
 <body>
   <div class="tickets-container">
@@ -14,23 +26,56 @@
         <a href="/">
           <img src="./images/TickECO-Photoroom.png" alt="Logo" />
         </a>
-        <h1>Gestión y Historial de Tickets</h1>
+        <h1>Gestión y Estadísticas</h1>
       </div>
       <button onclick="window.location.href='/main.html'" class="btn-back">⬅ Volver atrás</button>
     </header>
 
-    <main class="tickets-main">
-      <section class="tickets-section">
-        <h2>Historial de Tickets</h2>
+    <main class="tickets-main" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+      
+      <!-- Dashboard Estadísticas -->
+      <div style="display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap;">
+         <div class="stat-card stat-green">
+            <h4 style="margin:0; color:#16a34a;">Total Comprobantes</h4>
+            <h2 id="statTotal" style="margin:5px 0 0 0;">0</h2>
+         </div>
+         <div class="stat-card stat-blue">
+            <h4 style="margin:0; color:#0284c7;">Facturas AFIP</h4>
+            <h2 id="statAfip" style="margin:5px 0 0 0;">0</h2>
+         </div>
+         <div class="stat-card stat-yellow">
+            <h4 style="margin:0; color:#ca8a04;">Remitos Internos</h4>
+            <h2 id="statRemito" style="margin:5px 0 0 0;">0</h2>
+         </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filters-container">
+         <input type="text" id="searchInput" class="filter-input" style="flex:2;" placeholder="Buscar por Nombre o Celular..." />
+         <input type="date" id="dateFilter" class="filter-input" />
+         <select id="typeFilter" class="filter-input">
+            <option value="Todos">Todos los comprobantes</option>
+            <option value="Factura A">Factura A</option>
+            <option value="Factura B">Factura B</option>
+            <option value="Factura C">Factura C</option>
+            <option value="Remito">Remitos X</option>
+         </select>
+         <button id="clientStatsBtn" class="btn" style="background:#8b5cf6; color:white; border:none; padding:10px 15px; border-radius:4px; cursor:pointer;">Ver Histórico de Clientes</button>
+      </div>
+
+      <section class="tickets-section" style="background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <h2 style="margin-top: 0;">Registro de Envíos</h2>
 
         <div class="table-container">
-          <table class="ticket-history">
+          <table class="ticket-history" style="width: 100%; text-align: left; border-collapse: collapse;">
             <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Destinatario</th>
-                <th>Estado</th>
-                <th>Acciones</th>
+              <tr style="background: #f8f9fa; border-bottom: 2px solid #ddd;">
+                <th style="padding: 10px;">Fecha</th>
+                <th style="padding: 10px;">Tipo</th>
+                <th style="padding: 10px;">Cliente / Celular</th>
+                <th style="padding: 10px;">Monto Total</th>
+                <th style="padding: 10px;">Estado</th>
+                <th style="padding: 10px; text-align: center;">Acciones</th>
               </tr>
             </thead>
             <tbody id="ticketHistoryTable">
@@ -39,9 +84,53 @@
           </table>
         </div>
 
-        <button id="clearHistory" class="btn-danger">🗑 Borrar Historial</button>
+        <button id="clearHistory" class="btn-danger" style="margin-top: 20px;">🗑 Borrar Historial Visible</button>
       </section>
     </main>
+  </div>
+
+  <!-- Modal Estadísticas por Cliente Avanzado -->
+  <div id="clientStatsModal" class="modal-overlay hidden" style="display:none;">
+     <div class="modal-card" style="max-width: 600px;">
+        <h3 style="margin-top:0; color:#8b5cf6;">Histórico de Clientes</h3>
+        <p style="color:#666; font-size:0.9em; margin-bottom:10px;">Frecuencia y promedios de compra de tus clientes.</p>
+        
+        <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
+           <input type="text" id="clientSearchModal" placeholder="Buscar nombre o celular..." style="flex:1; padding:8px; border:1px solid #ccc; border-radius:4px;" />
+           <input type="date" id="clientDateModal" style="padding:8px; border:1px solid #ccc; border-radius:4px;" />
+        </div>
+
+        <div id="clientStatsList" style="max-height: 400px; overflow-y:auto;"></div>
+        <button class="btn" style="width:100%; margin-top:15px; background:#ccc; color:#333;" onclick="document.getElementById('clientStatsModal').style.display='none'">Cerrar</button>
+     </div>
+  </div>
+
+  <!-- Modal Pedir WhatsApp -->
+  <div id="waModal" class="modal-overlay hidden" style="display:none;">
+     <div class="modal-card" style="max-width: 350px; text-align:center;">
+        <h3 style="margin-top:0; color:#139b2d;">Ingresar Celular</h3>
+        <p id="waModalText" style="color:#666; font-size:0.9em; margin-bottom:15px;"></p>
+        <input type="tel" id="waModalInput" placeholder="Ej: 1123456789" style="width:90%; padding:10px; border:1px solid #ccc; border-radius:4px; margin-bottom:15px;" />
+        <div style="display:flex; gap:10px; justify-content:center;">
+           <button class="btn" style="background:#ccc; color:#333; flex:1;" onclick="closeWaModal()">Cancelar</button>
+           <button class="btn" style="flex:1;" onclick="confirmWaModal()">Reenviar</button>
+        </div>
+     </div>
+  </div>
+
+  <!-- Modal Detalle Específico Cliente -->
+  <div id="clientDetailModal" class="modal-overlay hidden" style="display:none; z-index:1100;">
+     <div class="modal-card" style="max-width: 400px;">
+        <h3 id="cdName" style="margin-top:0; color:#0284c7;">Detalles</h3>
+        <p id="cdPhone" style="color:#666; font-size:0.9em; margin-bottom:15px;"></p>
+        <ul style="list-style:none; padding:0; line-height:1.8;">
+           <li><strong>Cantidad de compras:</strong> <span id="cdCount"></span></li>
+           <li><strong>Gasto Total:</strong> <span id="cdTotal"></span></li>
+           <li><strong>Promedio:</strong> <span id="cdAvg"></span></li>
+           <li><strong>Compra más alta:</strong> <span id="cdMax"></span></li>
+        </ul>
+        <button class="btn" style="width:100%; margin-top:15px; background:#ccc; color:#333;" onclick="document.getElementById('clientDetailModal').style.display='none'">Volver</button>
+     </div>
   </div>
 
   <div id="toastContainer" class="toast-container"></div>
@@ -50,6 +139,12 @@
     document.addEventListener('DOMContentLoaded', () => {
       const clearBtn = document.getElementById('clearHistory');
       const toastContainer = document.getElementById('toastContainer');
+      const searchInput = document.getElementById('searchInput');
+      const dateFilter = document.getElementById('dateFilter');
+      const typeFilter = document.getElementById('typeFilter');
+      const clientStatsBtn = document.getElementById('clientStatsBtn');
+
+      let allData = []; // Guardará todos los tickets para filtrar localmente
 
       const showInlineToast = (msg, type = 'success', time = 2500) => {
         const t = document.createElement('div');
@@ -59,55 +154,316 @@
         setTimeout(() => t.remove(), time);
       };
 
-      const openConfirmModal = ({ title = "Confirmar", text = "¿Estás seguro?", confirmText = "Aceptar", cancelText = "Cancelar" }) => {
-        return new Promise((resolve) => {
-          const overlay = document.createElement('div');
-          overlay.className = 'modal-overlay';
-          overlay.innerHTML = `
-            <div class="modal-card">
-              <div class="modal-title">${title}</div>
-              <div class="modal-text">${text}</div>
-              <div class="modal-actions">
-                <button class="btn cancel">${cancelText}</button>
-                <button class="btn danger">${confirmText}</button>
-              </div>
-            </div>`;
-          document.body.appendChild(overlay);
-          overlay.querySelector('.btn.cancel').addEventListener('click', () => { overlay.remove(); resolve(false); });
-          overlay.querySelector('.btn.danger').addEventListener('click', () => { overlay.remove(); resolve(true); });
-        });
+      // Detectar tipo de documento según la URL o estado
+      function getDocType(item) {
+         if (item.fileUrl) {
+            if (item.fileUrl.includes('Factura_1_')) return 'Factura A';
+            if (item.fileUrl.includes('Factura_6_')) return 'Factura B';
+            if (item.fileUrl.includes('Factura_11_')) return 'Factura C';
+            if (item.fileUrl.includes('Remito_')) return 'Remito';
+         }
+         if (item.estado && item.estado.includes('Remito')) return 'Remito';
+         return 'Desconocido';
+      }
+
+      function updateDashboard(filteredData) {
+         let total = filteredData.length;
+         let afip = 0;
+         let remito = 0;
+         
+         filteredData.forEach(item => {
+            const t = getDocType(item);
+            if (t.includes('Factura')) afip++;
+            if (t === 'Remito') remito++;
+         });
+
+         document.getElementById('statTotal').innerText = total;
+         document.getElementById('statAfip').innerText = afip;
+         document.getElementById('statRemito').innerText = remito;
+      }
+
+      function renderTable(data) {
+         const tbody = document.getElementById('ticketHistoryTable');
+         tbody.innerHTML = '';
+
+         if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#666;">No hay comprobantes que coincidan con la búsqueda.</td></tr>';
+            return;
+         }
+
+         data.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = "1px solid #eee";
+            
+            const dt = new Date(item.fecha || item.date);
+            const dateStr = dt.toLocaleDateString('es-AR') + ' ' + dt.toLocaleTimeString('es-AR', {hour: '2-digit', minute:'2-digit'});
+            
+            const docType = getDocType(item);
+            const tipoBadgeColor = docType === 'Remito' ? '#ca8a04' : '#0284c7';
+            
+            const clienteStr = item.cliente || '-';
+            const celularStr = item.celular ? `<br><small style="color:#666;">📱 ${item.celular}</small>` : '';
+            
+            const totalStr = item.total ? `$ ${item.total.toLocaleString('es-AR', {minimumFractionDigits:2})}` : '-';
+
+            tr.innerHTML = `
+              <td style="padding:10px;">${dateStr}</td>
+              <td style="padding:10px;"><span style="background:${tipoBadgeColor}; color:white; padding:3px 8px; border-radius:12px; font-size:0.85em;">${docType}</span></td>
+              <td style="padding:10px;"><b>${clienteStr}</b>${celularStr}</td>
+              <td style="padding:10px; font-weight:bold; color:#139b2d;">${totalStr}</td>
+              <td style="padding:10px; font-size:0.9em; color:#555;">${item.estado || item.status || 'Enviado'}</td>
+              <td style="padding:10px; text-align:center; display:flex; justify-content:center; gap:5px;">
+                <button class="btn" style="background:#25D366; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-size:0.9em;" onclick="resendHistory('${item._id}', '${clienteStr}', '${item.fileUrl || ""}', '${item.celular || ""}')" title="Reenviar por WhatsApp">💬</button>
+                <button class="btn" style="background:#0284c7; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-size:0.9em;" onclick="window.open('${item.fileUrl || ""}', '_blank')" title="Ver PDF">👁️</button>
+                <button class="btn" style="background:#d9534f; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-size:0.9em;" onclick="deleteHistory('${item._id}')" title="Borrar">🗑</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+         });
+
+         updateDashboard(data);
+      }
+
+      function applyFilters() {
+         const searchTerm = searchInput.value.toLowerCase();
+         const dateVal = dateFilter.value; // YYYY-MM-DD
+         const typeVal = typeFilter.value;
+
+         const filtered = allData.filter(item => {
+            const dt = new Date(item.fecha || item.date);
+            const itemDate = dt.toISOString().split('T')[0];
+            const clienteInfo = ((item.cliente || "") + " " + (item.celular || "")).toLowerCase();
+            const dType = getDocType(item);
+
+            let matchSearch = clienteInfo.includes(searchTerm);
+            let matchDate = dateVal ? itemDate === dateVal : true;
+            let matchType = typeVal === 'Todos' ? true : dType === typeVal;
+
+            return matchSearch && matchDate && matchType;
+         });
+
+         renderTable(filtered);
+      }
+
+      window.fetchHistory = async function() {
+        try {
+          const token = localStorage.getItem("authToken");
+          const res = await fetch('/api/tickets/historial', {
+            headers: {
+              "Authorization": "Bearer " + (token || "")
+            }
+          });
+          
+          if (!res.ok) {
+            const errorText = await res.text();
+            console.error("Error status:", res.status);
+            console.error("Error body:", errorText);
+            throw new Error(`Error ${res.status} al obtener historial`);
+          }
+          
+          allData = await res.json();
+          // Aseguramos que allData sea un array, incluso si viene null
+          if (!Array.isArray(allData)) allData = [];
+          
+          applyFilters(); // Render inicial
+        } catch (error) {
+          console.error("Excepción en fetchHistory:", error);
+          showInlineToast('Error cargando historial', 'error');
+        }
+      };
+
+      let currentWaParams = null;
+
+      window.resendHistory = function(id, cliente, fileUrl, celular) {
+        if (celular && celular.trim().length > 5) {
+          const urlAbs = window.location.origin + (fileUrl.startsWith('/') ? fileUrl : '/' + fileUrl);
+          const text = encodeURIComponent(`Hola ${cliente}, te reenvío tu comprobante:\n\n${urlAbs}`);
+          window.open(`https://wa.me/${celular.replace(/[^0-9]/g, "")}?text=${text}`, "_blank");
+        } else {
+          currentWaParams = { id, cliente, fileUrl };
+          document.getElementById('waModalText').innerText = `Ingresa el número de WhatsApp para reenviar a ${cliente}:`;
+          document.getElementById('waModalInput').value = "";
+          document.getElementById('waModal').style.display = 'flex';
+        }
+      };
+
+      window.closeWaModal = function() {
+        document.getElementById('waModal').style.display = 'none';
+        currentWaParams = null;
+      };
+
+      window.confirmWaModal = async function() {
+        const phone = document.getElementById('waModalInput').value;
+        if (!phone || !currentWaParams) return;
+        const { id, cliente, fileUrl } = currentWaParams;
+        const urlAbs = window.location.origin + (fileUrl.startsWith('/') ? fileUrl : '/' + fileUrl);
+        const text = encodeURIComponent(`Hola ${cliente}, te reenvío tu comprobante:\n\n${urlAbs}`);
+        
+        try {
+          const token = localStorage.getItem("authToken");
+          await fetch(`/api/tickets/historial/${id}`, {
+            method: 'PUT',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + (token || "")
+            },
+            body: JSON.stringify({ celular: phone })
+          });
+          // Actualizamos la tabla para reflejar el cambio visualmente
+          fetchHistory();
+        } catch (error) {
+          console.error("Error guardando celular", error);
+        }
+
+        window.open(`https://wa.me/${phone.replace(/[^0-9]/g, "")}?text=${text}`, "_blank");
+        closeWaModal();
+      };
+
+      window.deleteHistory = async function(id) {
+        if (!confirm("¿Borrar este comprobante del historial?")) return;
+        try {
+          const token = localStorage.getItem("authToken");
+          const res = await fetch(`/api/tickets/historial/${id}`, { 
+            method: 'DELETE',
+            headers: {
+              'Authorization': 'Bearer ' + (token || "")
+            }
+          });
+          if (res.ok) {
+            showInlineToast('Registro eliminado', 'success');
+            fetchHistory();
+          }
+        } catch(e) {}
       };
 
       async function clearAllHistory() {
+        if (!confirm("Se borrarán los comprobantes que estás viendo actualmente en pantalla. ¿Confirmar?")) return;
+        
+        // Obtenemos los filtrados actuales re-evaluando
+        const searchTerm = searchInput.value.toLowerCase();
+        const dateVal = dateFilter.value;
+        const typeVal = typeFilter.value;
+
+        const toDelete = allData.filter(item => {
+            const dt = new Date(item.fecha || item.date);
+            const itemDate = dt.toISOString().split('T')[0];
+            const clienteInfo = ((item.cliente || "") + " " + (item.celular || "")).toLowerCase();
+            const dType = getDocType(item);
+            return clienteInfo.includes(searchTerm) && (dateVal ? itemDate === dateVal : true) && (typeVal === 'Todos' ? true : dType === typeVal);
+        });
+
+        if (toDelete.length === 0) return showInlineToast('No hay tickets para eliminar.', 'error');
+
         try {
-          const res = await fetch('/api/history/data');
-          if (!res.ok) return showInlineToast('No se pudo obtener el historial.', 'error');
-          const list = await res.json();
-          if (!Array.isArray(list) || list.length === 0)
-            return showInlineToast('No hay tickets para eliminar.', 'error');
-
-          const confirmed = await openConfirmModal({
-            title: 'Borrar todo el historial',
-            text: `Se eliminarán ${list.length} registros. Esta acción no se puede deshacer.`,
-            confirmText: 'Borrar todo',
-            cancelText: 'Cancelar'
-          });
-          if (!confirmed) return;
-
-          const deletes = list.map(item => fetch(`/api/history/delete/${item._id}`, { method: 'DELETE' }));
+          const token = localStorage.getItem("authToken");
+          const deletes = toDelete.map(item => fetch(`/api/tickets/historial/${item._id}`, { 
+            method: 'DELETE',
+            headers: {
+              'Authorization': 'Bearer ' + (token || "")
+            }
+          }));
           const results = await Promise.all(deletes);
-          const okCount = results.filter(r => r.ok).length;
-          showInlineToast(`${okCount} de ${list.length} registros eliminados.`, 'success');
-          if (typeof window.fetchHistory === 'function') window.fetchHistory();
-          else setTimeout(() => location.reload(), 800);
+          showInlineToast(`Se eliminaron ${results.length} registros.`, 'success');
+          fetchHistory();
         } catch (err) {
-          console.error('Error:', err);
           showInlineToast('Error borrando historial.', 'error');
         }
       }
 
-      if (clearBtn) clearBtn.addEventListener('click', (e) => { e.preventDefault(); clearAllHistory(); });
-      if (typeof window.fetchHistory === 'function') window.fetchHistory();
+      let currentStatsData = [];
+
+      function renderClientStatsList() {
+         const searchVal = document.getElementById('clientSearchModal').value.toLowerCase();
+         const dateVal = document.getElementById('clientDateModal').value;
+         
+         const container = document.getElementById('clientStatsList');
+         container.innerHTML = '';
+
+         const filteredStats = currentStatsData.filter(s => {
+            let matchSearch = s.nombre.toLowerCase().includes(searchVal) || s.celular.includes(searchVal);
+            // Si el usuario pone una fecha, filtramos clientes que tuvieron ALGUNA actividad en esa fecha
+            let matchDate = true;
+            if (dateVal) {
+               matchDate = s.dates.some(d => d.startsWith(dateVal));
+            }
+            return matchSearch && matchDate;
+         });
+
+         filteredStats.forEach(s => {
+            const row = document.createElement('div');
+            row.className = 'client-stat-row';
+            row.style.alignItems = 'center';
+            
+            const diffTime = Math.abs(s.lastVisit - s.firstVisit);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
+            const freq = (s.count / (diffDays / 30)).toFixed(1); 
+
+            row.innerHTML = `
+               <div style="flex:1;">
+                  <strong style="color:#139b2d; font-size:1.1em;">${s.nombre}</strong><br>
+                  <small style="color:#888;">📱 ${s.celular} | Última: ${s.lastVisit.toLocaleDateString('es-AR')}</small>
+               </div>
+               <div style="text-align:right; margin-right:10px;">
+                  <span style="background:#8b5cf6; color:white; padding:2px 6px; border-radius:10px; font-size:0.85em;">Vino ${s.count} veces</span><br>
+                  <small style="color:#555;">Promedio: ${freq} / mes</small>
+               </div>
+               <button class="btn" style="background:#0284c7; padding:5px 10px; border:none; border-radius:4px;" title="Ver Detalles" onclick="showClientDetail('${encodeURIComponent(JSON.stringify(s))}')">👁️</button>
+            `;
+            container.appendChild(row);
+         });
+      }
+
+      window.showClientDetail = function(encodedData) {
+         const s = JSON.parse(decodeURIComponent(encodedData));
+         const avg = s.totalAmount / s.count;
+         
+         document.getElementById('cdName').innerText = s.nombre;
+         document.getElementById('cdPhone').innerText = "📱 " + (s.celular || "No registrado");
+         document.getElementById('cdCount').innerText = s.count + " visitas";
+         document.getElementById('cdTotal').innerText = "$ " + s.totalAmount.toLocaleString('es-AR', {minimumFractionDigits:2});
+         document.getElementById('cdAvg').innerText = "$ " + avg.toLocaleString('es-AR', {minimumFractionDigits:2});
+         document.getElementById('cdMax').innerText = "$ " + s.maxAmount.toLocaleString('es-AR', {minimumFractionDigits:2});
+
+         document.getElementById('clientDetailModal').style.display = 'flex';
+      };
+
+      document.getElementById('clientSearchModal').addEventListener('input', renderClientStatsList);
+      document.getElementById('clientDateModal').addEventListener('change', renderClientStatsList);
+
+      clientStatsBtn.addEventListener('click', () => {
+         const stats = {};
+         allData.forEach(item => {
+            let cli = item.cliente && item.cliente.trim() !== "" ? item.cliente.trim() : "Consumidor Final";
+            let cel = item.celular || "";
+            let key = cli + "_" + cel;
+
+            if (!stats[key]) {
+               stats[key] = { nombre: cli, celular: cel, count: 0, totalAmount: 0, maxAmount: 0, firstVisit: new Date(item.fecha || item.date), lastVisit: new Date(item.fecha || item.date), dates: [] };
+            }
+            stats[key].count++;
+            
+            const amount = item.total || 0;
+            stats[key].totalAmount += amount;
+            if (amount > stats[key].maxAmount) stats[key].maxAmount = amount;
+            
+            const currentDt = new Date(item.fecha || item.date);
+            stats[key].dates.push(currentDt.toISOString().split('T')[0]);
+
+            if (currentDt < stats[key].firstVisit) stats[key].firstVisit = currentDt;
+            if (currentDt > stats[key].lastVisit) stats[key].lastVisit = currentDt;
+         });
+
+         currentStatsData = Object.values(stats).sort((a,b) => b.count - a.count);
+         renderClientStatsList();
+         document.getElementById('clientStatsModal').style.display = 'flex';
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      dateFilter.addEventListener('change', applyFilters);
+      typeFilter.addEventListener('change', applyFilters);
+
+      if (clearBtn) clearBtn.addEventListener('click', clearAllHistory);
+      fetchHistory();
     });
   </script>
 </body>

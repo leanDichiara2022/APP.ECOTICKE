@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Vista Previa de Envío - EcoTicke</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .header {
+      background: #139b2d;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .open-full-btn {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.2);
+      color: white;
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .open-full-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      overflow-y: auto;
+    }
+    .preview-container {
+      flex: 1;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+      margin-bottom: 15px;
+      min-height: 300px;
+    }
+    iframe, object, img {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: contain;
+    }
+    .controls {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .input-group {
+      margin-bottom: 10px;
+    }
+    label {
+      font-weight: bold;
+      color: #333;
+      display: block;
+      margin-bottom: 5px;
+    }
+    input[type="tel"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid #0284c7;
+      border-radius: 4px;
+      font-size: 1.1rem;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      cursor: pointer;
+    }
+    .checkbox-group input {
+      transform: scale(1.2);
+      margin-right: 8px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: white;
+    }
+    .btn-wa { background: #25D366; }
+    .btn-wa:hover { background: #1ebe5d; }
+    .btn-print { background: #000; }
+    .btn-print:hover { background: #333; }
+    .btn-close { background: #ccc; color: #333; }
+    .btn-close:hover { background: #bbb; }
+    
+    #statusMessage {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 20px;
+      color: white;
+      background: #2ecc71;
+      border-radius: 6px;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 1;
+      transition: opacity 0.5s;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" style="background:#fff; padding:20px; border-radius:0; width:100%; height:100%; text-align:center; box-sizing:border-box;">
+    <h3 style="margin-top:0; color:#139b2d; font-size:1.5rem;">¡Ticket Generado!</h3>
+    <p class="small-note" style="margin-bottom:10px; color:#666;">Revisá cómo quedó el documento antes de compartir.</p>
+    
+    <div class="preview-container" id="previewBox" style="width:100%; height:350px; border:1px solid #ddd; border-radius:8px; margin-bottom:15px; overflow:hidden;">
+      <div style="text-align:center; padding-top:40%; color:#888;">Esperando archivo de impresión...</div>
+    </div>
+    
+    <div class="controls" id="controlsBox" style="display:none;">
+      <div id="modalPhoneContainer" style="text-align: left; margin-bottom: 15px; background: #e0f2fe; padding: 15px; border-radius: 8px; border: 2px solid #0284c7;">
+        <label style="font-weight: bold; color: #0284c7; display: block; margin-bottom: 5px;">👤 Nombre Completo:</label>
+        <input type="text" id="fullName" placeholder="Ej: Juan Pérez (Opcional)" style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #0284c7; border-radius: 4px; font-size: 1.1rem; margin-bottom: 10px;">
+
+        <label style="font-weight: bold; color: #0284c7; display: block; margin-bottom: 5px;">📱 AGREGAR CELULAR (Opcional si ya está cargado):</label>
+        <input type="tel" id="phoneNumber" placeholder="Ej: 1123456789" style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #0284c7; border-radius: 4px; font-size: 1.1rem; margin-bottom: 10px;">
+        
+        <label style="cursor: pointer; font-weight: bold; color: #333; display: flex; align-items: center;">
+          <input type="checkbox" id="saveContactCheckbox" checked style="transform: scale(1.2); margin-right: 8px;">
+          ¿Desea guardar este contacto?
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="sendBtn" class="btn" style="background:#25D366; border-color:#1EBE5D; color:white;">💬 Compartir WhatsApp</button>
+        <button id="printBtn" class="btn" style="background:#000000; border-color:#000000; color:white;">🖨️ Imprimir en Papel</button>
+        <button id="closeBtn" class="btn" style="background:#ccc; border-color:#999; color:#333;">Cerrar</button>
+      </div>
+      <div id="statusMessage"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentFile = null;
+    let currentFilePath = null;
+
+    function showToast(msg, type = 'success') {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.style.background = type === 'success' ? '#2ecc71' : '#e74c3c';
+      t.innerText = msg;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 3000);
+    }
+
+    if (typeof window !== 'undefined' && window.require) {
+      const { ipcRenderer } = window.require('electron');
+      const fs = window.require('fs');
+      const path = window.require('path');
+
+      function loadFile(filePath) {
+        try {
+          currentFilePath = filePath;
+          const buffer = fs.readFileSync(filePath);
+          const fileName = path.basename(filePath);
+          const ext = fileName.split('.').pop().toLowerCase();
+          
+          let mimeType = 'application/pdf';
+          if (ext === 'png') mimeType = 'image/png';
+          else if (ext === 'jpg' || ext === 'jpeg') mimeType = 'image/jpeg';
+          else if (ext === 'doc' || ext === 'docx') mimeType = 'application/msword';
+          
+          currentFile = new File([buffer], fileName, { type: mimeType });
+          
+          const blobUrl = URL.createObjectURL(currentFile);
+          const previewBox = document.getElementById('previewBox');
+          
+          if (mimeType.startsWith('image/')) {
+            previewBox.innerHTML = `<img src="${blobUrl}">`;
+          } else {
+            previewBox.innerHTML = `<iframe src="${blobUrl}"></iframe>`;
+          }
+          
+          document.getElementById('controlsBox').style.display = 'block';
+          document.getElementById('statusMessage').innerText = '';
+          
+          // Force window focus from electron
+          ipcRenderer.send('focus-window');
+        } catch(e) {
+          console.error("Error cargando archivo:", e);
+        }
+      }
+
+      ipcRenderer.on('new-print-file', (event, filePath) => {
+        loadFile(filePath);
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const fileFromUrl = urlParams.get('file');
+      if (fileFromUrl) {
+        loadFile(decodeURIComponent(fileFromUrl));
+      }
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        if (currentFilePath) {
+          const btn = document.getElementById('printBtn');
+          btn.innerText = "⏳ Imprimiendo...";
+          ipcRenderer.send('bypass-print', currentFilePath);
+          ipcRenderer.once('bypass-print-response', (e, res) => {
+            if (res.success) {
+              btn.innerText = "✅ Impreso";
+              setTimeout(() => { ipcRenderer.send('hide-window'); }, 1000);
+            } else {
+              alert("Error al imprimir: " + res.error);
+              btn.innerText = "🖨️ Imprimir en Papel";
+            }
+          });
+        }
+      });
+
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        if (currentFilePath) {
+          ipcRenderer.send('delete-spool-file', currentFilePath);
+        }
+        ipcRenderer.send('hide-window');
+      });
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (!currentFile) return alert("No hay archivo cargado");
+      
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true; // Prevenir doble clic
+
+      const phone = document.getElementById('phoneNumber').value.trim();
+      const fullName = document.getElementById('fullName').value.trim();
+      const saveContact = document.getElementById('saveContactCheckbox').checked;
+      const statusMsg = document.getElementById('statusMessage');
+      
+      statusMsg.style.color = '#0284c7';
+      statusMsg.innerText = "⏳ Subiendo archivo...";
+      
+      const fd = new FormData();
+      fd.append('archivo', currentFile);
+
+      try {
+        const respUpload = await fetch('/api/pdf/upload', {
+          method: 'POST',
+          body: fd
+        });
+
+        if (!respUpload.ok) throw new Error("Error en la subida");
+        
+        const dataUpload = await respUpload.json();
+        const filename = dataUpload.fileName;
+
+        statusMsg.innerText = "⏳ Enviando por WhatsApp...";
+
+        const bodyData = {
+          filename,
+          phone,
+          fullName,
+          countryCode: "+54", // Por defecto Argentina en esta vista rápida
+          saveContact,
+          method: 'whatsapp'
+        };
+
+        const token = localStorage.getItem("authToken");
+        const respSend = await fetch('/api/send/whatsapp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : ""
+          },
+          body: JSON.stringify(bodyData)
+        });
+
+        if (!respSend.ok) throw new Error("Error en el envío");
+        
+        const data = await respSend.json();
+        
+        statusMsg.style.color = '#139b2d';
+        statusMsg.innerText = "✅ ¡Enviado con éxito!";
+        showToast("Ticket enviado correctamente");
+
+        if (data.whatsappLink) {
+          window.open(data.whatsappLink, '_blank');
+        }
+
+        // Auto cerrar la ventana o limpiarla después del envío
+        setTimeout(() => {
+          if (typeof window.require !== 'undefined') {
+            const { ipcRenderer } = window.require('electron');
+            if (currentFilePath) ipcRenderer.send('delete-spool-file', currentFilePath);
+            ipcRenderer.send('hide-window');
+          } else {
+            document.getElementById('controlsBox').style.display = 'none';
+            document.getElementById('previewBox').innerHTML = '<div style="text-align:center; padding-top:40%; color:#888;">Esperando archivo de impresión...</div>';
+          }
+        }, 1500);
+
+      } catch(e) {
+        console.error(e);
+        statusMsg.style.color = '#e74c3c';
+        statusMsg.innerText = "❌ Error: " + e.message;
+      } finally {
+        const btn = document.getElementById('sendBtn');
+        if(btn) btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -119,9 +119,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // Logout
   // -------------------------------
   window.logout = () => {
-    fetch("/api/logout", { method: "POST" })
-      .then(() => { window.location.href = "/login.html"; })
-      .catch(err => { console.error(err); alert("Error al cerrar sesión"); });
+    fetch("/api/usuarios/logout", { method: "POST" })
+      .catch(err => console.error("Error al cerrar sesión en servidor:", err))
+      .finally(() => {
+        localStorage.removeItem("authToken");
+        window.location.href = "/login.html";
+      });
   };
 
   // -------------------------------

@@ -3,33 +3,351 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title data-translate="welcome_title">Bienvenido</title>
-  <link rel="stylesheet" href="./css/index.css" /> 
+  <meta name="description" content="EcoTicke es la plataforma gratuita y ecológica que reemplaza impresoras y rollos térmicos. Intercepta la impresión de tu sistema de facturación en Windows y envía tickets PDF profesionales por WhatsApp o Email." />
+  <link rel="canonical" href="https://ecoticke.com/" />
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/TickECO-icon-white.png">
+  <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png">
+  <meta name="theme-color" content="#139b2d">
+
+  <!-- OpenGraph Metadata -->
+  <meta property="og:title" content="EcoTicke - Comprobantes Digitales y Tickets por WhatsApp sin Impresora" />
+  <meta property="og:description" content="Ahorra costos de papel térmico e impresoras. Software gratuito para emitir y enviar tickets digitales por WhatsApp y Email en Windows." />
+  <meta property="og:url" content="https://ecoticke.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://ecoticke.com/images/TickECO-Photoroom.png" />
+
+  <title data-translate="welcome_title">EcoTicke - Comprobantes Digitales y Tickets por WhatsApp sin Impresora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/index.css?v=1.2" /> 
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
+
+  <!-- Structured Data Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "EcoTicke",
+    "operatingSystem": "Windows 10, Windows 11, Web",
+    "applicationCategory": "BusinessApplication",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Software ecológico gratuito para comercios. Genera comprobantes digitales y envía tickets por WhatsApp y Email mediante una impresora virtual de Windows sin usar papel térmico.",
+    "author": {
+      "@type": "Person",
+      "name": "Leandro Javier Dichiara"
+    }
+  }
+  </script>
 </head>
 <body>
-  <div class="container">
-
-    <!-- Logo -->
+  
+  <!-- Navegación Principal -->
+  <header class="navbar">
     <div class="logo">
-      <img src="./images/TickECO-Photoroom.png" alt="Logo" />
+      <a href="/"><img src="./images/TickECO-Photoroom.png" alt="EcoTicke Logo" /></a>
     </div>
+    <nav class="nav-links">
+      <a href="/" class="nav-btn" style="color:#139b2d; font-weight:700;">Inicio</a>
+      <a href="/como-funciona" class="nav-btn">Cómo Funciona</a>
+      <a href="/guias" class="nav-btn">Guías</a>
+      <a href="/faq" class="nav-btn">Preguntas Frecuentes</a>
+      <a href="/contacto" class="nav-btn">Contacto</a>
+      <select id="language-selector" class="language-select">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="pt">Português</option>
+      </select>
+      <a href="/login.html" class="nav-btn login-btn" data-translate="login">Iniciar Sesión</a>
+      <a href="/register.html" class="nav-btn register-btn" data-translate="register">Registrarse</a>
+    </nav>
+  </header>
 
-    <h1 data-translate="welcome">Bienvenido</h1>
+  <main>
+    <!-- Hero Principal -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1 class="slogan" style="font-size: 2.4rem; line-height: 1.25; margin-bottom: 20px;">Emite Tickets y Comprobantes Digitales sin Comprar Impresoras ni Papel Térmico</h1>
+        <p class="sub-slogan" style="font-size: 1.25rem; font-weight: 600; color: #139b2d; margin-bottom: 15px;">Mandá tus facturas, remitos y tickets directamente por WhatsApp o Email.</p>
+        <p class="description" style="font-size: 1.05rem; line-height: 1.7; color: #475569; margin-bottom: 25px;">
+          Ahorrá papel, rollos térmicos, tinta y costos de mantenimiento usando nuestro programa <strong>completamente gratuito</strong> (sostenido por publicidad no invasiva). 
+          Ideal para comercios minoristas, kioscos, farmacias, tiendas y pymes. 
+          Adaptá tu modelo de factura o remito común, imprimí con diseño digital de alta definición y entregá todo al instante en el celular del cliente.
+        </p>
+        <div class="actions" style="display:flex; gap:15px; flex-wrap:wrap;">
+          <a href="/register.html" class="button cta-button">Empezar Gratis Ahora</a>
+          <a href="/como-funciona" class="button" style="background:#ffffff; color:#139b2d; border:2px solid #139b2d; padding:12px 24px; border-radius:8px; font-weight:700; text-decoration:none; display:inline-block;">Conocer Cómo Funciona</a>
+        </div>
+      </div>
 
-    <!-- Selector de idioma -->
-    <select id="language-selector" class="language-select">
-      <option value="es">Español</option>
-      <option value="en">English</option>
-      <option value="pt">Português</option>
-    </select>
+      <div class="hero-carousel">
+        <div class="carousel-container">
+          <div class="carousel-slide active">
+            <img src="./images/app_preview_1.png" alt="Generación de Comprobantes">
+            <div class="carousel-caption">Diseño profesional de facturas y envío por WhatsApp</div>
+          </div>
+          <div class="carousel-slide">
+            <img src="./images/app_preview_2.png" alt="Historial de Envíos">
+            <div class="carousel-caption">Llevá un registro completo de tus envíos y clientes</div>
+          </div>
+          <div class="carousel-slide">
+            <img src="./images/TickECO-Photoroom.png" alt="EcoTicke Logo">
+            <div class="carousel-caption">100% Ecológico y sin costos de impresión</div>
+          </div>
+        </div>
+        <div class="carousel-controls">
+          <button class="prev-btn" aria-label="Anterior">❮</button>
+          <button class="next-btn" aria-label="Siguiente">❯</button>
+        </div>
+      </div>
+    </section>
 
-    <div class="actions">
-      <a href="register.html" class="button" data-translate="register">Registrarse</a>
-      <a href="login.html" class="button" data-translate="login">Iniciar Sesión</a>
+    <!-- Sección de Instalador de Escritorio e Impresora Virtual -->
+    <section class="desktop-features" style="padding: 60px 20px; background: #f4fcf6; text-align: center;">
+      <h2 style="font-size: 2.2rem; color: #139b2d; margin-bottom: 20px;">Captura Automática e Instalador de Escritorio</h2>
+      <div style="max-width: 900px; margin: 0 auto; text-align: left; color: #444; font-size: 1.1rem; line-height: 1.6;">
+        <p style="margin-bottom: 20px; text-align: center;">
+          <b>La versión Web</b> sirve para que el dueño vea las estadísticas, configure el negocio, cargue el logo o mande mensajes manuales. Para 'atajar' las impresiones de tu sistema de facturación, <b>descarga un pequeño programa instalador en esa computadora</b> (un archivo .exe liviano para Windows).
+        </p>
+        <p style="margin-bottom: 30px; text-align: center; color: #555; font-size: 0.95rem;">
+          <i>(El frontend de diseño y el backend de sincronización conviven de forma independiente en el mismo instalador para cada máquina).</i>
+        </p>
+
+        <div style="background: #fff; padding: 25px; border-left: 5px solid #0284c7; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 25px;">
+          <h3 style="color: #0284c7; margin-top: 0; font-size: 1.3rem;">¿Tenés más de una caja de cobro en tu local?</h3>
+          <p>Pensá en un kiosco concurrente o un minisupermercado: cada caja/computadora tiene su propio flujo de tickets. Si querés que la Caja 1, la Caja 2 y la Caja 3 atajen los comprobantes de sus propios clientes, el programa se instala en segundo plano en cada una de las computadoras. Todas las terminales quedan sincronizadas con la misma cuenta web del negocio, compartiendo la base de datos de clientes y contactos guardados.</p>
+        </div>
+
+        <div style="background: #fff; padding: 25px; border-left: 5px solid #139b2d; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+          <h3 style="color: #139b2d; margin-top: 0; font-size: 1.3rem;">Activar Ahorro de Papel (Captura de Tickets)</h3>
+          <p>Al activar esta opción, EcoTicke creará una impresora virtual llamada <b>'Impresora TickECO'</b>. Cuando uses tu sistema de facturación de siempre, simplemente elegí esta impresora para que los tickets se conviertan en PDF y se envíen automáticamente por WhatsApp.</p>
+          <div style="margin-top: 20px; text-align: center;">
+            <button class="button cta-button" onclick="showWebModal()" style="background: #0284c7; padding: 12px 28px; border:none; color: white; border-radius: 8px; font-size:1.1rem; cursor:pointer; font-weight:bold;">[ DESCARGAR INSTALADOR WINDOWS ]</button>
+            <p style="font-size: 0.9rem; color: #777; margin-top: 10px;">(Compatible con Windows 10 y Windows 11 de 32 y 64 bits)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beneficios Principales -->
+    <section class="benefits">
+      <h2>¿Por qué elegir EcoTicke para tu comercio?</h2>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <h3>💰 Ahorro Inmediato del 100%</h3>
+          <p>Elimina definitivamente la compra de ticketeras físicas ($150-$400 USD), rollos de papel térmico mensuales y repuestos de cabezal.</p>
+        </div>
+        <div class="benefit-card">
+          <h3>📱 Canal Directo por WhatsApp</h3>
+          <p>El cliente recibe su comprobante digital en el acto. Queda guardado en su celular sin borrarse jamás, facilitando cambios y garantías.</p>
+        </div>
+        <div class="benefit-card">
+          <h3>🌳 100% Ecológico y Saludable</h3>
+          <p>Reduce la tala de árboles y protege la salud de tus cajeros eliminando el contacto constante con Bisfenol-A presente en los rollos térmicos.</p>
+        </div>
+        <div class="benefit-card">
+          <h3>⚡ Compatible con tu Sistema Actual</h3>
+          <p>No necesitas cambiar de software de cobro ni reprogramar nada. Se integra como una impresora virtual de Windows en cualquier programa.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Módulo de Sorteos -->
+    <section class="sorteos-promo" style="padding: 60px 20px; background: #ffffff; text-align: center;">
+      <h2 style="font-size: 2.2rem; color: #139b2d; margin-bottom: 20px;">Fideliza a tus Clientes con Sorteos Interactivos</h2>
+      <p style="color:#555; max-width:800px; margin:0 auto 40px; font-size:1.1rem;">Convierte cada venta en una oportunidad de fidelización. Premia a tus clientes por recibir tickets digitales de forma transparente.</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto;">
+        
+        <div style="background: #f0fdf4; border-radius: 15px; padding: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align:left;">
+          <img src="./images/sorteo1.png" alt="Sorteos Gratis" style="width: 80px; height: 80px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(139,92,246,0.25);">
+          <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 12px;">Premios Automáticos</h3>
+          <p style="color: #666; line-height: 1.6;">Asigna números de sorteo en cada comprobante digital emitido. Premia la lealtad de tus compradores habituales sin complicaciones.</p>
+        </div>
+
+        <div style="background: #f0fdf4; border-radius: 15px; padding: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align:left;">
+          <img src="./images/sorteo2.png" alt="Múltiples Premios" style="width: 80px; height: 80px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(59,130,246,0.25);">
+          <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 12px;">Configuración Flexible</h3>
+          <p style="color: #666; line-height: 1.6;">Define fechas de sorteo, órdenes de premios y condiciones particulares. El sistema genera los ganadores de forma auditable y transparente.</p>
+        </div>
+
+        <div style="background: #f0fdf4; border-radius: 15px; padding: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align:left;">
+          <img src="./images/sorteo3.png" alt="Crezca en Comunidad" style="width: 80px; height: 80px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(16,185,129,0.25);">
+          <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 12px;">Crecimiento de Clientes</h3>
+          <p style="color: #666; line-height: 1.6;">Crea una base de contactos voluntaria y fidelizada en tu negocio para anunciar ofertas, nuevos ingresos y promociones de temporada.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Sección de Guías y Recursos Informativos (Aporte de Valor Editorial) -->
+    <section style="padding: 60px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+      <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
+        <h2 style="font-size: 2.2rem; color: #0f172a; margin-bottom: 15px;">Guías y Artículos de Digitalización Comercial</h2>
+        <p style="color: #64748b; font-size: 1.15rem; max-width: 750px; margin: 0 auto 40px;">Recursos educativos y guías técnicas preparadas por especialistas para modernizar tu punto de venta.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; text-align: left;">
+          <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <span style="font-size: 0.85rem; color: #139b2d; font-weight: 700; text-transform: uppercase;">Ahorro y Sustentabilidad</span>
+            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias#ahorro-papel-termico" style="color:inherit; text-decoration:none;">Cómo Eliminar el Gasto en Papel Térmico</a></h3>
+            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Conoce el impacto económico de los rollos de ticket en el comercio y los riesgos para la salud del Bisfenol-A (BPA).</p>
+            <a href="/guias#ahorro-papel-termico" style="color: #139b2d; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
+          </div>
+
+          <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <span style="font-size: 0.85rem; color: #0284c7; font-weight: 700; text-transform: uppercase;">Procedimiento Técnico</span>
+            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias#configurar-impresora-virtual" style="color:inherit; text-decoration:none;">Intercepción de Spool de Impresión en Windows</a></h3>
+            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Guía paso a paso sobre cómo EcoTicke captura trabajos de impresión desde cualquier software de facturación o TPV.</p>
+            <a href="/guias#configurar-impresora-virtual" style="color: #0284c7; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
+          </div>
+
+          <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <span style="font-size: 0.85rem; color: #8b5cf6; font-weight: 700; text-transform: uppercase;">Marketing de Retail</span>
+            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias#fidelizacion-whatsapp" style="color:inherit; text-decoration:none;">Fidelización en el Punto de Venta con WhatsApp</a></h3>
+            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Aprovecha una tasa de apertura del 95% para convertir clientes casuales en compradores recurrentes.</p>
+            <a href="/guias#fidelizacion-whatsapp" style="color: #8b5cf6; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
+          </div>
+        </div>
+
+        <div style="margin-top: 35px;">
+          <a href="/guias" style="display:inline-block; background:#139b2d; color:white; font-weight:700; padding:12px 28px; border-radius:8px; text-decoration:none;">Ver Todas las Guías y Recursos</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de Página Unificado con Enlaces Reales -->
+  <footer>
+    <div class="footer-content">
+      <div class="developer-info">
+        <h4>EcoTicke</h4>
+        <p>Solución ecológica para la eliminación de impresoras y papel térmico en comercios.</p>
+        <p>Desarrollado por: Leandro Javier Dichiara</p>
+        <p>Localidad: Trenque Lauquen (CP 6400), Bs. As., Argentina</p>
+        <p>Email: <a href="mailto:lean04_23@hotmail.com">lean04_23@hotmail.com</a></p>
+      </div>
+
+      <div>
+        <h4>Navegación</h4>
+        <p><a href="/">Inicio</a></p>
+        <p><a href="/como-funciona">Cómo Funciona</a></p>
+        <p><a href="/guias">Guías y Artículos</a></p>
+        <p><a href="/faq">Preguntas Frecuentes</a></p>
+        <p><a href="/contacto">Contacto y Soporte</a></p>
+      </div>
+
+      <div class="privacy-policy">
+        <h4>Legal y Privacidad</h4>
+        <p><a href="/politica-de-privacidad">Políticas de Privacidad</a></p>
+        <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
+        <p><a href="/cookies">Política de Cookies</a></p>
+      </div>
     </div>
-  </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Desarrollado con compromiso sustentable.</p>
+    </div>
+  </footer>
 
-  <!-- Archivos JS -->
-  <script src="js/i18n.js"></script>
+  <script src="js/i18n.js?v=1.2"></script>
+  <script src="/js/pwa-update.js?v=1.1"></script>
+  <script src="/js/cookie-consent.js"></script>
+  <script>
+    // Simple Carousel Logic
+    document.addEventListener("DOMContentLoaded", function() {
+      const slides = document.querySelectorAll(".carousel-slide");
+      const prevBtn = document.querySelector(".prev-btn");
+      const nextBtn = document.querySelector(".next-btn");
+      let currentSlide = 0;
+      let slideInterval;
+
+      function showSlide(index) {
+        slides.forEach(s => s.classList.remove("active"));
+        if (index >= slides.length) currentSlide = 0;
+        if (index < 0) currentSlide = slides.length - 1;
+        slides[currentSlide].classList.add("active");
+      }
+
+      function nextSlide() {
+        currentSlide++;
+        showSlide(currentSlide);
+      }
+
+      function prevSlide() {
+        currentSlide--;
+        showSlide(currentSlide);
+      }
+
+      function startCarousel() {
+        slideInterval = setInterval(nextSlide, 4000);
+      }
+
+      function resetCarousel() {
+        clearInterval(slideInterval);
+        startCarousel();
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          nextSlide();
+          resetCarousel();
+        });
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          prevSlide();
+          resetCarousel();
+        });
+      }
+
+      startCarousel();
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const btnActivar = document.querySelector('button[onclick="showWebModal()"]');
+      if (localStorage.getItem('printerInstalled') === 'true') {
+        if (btnActivar) {
+          const parent = btnActivar.parentElement;
+          parent.innerHTML = '<p style="color: green; font-weight: bold; font-size: 1.1rem; margin-top: 10px;">¡Impresora TickECO instalada y activada correctamente!</p>';
+        }
+      }
+    });
+
+    function showWebModal() {
+      if (typeof window !== 'undefined' && window.require) {
+        const btnActivar = document.querySelector('button[onclick="showWebModal()"]');
+        const parent = btnActivar.parentElement;
+        
+        const { ipcRenderer } = window.require('electron');
+        ipcRenderer.send('install-virtual-printer');
+        
+        ipcRenderer.once('install-printer-response', (event, response) => {
+          if (response.success) {
+            localStorage.setItem('printerInstalled', 'true');
+            parent.innerHTML = '<p style="color: green; font-weight: bold; font-size: 1.1rem; margin-top: 10px;">¡Impresora TickECO instalada y activada correctamente!</p>';
+          } else {
+            alert("Error al instalar: " + (response.error || 'Desconocido'));
+          }
+        });
+        return;
+      }
+
+      const modalHtml = `
+        <div id="webModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+          <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <h3 style="color: #0284c7; margin-top: 0; font-size: 1.5rem;">Descargar Aplicación de Escritorio</h3>
+            <p style="color: #333; font-size: 1.1rem; line-height: 1.5; margin-bottom: 25px;">Para activar la intercepción automática de tickets de tu sistema de facturación, debés descargar y ejecutar nuestra aplicación nativa de escritorio para Windows.</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+              <button onclick="document.getElementById('webModal').style.display = 'none'; document.getElementById('webModal').remove()" style="padding: 10px 20px; border: 1px solid #ccc; background: #f3f4f6; color: #333; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold;">Cancelar</button>
+              <a href="/downloads/EcoTicke-Setup.exe" download style="text-decoration: none; padding: 10px 20px; background: #0284c7; color: white; border-radius: 8px; font-weight: bold; font-size: 1rem;">Descargar Aplicación (.EXE)</a>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+  </script>
 </body>
 </html>

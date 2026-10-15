@@ -1,28 +1,31 @@
-const { Resend } = require("resend");
-
-if (!process.env.RESEND_API_KEY) {
-  console.warn("⚠️ RESEND_API_KEY no está definida");
-}
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+const nodemailer = require("nodemailer");
 
 const sendEmail = async ({ to, subject, html }) => {
   try {
-    const result = await resend.emails.send({
-      from: "EcoTicke <no-reply@ecoticke.com>",
+    // Configuración SMTP desde .env
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port: process.env.SMTP_PORT || 465,
+      secure: process.env.SMTP_PORT == 465 ? true : false,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+
+    const fromAddress = process.env.SMTP_FROM || `"EcoTicke" <${process.env.SMTP_USER}>`;
+
+    const info = await transporter.sendMail({
+      from: fromAddress,
       to,
       subject,
       html,
     });
 
-    if (result.error) {
-      console.error("❌ Error Resend:", result.error);
-      throw new Error(result.error.message || "Error en Resend");
-    }
-
-    return result;
+    console.log("✅ Email enviado:", info.messageId);
+    return info;
   } catch (err) {
-    console.error("❌ Error enviando email:", err);
+    console.error("❌ Error enviando email con Nodemailer:", err.message);
     throw err;
   }
 };

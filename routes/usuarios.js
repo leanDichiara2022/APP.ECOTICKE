@@ -82,7 +82,22 @@ router.post("/login", async (req, res) => {
 
     // Token
     const payload = { id: usuario._id, email: usuario.email, nombre: usuario.nombre };
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "8h" });
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "365d" });
+
+    // Guardar el token en DB verificando límite
+    const ConfiguracionFiscal = require('../models/ConfiguracionFiscal');
+    let limite = 5; // Por defecto
+    try {
+      const config = await ConfiguracionFiscal.findOne({ userId: usuario._id });
+      if (config && config.limiteDispositivos) limite = config.limiteDispositivos;
+    } catch(e) {}
+
+    if (!usuario.activeTokens) usuario.activeTokens = [];
+    if (usuario.activeTokens.length >= limite) {
+      usuario.activeTokens = usuario.activeTokens.slice(-(limite - 1));
+    }
+    usuario.activeTokens.push(token);
+    await usuario.save();
 
     // COOKIE compatible con tu servidor actual
     res.cookie("token", token, {
@@ -90,12 +105,12 @@ router.post("/login", async (req, res) => {
       secure: false,      // 🔥 obligatorio porque no tenés HTTPS interno
       sameSite: "lax",
       path: "/",
-      maxAge: 8 * 60 * 60 * 1000,
+      maxAge: 365 * 24 * 60 * 60 * 1000,
     });
 
     res.json({
       message: "Login exitoso",
-      user: { id: usuario._id, nombre: usuario.nombre, email: usuario.email },
+      user: { id: usuario._id, nombre: usuario.nombre, email: usuario.email, limiteActual: limite },
       token,
     });
   } catch (error) {
@@ -105,24 +120,24 @@ router.post("/login", async (req, res) => {
 });
 
 // Sesión
-router.get("/session", (req, res) => {
+router.get("/session", async (req, res) => {
   try {
     let token = null;
 
-    if (req.cookies && req.cookies.token) {
-      token = req.cookies.token;
-    }
-
+    if (req.cookies && req.cookies.token) token = req.cookies.token;
     if (!token && req.header("authorization")) {
       const header = req.header("authorization");
-      if (header.startsWith("Bearer ")) {
-        token = header.slice(7).trim();
-      }
+      if (header.startsWith("Bearer ")) token = header.slice(7).trim();
     }
 
     if (!token) return res.json({ loggedIn: false });
 
     const decoded = jwt.verify(token, JWT_SECRET);
+    const usuario = await Usuario.findById(decoded.id);
+    if (!usuario) {
+      return res.json({ loggedIn: false });
+    }
+
     return res.json({ loggedIn: true, user: decoded });
   } catch (err) {
     return res.json({ loggedIn: false });
@@ -130,7 +145,19 @@ router.get("/session", (req, res) => {
 });
 
 // Logout
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
+  let token = req.cookies?.token || req.headers['x-auth-token'];
+  try {
+    if (token) {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      const usuario = await Usuario.findById(decoded.id);
+      if (usuario && usuario.activeTokens) {
+        usuario.activeTokens = usuario.activeTokens.filter(t => t !== token);
+        await usuario.save();
+      }
+    }
+  } catch (e) {}
+
   res.clearCookie("token", {
     httpOnly: true,
     secure: false,

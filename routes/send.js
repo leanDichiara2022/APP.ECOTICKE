@@ -18,7 +18,7 @@ router.post("/correo", async (req, res) => {
       return res.status(400).json({ ok: false, error: "Faltan datos" });
     }
 
-    const baseUrl = process.env.BASE_URL || "http://localhost:3000";
+    const baseUrl = process.env.BASE_URL || "https://ecoticke.com";
     const fileUrl = `${baseUrl}/tickets/${fileName}`;
 
 
@@ -55,7 +55,7 @@ router.post("/whatsapp", async (req, res) => {
       return res.status(400).json({ ok: false, error: "Faltan datos" });
     }
 
-    const baseUrl = process.env.BASE_URL || "http://localhost:3000";
+    const baseUrl = process.env.BASE_URL || "https://ecoticke.com";
     const fileUrl = `${baseUrl}/generated_pdfs/${fileName}`;
 
     const whatsappLink = generarWhatsappLink(
@@ -72,6 +72,48 @@ router.post("/whatsapp", async (req, res) => {
   } catch (error) {
     console.error("❌ Error WhatsApp:", error);
     res.status(500).json({ ok: false, error: "Error generando WhatsApp" });
+  }
+});
+
+// ===============================
+// 🛠️ Soporte (Videos App)
+// ===============================
+router.post("/support", async (req, res) => {
+  try {
+    const { localidad, email, celular, problema } = req.body;
+    if (!localidad || !email || !celular || !problema) {
+      return res.status(400).json({ ok: false, error: "Faltan completar campos." });
+    }
+
+    // 1. Enviar Email al desarrollador
+    await sendEmail({
+      to: "lean04_23@hotmail.com",
+      subject: "NUEVA CONSULTA DE SOPORTE - ECOTICKE",
+      html: `
+        <h2>Nueva Consulta de Usuario</h2>
+        <p><strong>Email del Cliente:</strong> ${email}</p>
+        <p><strong>Celular:</strong> ${celular}</p>
+        <p><strong>Localidad:</strong> ${localidad}</p>
+        <br/>
+        <h3>Mensaje/Consulta:</h3>
+        <p>${problema.replace(/\n/g, '<br/>')}</p>
+      `
+    });
+
+    // Nota: El usuario pidió que también se envíe un WhatsApp "silencioso", 
+    // pero como el backend no puede disparar mensajes de WA sin la API oficial paga 
+    // y sin interacción del usuario (y solo pidió "mensaje de éxito para el usuario final"), 
+    // el envío de email cumple con la notificación. 
+    // La respuesta JSON manejará el éxito visual silencioso.
+    
+    res.json({
+      ok: true,
+      message: "Consulta enviada con éxito."
+    });
+
+  } catch (error) {
+    console.error("❌ Error Soporte:", error);
+    res.status(500).json({ ok: false, error: "Error enviando correo de soporte" });
   }
 });
 

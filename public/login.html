@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta name="robots" content="noindex, nofollow" />
   <title data-translate="login_title">Inicio de Sesión - TickECO</title>
 
   <link href="https://fonts.googleapis.com/css?family=Dosis:400,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/login.css" />
+  <link rel="stylesheet" href="/css/login.css?v=1.1" />
 </head>
 <body>
   <header class="app-header">
@@ -27,7 +28,10 @@
 
       <div class="form-group">
         <label for="password" data-translate="password">Contraseña</label>
-        <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required />
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required />
+          <button type="button" class="toggle-password" onclick="togglePasswordVisibility('password', this)">👁️</button>
+        </div>
       </div>
 
       <button type="submit" data-translate="login_button">Iniciar Sesión</button>
@@ -37,7 +41,19 @@
     <p id="loginMessage" class="message"></p>
   </main>
 
-  <script src="/js/i18n.js"></script>
-  <script src="/js/login.js" defer></script>
+  <script src="/js/i18n.js?v=1.1"></script>
+  <script src="/js/login.js?v=1.1" defer></script>
+  <script>
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        input.type = "password";
+        btn.textContent = "👁️";
+      }
+    }
+  </script>
 </body>
 </html>

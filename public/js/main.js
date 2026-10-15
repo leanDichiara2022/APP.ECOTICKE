@@ -28,6 +28,7 @@
 
   // --- 2. Iniciar lógica principal cuando el DOM esté listo
   document.addEventListener("DOMContentLoaded", () => {
+
     const sendWhatsappBtn = document.getElementById("sendWhatsappBtn");
     const sendEmailBtn = document.getElementById("sendEmailBtn");
     const searchClientBtn = document.getElementById("searchClient");
@@ -42,6 +43,82 @@
 
     const uploadSection = document.querySelector(".upload-section");
     if (uploadSection) uploadSection.appendChild(previewContainer);
+
+    // =====================================================
+    // 👁️ Lógica de Vista Previa de Plantilla
+    // =====================================================
+    const previewTemplateBtn = document.getElementById("previewTemplateBtn");
+    const templateSelect = document.getElementById("templateSelect");
+    const templatePreviewContainer = document.getElementById("templatePreview");
+    const templatePreviewInner = document.getElementById("templatePreviewInner");
+
+    if (previewTemplateBtn && templateSelect && templatePreviewContainer) {
+      previewTemplateBtn.addEventListener("click", () => {
+        const val = templateSelect.value;
+        if (!val) {
+          return showToast("⚠️ Selecciona una plantilla primero", "error");
+        }
+        templatePreviewInner.innerHTML = `<iframe src="/api/pdf/preview/${val}" style="width:100%; height:500px; border:none; border-radius:8px;"></iframe>`;
+        templatePreviewContainer.classList.remove("hidden");
+      });
+    }
+
+    // =====================================================
+    // 🏛️ AFIP Facturación Electrónica Lógica
+    // =====================================================
+    let userFiscalConfig = null;
+
+    async function loadFiscalConfig() {
+      try {
+        const res = await fetch("/api/configuracion", { credentials: "include" });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.exists) userFiscalConfig = result.data;
+        }
+      } catch (e) {}
+    }
+    loadFiscalConfig();
+
+    const enableBilling = document.getElementById("enableBilling");
+    const billingControls = document.getElementById("billingControls");
+    const billType = document.getElementById("billType");
+    const clientDoc = document.getElementById("clientDoc");
+    const clientName = document.getElementById("clientName");
+
+    if (enableBilling) {
+      enableBilling.addEventListener("change", (e) => {
+        if (e.target.checked) {
+          if (!userFiscalConfig || !userFiscalConfig.cuit) {
+            e.target.checked = false;
+            showToast("Debes configurar tus datos fiscales primero en 'Configuración'", "error");
+            return;
+          }
+          billingControls.classList.remove("hidden");
+          
+          // Llenar selector
+          billType.innerHTML = "";
+          if (userFiscalConfig.condicionIva === "Monotributista") {
+            billType.innerHTML = '<option value="C">Factura C</option>';
+          } else {
+            billType.innerHTML = '<option value="B">Factura B (Consumidor Final)</option><option value="A">Factura A (Responsable Inscripto)</option>';
+          }
+        } else {
+          billingControls.classList.add("hidden");
+        }
+      });
+    }
+
+    if (billType) {
+      billType.addEventListener("change", (e) => {
+        if (e.target.value === "A") {
+          clientDoc.placeholder = "Obligatorio (11 dígitos)";
+          clientName.placeholder = "Obligatorio";
+        } else {
+          clientDoc.placeholder = "Opcional (Consumidor Final)";
+          clientName.placeholder = "Opcional";
+        }
+      });
+    }
 
     // =====================================================
     // 📑 Subida y vista previa automática
@@ -128,94 +205,8 @@
     // =====================================================
     // 📱 Enviar por WhatsApp
     // =====================================================
-    if (sendWhatsappBtn) {
-      sendWhatsappBtn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        const countryCodeEl = document.getElementById("countryCode");
-        const countryCode = countryCodeEl ? countryCodeEl.value : "+54";
-        const phone = phoneInput ? phoneInput.value.trim() : "";
-        const details = detailsInput ? detailsInput.value : "";
-        const fileName = localStorage.getItem("lastUploadedFile");
-
-        if (!phone || !fileName) {
-          showToast("⚠️ Debes ingresar un número y subir un archivo primero.", "error");
-          return;
-        }
-
-        const phoneNumber = countryCode.replace("+", "") + phone;
-
-        try {
-          const res = await fetch("/api/whatsapp", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phoneNumber, fileName, details }),
-          });
-
-          const data = await res.json();
-          if (res.ok) {
-            showToast("📲 Enlace de WhatsApp generado con éxito", "success");
-            localStorage.setItem(
-              "lastSentContact",
-              JSON.stringify({
-                phone,
-                email: emailInput ? emailInput.value : "",
-                details,
-                fileName,
-              })
-            );
-            if (data.whatsappLink) window.open(data.whatsappLink, "_blank");
-          } else {
-            showToast("❌ Error al generar el link de WhatsApp", "error");
-          }
-        } catch (error) {
-          console.error("Error enviando WhatsApp:", error);
-          showToast("❌ No se pudo enviar por WhatsApp", "error");
-        }
-      });
-    }
-
-    // =====================================================
-    // 📧 Enviar por Email
-    // =====================================================
-    if (sendEmailBtn) {
-      sendEmailBtn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        const emailVal = emailInput ? emailInput.value.trim() : "";
-        const fileName = localStorage.getItem("lastUploadedFile");
-
-        if (!emailVal || !fileName) {
-          showToast("⚠️ Debes ingresar un correo y subir un archivo primero.", "error");
-          return;
-        }
-
-        try {
-          const res = await fetch("/api/correo", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: emailVal, fileName }),
-          });
-
-          const data = await res.json();
-          if (res.ok) {
-            showToast("📧 Correo enviado con éxito!", "success");
-            localStorage.setItem(
-              "lastSentContact",
-              JSON.stringify({
-                phone: phoneInput ? phoneInput.value : "",
-                email: emailVal,
-                details: detailsInput ? detailsInput.value : "",
-                fileName,
-              })
-            );
-          } else {
-            showToast("❌ Error al enviar correo: " + (data.error || ""), "error");
-          }
-        } catch (error) {
-          console.error("Error enviando correo:", error);
-          showToast("❌ No se pudo enviar por correo", "error");
-        }
-      });
-    }
+    // Eliminados los event listeners duplicados de sendWhatsappBtn y sendEmailBtn
+    // Ahora toda la lógica se maneja centralizadamente en main.html
 
     // =====================================================
     // 🔎 Buscar Cliente (autocomplete)

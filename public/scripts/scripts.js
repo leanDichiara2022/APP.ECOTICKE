@@ -22,7 +22,10 @@ async function ensureSessionOrRedirect() {
     const res = await fetch("/api/usuarios/session", {
       method: "GET",
       credentials: "include",
-      headers: { "Accept": "application/json" },
+      headers: { 
+        "Accept": "application/json",
+        "Authorization": "Bearer " + (localStorage.getItem("authToken") || "")
+      },
     });
     if (!res.ok) {
       // Si por alguna razón responde error => redirigir a login
@@ -50,7 +53,11 @@ async function logout() {
     const res = await fetch("/api/usuarios/logout", {
       method: "POST",
       credentials: "include",
-      headers: { "Accept": "application/json", "Content-Type": "application/json" },
+      headers: { 
+        "Accept": "application/json", 
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + (localStorage.getItem("authToken") || "")
+      },
     });
     // No esperar datos, simplemente redirigir al login
     window.location.href = "/login";
@@ -238,7 +245,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await fetch(`/api/contacts/search?query=${encodeURIComponent(query)}`, {
         method: "GET",
         credentials: "include",
-        headers: { "Accept": "application/json" },
+        headers: { 
+          "Accept": "application/json",
+          "Authorization": "Bearer " + (localStorage.getItem("authToken") || "")
+        },
       });
       if (!res.ok) return [];
       const data = await res.json();

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Módulo de Sorteos - EcoTicke</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css" />
+  
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body {
+      background: #f0fdf4;
+      font-family: 'Inter', sans-serif;
+    }
+    .sorteos-header {
+      background: #e6f4ea;
+      border: 2px solid #8b5cf6;
+      color: #333;
+      text-align: center;
+      padding: 30px 20px;
+      margin: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .sorteos-header h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      color: #ffffff;
+      background: #8b5cf6;
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 8px;
+    }
+    .sorteos-header p {
+      margin: 15px 0 0 0;
+      font-size: 1.1rem;
+      color: #555;
+    }
+    .btn-back-outside {
+      background: #ffffff;
+      color: #8b5cf6;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      border: 2px solid #8b5cf6;
+      transition: background 0.3s;
+      display: inline-block;
+      margin: 20px 0 0 20px;
+    }
+    .btn-back-outside:hover {
+      background: #8b5cf6;
+      color: white;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .config-box {
+      background: white;
+      border: 2px solid #8b5cf6;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    .btn-violet {
+      background: #8b5cf6;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(139, 92, 246, 0.4);
+      transition: transform 0.2s, background 0.3s;
+    }
+    .btn-violet:hover {
+      background: #7c3aed;
+      transform: scale(1.02);
+    }
+    
+    .btn-blue {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .sorteo-area {
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    #winnerBox {
+      background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+      color: white;
+      border-radius: 20px;
+      padding: 60px 30px;
+      margin: 20px auto;
+      max-width: 900px;
+      box-shadow: 0 10px 30px rgba(76, 29, 149, 0.4);
+      position: relative;
+      overflow: hidden;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #winnerBox::before {
+      content: '🎲';
+      position: absolute;
+      font-size: 10rem;
+      opacity: 0.1;
+      right: -20px;
+      top: -20px;
+      transform: rotate(25deg);
+    }
+
+    .winner-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #fde047;
+      text-transform: uppercase;
+      margin: 0 0 15px 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      display: none;
+    }
+
+    .winner-name {
+      font-size: 3.5rem;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+    
+    .winner-phone {
+      font-size: 1.6rem;
+      color: #e0e7ff;
+      margin-bottom: 15px;
+      display: none;
+      font-weight: bold;
+    }
+
+    .winner-ticket {
+      font-size: 1.6rem;
+      opacity: 0.9;
+      background: rgba(255,255,255,0.2);
+      padding: 8px 20px;
+      border-radius: 25px;
+    }
+
+    .winner-prize {
+      margin-top: 25px;
+      font-size: 2.5rem;
+      color: #fde047;
+      font-weight: bold;
+      display: none;
+      text-transform: uppercase;
+    }
+
+    #qrcode-container {
+      position: absolute;
+      bottom: 15px;
+      right: 15px;
+      background: white;
+      padding: 5px;
+      border-radius: 8px;
+      display: none;
+    }
+    
+    #qrcode-text {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.7);
+      text-align: left;
+      max-width: 200px;
+      display: none;
+    }
+
+    .roulette-active .winner-name {
+      font-size: 3rem;
+      animation: blurRotate 0.1s infinite;
+    }
+
+    @keyframes blurRotate {
+      0% { opacity: 1; transform: translateY(0); }
+      50% { opacity: 0.5; transform: translateY(2px); }
+      100% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .hidden { display: none !important; }
+    
+    .prize-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .prize-row input {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <a href="/main.html" class="btn-back-outside">⬅ Volver</a>
+  <header class="sorteos-header">
+    <h1 style="font-family: 'Caladea', serif;">🎁 Sorteo Mensual</h1>
+    <p style="font-family: 'Caladea', serif; font-size: 1.3rem; font-style: italic; color: #4c1d95; margin-top: 20px;">
+      "Premia a tus clientes más fieles al instante. Construye comunidad y fideliza."
+    </p>
+  </header>
+
+  <div class="container">
+    
+    <!-- Configuración de Premios -->
+    <div class="config-box">
+      <h2 style="color:#8b5cf6; margin-top:0;">1. Configurar Premios</h2>
+      <p style="color:#666;">Agrega los premios que se van a sortear hoy (en orden).</p>
+      
+      <div id="prizesContainer">
+        <!-- Generado dinámicamente -->
+      </div>
+      
+      <div style="display:flex; justify-content:space-between; margin-top:15px;">
+        <button id="addPrizeBtn" class="btn-blue">➕ Añadir Premio</button>
+        <button id="savePrizesBtn" class="btn-violet">💾 Guardar Lista</button>
+      </div>
+      <p id="prizeMsg" style="color:green; font-weight:bold; margin-top:10px;"></p>
+    </div>
+
+    <!-- Filtros de Sorteo -->
+    <div class="config-box">
+      <h2 style="color:#8b5cf6; margin-top:0;">2. Seleccionar Participantes</h2>
+      <div style="background:#fff3cd; color:#856404; padding:10px; border-radius:8px; margin-bottom:15px; border-left:4px solid #ffeeba;">
+        <strong>Importante:</strong> Solo participarán clientes que tengan registrado su número de celular (WhatsApp). Los "Consumidor Final" también participan si tienen celular guardado.
+      </div>
+      
+      <div class="form-group">
+        <label>Rango de Sorteo:</label>
+        <select id="timeRangeFilter">
+          <option value="todos">Todos los clientes históricos</option>
+          <option value="fecha">Elegir un rango de fechas</option>
+        </select>
+      </div>
+      
+      <div id="dateFilters" class="hidden" style="display:flex; gap:20px; flex-wrap:wrap; margin-top:10px;">
+        <div class="form-group" style="flex:1;">
+          <label>Fecha Inicio:</label>
+          <input type="date" id="startDate" />
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label>Fecha Fin:</label>
+          <input type="date" id="endDate" />
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 25px; display:flex; flex-direction:column; gap:15px; align-items:center;">
+        <button id="recordBtn" class="btn-blue" style="font-size:1.1rem; padding:10px 20px; background:#dc2626;">🔴 Grabar Pantalla (Elige la 'Pestaña de Chrome' actual)</button>
+        <button id="startSortBtn" class="btn-violet" style="font-size:1.3rem; padding:15px 30px; width:100%; max-width:400px;">🎲 ¡Arrancar Sorteo!</button>
+      </div>
+      <p id="sorteoMsg" style="text-align:center; color:red; font-weight:bold; margin-top:10px;"></p>
+    </div>
+
+    <!-- Recuadro del Ganador -->
+    <div class="sorteo-area hidden" id="sorteoArea">
+      <h3 style="color:#555;" id="currentPrizeHeader">Sorteando Premio...</h3>
+      
+      <!-- RECUADRO A EXPORTAR -->
+      <div id="winnerBox">
+        <h2 class="winner-title" id="winnerTitle">¡¡ GANADOR !!</h2>
+        <div class="winner-name" id="winnerName">Buscando...</div>
+        <div class="winner-phone" id="winnerPhone">📱 ---</div>
+        <div class="winner-ticket" id="winnerTicket">Comprobante N°: ---</div>
+        <div class="winner-prize" id="winnerPrizeDisplay">Premio: </div>
+        
+        <div id="qrcode-text">Todos estos sorteos son hechos mediante app TickECO.</div>
+        <div id="qrcode-container"></div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:15px; flex-wrap:wrap; margin-top:20px;">
+        <button id="downloadImageBtn" class="btn-violet hidden" style="background:#10b981; border-color:#059669;">
+          📸 Descargar Imagen
+        </button>
+        <button id="shareWhatsappBtn" class="btn-violet hidden" style="background:#25D366; border-color:#1da851;">
+          💬 Enviar a Ganador
+        </button>
+        <button id="stopRecordBtn" class="btn-blue hidden" style="background:#dc2626;">
+          ⏹ Detener y Bajar Video
+        </button>
+        <button id="nextPrizeBtn" class="btn-violet hidden">
+          ⏭ Sortear Siguiente Premio
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let candidatosList = [];
+    let savedPrizes = [];
+    let currentPrizeIndex = 0;
+    let currentWinner = null;
+    
+    // Grabación
+    let mediaRecorder;
+    let recordedChunks = [];
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      renderPrizeInputs();
+      
+      // 1. Cargar premio guardado (Parse JSON si es posible)
+      try {
+        const resp = await fetch('/api/sorteos/premio');
+        const data = await resp.json();
+        if (data.premio) {
+          try {
+            savedPrizes = JSON.parse(data.premio);
+            if (!Array.isArray(savedPrizes)) savedPrizes = [data.premio];
+          } catch(e) {
+            savedPrizes = [data.premio];
+          }
+          renderPrizeInputs();
+        }
+      } catch(e) { console.error("No se pudo cargar el premio inicial"); }
+
+      document.getElementById('timeRangeFilter').addEventListener('change', (e) => {
+        if(e.target.value === 'fecha') {
+          document.getElementById('dateFilters').classList.remove('hidden');
+        } else {
+          document.getElementById('dateFilters').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('addPrizeBtn').addEventListener('click', () => {
+        // Guardar estado actual de los inputs antes de re-renderizar
+        const inputs = document.querySelectorAll('.prize-input');
+        savedPrizes = Array.from(inputs).map(inp => inp.value);
+        savedPrizes.push("");
+        renderPrizeInputs();
+      });
+
+      document.getElementById('savePrizesBtn').addEventListener('click', async () => {
+        const inputs = document.querySelectorAll('.prize-input');
+        savedPrizes = Array.from(inputs).map(inp => inp.value.trim()).filter(v => v !== "");
+        
+        if (savedPrizes.length === 0) return alert("Escribe al menos un premio.");
+        
+        document.getElementById('prizeMsg').textContent = "Guardando...";
+        try {
+          const resp = await fetch('/api/sorteos/premio', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ premio: JSON.stringify(savedPrizes) })
+          });
+          const data = await resp.json();
+          if (resp.ok) {
+            document.getElementById('prizeMsg').textContent = "✅ Premios guardados";
+            setTimeout(() => document.getElementById('prizeMsg').textContent="", 3000);
+          } else {
+            document.getElementById('prizeMsg').textContent = "❌ Error al guardar.";
+            document.getElementById('prizeMsg').style.color = "red";
+          }
+        } catch(e) {
+          document.getElementById('prizeMsg').textContent = "❌ Error de conexión.";
+        }
+      });
+
+      // GRABAR PANTALLA
+      document.getElementById('recordBtn').addEventListener('click', async () => {
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { mediaSource: "screen" }
+          });
+          mediaRecorder = new MediaRecorder(stream);
+          recordedChunks = [];
+          mediaRecorder.ondataavailable = function(e) {
+            if (e.data.size > 0) recordedChunks.push(e.data);
+          };
+          mediaRecorder.onstop = function() {
+            const blob = new Blob(recordedChunks, { type: "video/webm" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `Sorteo_${new Date().getTime()}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            URL.revokeObjectURL(url);
+          };
+          mediaRecorder.start();
+          document.getElementById('recordBtn').textContent = "🔴 Grabando Pantalla...";
+          document.getElementById('recordBtn').disabled = true;
+          document.getElementById('stopRecordBtn').classList.remove('hidden');
+        } catch(e) {
+          alert("No se pudo activar la grabación de pantalla.");
+        }
+      });
+
+      document.getElementById('stopRecordBtn').addEventListener('click', () => {
+        if(mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+          document.getElementById('recordBtn').textContent = "🔴 Activar Grabación de Pantalla (Opcional)";
+          document.getElementById('recordBtn').disabled = false;
+          document.getElementById('stopRecordBtn').classList.add('hidden');
+        }
+      });
+
+      // 3. Evento Arrancar Sorteo
+      document.getElementById('startSortBtn').addEventListener('click', async () => {
+        const filter = document.getElementById('timeRangeFilter').value;
+        const msgEl = document.getElementById('sorteoMsg');
+        
+        let startDate = "2000-01-01";
+        let endDate = "2100-01-01";
+
+        if (filter === 'fecha') {
+          startDate = document.getElementById('startDate').value;
+          endDate = document.getElementById('endDate').value;
+          if (!startDate || !endDate) {
+            msgEl.textContent = "Por favor selecciona un rango de fechas.";
+            return;
+          }
+        }
+
+        if (savedPrizes.length === 0) {
+          msgEl.textContent = "¡Guarda al menos un premio primero antes de sortear!";
+          return;
+        }
+
+        msgEl.textContent = "Obteniendo participantes válidos...";
+        
+        try {
+          const resp = await fetch('/api/sorteos/candidatos', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ startDate, endDate })
+          });
+          
+          const data = await resp.json();
+          if (resp.ok) {
+            // Filtrar solo los que tienen celular
+            candidatosList = data.candidatos.filter(c => 
+               c.celular && c.celular.trim().length > 5
+            );
+
+            if (candidatosList.length === 0) {
+               msgEl.textContent = "No hay clientes CON CELULAR en este rango.";
+               return;
+            }
+            
+            msgEl.textContent = `¡${candidatosList.length} participantes encontrados!`;
+            
+            // Iniciar el primer premio
+            currentPrizeIndex = 0;
+            iniciarSorteoPremio();
+
+          } else {
+            msgEl.textContent = "Error: " + data.error;
+          }
+        } catch(e) {
+          msgEl.textContent = "Error de conexión al obtener participantes.";
+        }
+      });
+
+      // Siguiente premio
+      document.getElementById('nextPrizeBtn').addEventListener('click', () => {
+         currentPrizeIndex++;
+         iniciarSorteoPremio();
+      });
+
+      // Compartir WhatsApp (Compartir la IMAGEN directamente usando Web Share API)
+      document.getElementById('shareWhatsappBtn').addEventListener('click', async () => {
+         if(!currentWinner) return;
+         const box = document.getElementById('winnerBox');
+         const btnWa = document.getElementById('shareWhatsappBtn');
+         try {
+            btnWa.textContent = "⏳ Preparando...";
+            const canvas = await html2canvas(box, { backgroundColor: '#4c1d95', scale: 2 });
+            canvas.toBlob(async (blob) => {
+               const file = new File([blob], "Ganador_Sorteo.jpg", { type: "image/jpeg" });
+               if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                  await navigator.share({
+                     files: [file]
+                  });
+               } else {
+                  alert("Tu dispositivo o navegador no soporta compartir imágenes de forma directa. Usa el botón 'Descargar Imagen' y envíalo desde tu galería.");
+               }
+               btnWa.textContent = "💬 Compartir WhatsApp";
+            }, 'image/jpeg', 0.9);
+         } catch(e) {
+            console.error(e);
+            alert("Error al intentar compartir.");
+            btnWa.textContent = "💬 Compartir WhatsApp";
+         }
+      });
+
+      // Descargar Imagen
+      document.getElementById('downloadImageBtn').addEventListener('click', async () => {
+         const box = document.getElementById('winnerBox');
+         try {
+            const canvas = await html2canvas(box, { backgroundColor: '#4c1d95', scale: 2 });
+            const imgData = canvas.toDataURL('image/jpeg', 0.9);
+            const a = document.createElement('a');
+            a.href = imgData;
+            a.download = `Ganador_Sorteo_${new Date().getTime()}.jpg`;
+            a.click();
+         } catch(e) {
+            alert("Error al generar la imagen.");
+         }
+      });
+    });
+
+    function renderPrizeInputs() {
+      const cont = document.getElementById('prizesContainer');
+      cont.innerHTML = '';
+      if(savedPrizes.length === 0) savedPrizes = [""];
+      savedPrizes.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'prize-row';
+        row.innerHTML = `
+          <strong style="color:#555; width:120px;">${idx + 1}º Premio:</strong>
+          <input type="text" class="prize-input" value="${p}" placeholder="Descripción del premio..." />
+          <button class="btn" style="background:#d9534f; padding:8px;" onclick="removePrize(${idx})">❌</button>
+        `;
+        cont.appendChild(row);
+      });
+    }
+
+    window.removePrize = function(idx) {
+       savedPrizes.splice(idx, 1);
+       renderPrizeInputs();
+    }
+
+    // Animación de Ruleta
+    function iniciarSorteoPremio() {
+      if(currentPrizeIndex >= savedPrizes.length) {
+         alert("¡Todos los premios han sido sorteados!");
+         return;
+      }
+
+      const area = document.getElementById('sorteoArea');
+      const box = document.getElementById('winnerBox');
+      const title = document.getElementById('winnerTitle');
+      const nameEl = document.getElementById('winnerName');
+      const phoneEl = document.getElementById('winnerPhone');
+      const ticketEl = document.getElementById('winnerTicket');
+      const prizeEl = document.getElementById('winnerPrizeDisplay');
+      
+      const btnDl = document.getElementById('downloadImageBtn');
+      const btnWa = document.getElementById('shareWhatsappBtn');
+      const btnNext = document.getElementById('nextPrizeBtn');
+      const header = document.getElementById('currentPrizeHeader');
+      
+      const qrCont = document.getElementById('qrcode-container');
+      const qrText = document.getElementById('qrcode-text');
+
+      header.textContent = `Sorteando: ${currentPrizeIndex + 1}º Premio - ${savedPrizes[currentPrizeIndex]}`;
+      
+      // Reset UI
+      area.classList.remove('hidden');
+      setTimeout(() => area.scrollIntoView({ behavior: 'smooth' }), 100);
+      box.classList.add('roulette-active');
+      title.style.display = 'none';
+      prizeEl.style.display = 'none';
+      phoneEl.style.display = 'none';
+      qrCont.style.display = 'none';
+      qrText.style.display = 'none';
+      btnDl.classList.add('hidden');
+      btnWa.classList.add('hidden');
+      btnNext.classList.add('hidden');
+      qrCont.innerHTML = ""; 
+
+      let counter = 0;
+      const maxTime = 5000; 
+      const intervalSpeed = 80; 
+
+      const interval = setInterval(() => {
+        const randomCand = candidatosList[Math.floor(Math.random() * candidatosList.length)];
+        nameEl.textContent = randomCand.cliente;
+        ticketEl.textContent = `Ticket N°: ${randomCand.ticketId || '---'}`;
+        counter += intervalSpeed;
+
+        if (counter >= maxTime) {
+          clearInterval(interval);
+          box.classList.remove('roulette-active');
+          currentWinner = randomCand;
+          mostrarGanadorFinal();
+        }
+      }, intervalSpeed);
+    }
+
+    function mostrarGanadorFinal() {
+      const title = document.getElementById('winnerTitle');
+      const nameEl = document.getElementById('winnerName');
+      const phoneEl = document.getElementById('winnerPhone');
+      const ticketEl = document.getElementById('winnerTicket');
+      const prizeEl = document.getElementById('winnerPrizeDisplay');
+      
+      const btnDl = document.getElementById('downloadImageBtn');
+      const btnWa = document.getElementById('shareWhatsappBtn');
+      const btnNext = document.getElementById('nextPrizeBtn');
+      
+      const qrCont = document.getElementById('qrcode-container');
+      const qrText = document.getElementById('qrcode-text');
+
+      title.style.display = 'block';
+      
+      nameEl.textContent = currentWinner.cliente;
+      const celularStr = currentWinner.celular || "";
+      const ultimos3 = celularStr.slice(-3);
+      phoneEl.textContent = `📱 ÚLTIMOS 3 NÚMEROS CELULAR: ${ultimos3}`;
+      phoneEl.style.display = 'block';
+      ticketEl.textContent = `Comprobante N°: ${currentWinner.ticketId || '---'}`;
+      
+      prizeEl.textContent = `🏆 ${savedPrizes[currentPrizeIndex]} 🏆`;
+      prizeEl.style.display = 'block';
+
+      // Confeti
+      dispararConfeti();
+
+      // Generar QR
+      qrCont.style.display = 'block';
+      qrText.style.display = 'block';
+      new QRCode(qrCont, {
+         text: "Todos estos sorteos son hechos mediante app TickECO.",
+         width: 80,
+         height: 80,
+         colorDark : "#000000",
+         colorLight : "#ffffff",
+         correctLevel : QRCode.CorrectLevel.L
+      });
+
+      // Mostrar Botones
+      btnDl.classList.remove('hidden');
+      btnWa.classList.remove('hidden');
+      
+      if(currentPrizeIndex < savedPrizes.length - 1) {
+         btnNext.classList.remove('hidden');
+      }
+    }
+
+    function dispararConfeti() {
+      var duration = 3000;
+      var end = Date.now() + duration;
+
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ['#fde047', '#ffffff', '#7c3aed']
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ['#fde047', '#ffffff', '#7c3aed']
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+  </script>
+
+</body>
+</html>

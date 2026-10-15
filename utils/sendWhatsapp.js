@@ -1,20 +1,29 @@
-const generarWhatsappLink = (celular, url, details = "") => {
+const generarWhatsappLink = (celular, text) => {
   if (!celular) throw new Error("El número de celular es requerido");
-  if (!url) throw new Error("La URL del ticket es requerida");
 
-  let numero = String(celular).replace(/\D/g, "");
+  let num = String(celular).replace(/\D/g, "");
+  num = num.replace(/^0+/, "");
 
-  if (!numero.startsWith("54")) {
-    numero = "54" + numero;
+  let numeroFinal = num;
+  if (num.startsWith("549")) {
+    numeroFinal = num;
+  } else if (num.startsWith("54")) {
+    numeroFinal = "549" + num.slice(2);
+  } else if (num.length === 10) {
+    numeroFinal = "549" + num;
+  } else {
+    // Fallback if not 10 digits
+    numeroFinal = "549" + num;
   }
 
-  if (numero.length < 11) {
+  console.log("Número final a WhatsApp:", numeroFinal);
+
+  if (numeroFinal.length < 13) {
     throw new Error("Número inválido");
   }
 
-  const mensaje = `Hola 👋, acá tenés tu ticket digital:\n${url}`;
-
-  return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+  // Usar wa.me oficial que redirige a Desktop/Web automáticamente
+  return `https://wa.me/${numeroFinal}?text=${encodeURIComponent(text)}`;
 };
 
 module.exports = generarWhatsappLink;
