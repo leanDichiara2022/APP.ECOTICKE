@@ -65,20 +65,21 @@
         <h2>Datos Fiscales (AFIP)</h2>
         <p class="small-note" style="margin-bottom:20px;">Estos datos son obligatorios si deseas usar la facturación electrónica A/B/C.</p>
         
-        <form id="configForm">
+        <form id="configForm" autocomplete="off">
           <div class="config-group">
             <label>CUIT del Comercio (11 dígitos, sin guiones)</label>
-            <input type="text" id="cuit" maxlength="11" placeholder="Ej: 20123456789" required />
+            <input type="text" id="cuit" maxlength="11" placeholder="Ej: 20123456789" autocomplete="off" required />
           </div>
 
           <div class="config-group">
             <label>Razón Social / Nombre Fantasía</label>
-            <input type="text" id="razonSocial" placeholder="Ej: Supermercado Eco" required />
+            <input type="text" id="razonSocial" placeholder="Ej: Supermercado Eco" autocomplete="off" required />
           </div>
 
           <div class="config-group">
             <label>Condición Fiscal frente al IVA</label>
             <select id="condicionIva" required>
+              <option value="" selected disabled>Seleccioná una condición...</option>
               <option value="Monotributista">Monotributista</option>
               <option value="Responsable Inscripto">Responsable Inscripto</option>
             </select>
@@ -86,16 +87,16 @@
 
           <div class="config-group">
             <label>Punto de Venta (Ej: 1)</label>
-            <input type="number" id="puntoVenta" placeholder="1" required />
+            <input type="number" id="puntoVenta" placeholder="1" autocomplete="off" required />
           </div>
 
           <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;" />
 
           <!-- SECCION INSTALADOR IMPRESORA VIRTUAL -->
           <div id="desktopPrinterSection" style="background: #e6f4ea; border: 2px dashed #139b2d; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 20px; display: none;">
-            <h3 style="color: #139b2d; margin-top: 0;">Activar Ahorro de Papel (Captura de Tickets)</h3>
-            <p style="color: #333; font-size: 1rem;">Al activar esta opción, TickECO creará una impresora virtual llamada <b>'Impresora TickECO'</b>. Cuando uses tu sistema de facturación de siempre, simplemente elegí esta impresora para que los tickets se envíen automáticamente por WhatsApp.</p>
-            <button type="button" id="btnInstallPrinter" class="btn-save" style="background: #0284c7; width: auto; padding: 10px 30px; margin-top: 10px;">[ ACTIVAR AHORA ]</button>
+            <h3 style="color: #139b2d; margin-top: 0;">Conector para Windows (opcional)</h3>
+            <p style="color: #333; font-size: 1rem;"><b>No hace falta impresora:</b> EcoTicke funciona igual sin ninguna impresora instalada. El conector solo sirve para atajar los tickets que imprime tu sistema de facturación: crea la impresora virtual <b>'Impresora TickECO'</b> y, cuando tu sistema imprime ahí, se abre la vista previa lista para mandar por WhatsApp o Email. <a href="/guias/instalar-conector-windows" target="_blank" rel="noopener">Guía paso a paso</a></p>
+            <button type="button" id="btnInstallPrinter" class="btn-save" style="background: #0284c7; width: auto; padding: 10px 30px; margin-top: 10px;">[ DESCARGAR CONECTOR ]</button>
             <p id="printerInstallStatus" style="margin-top: 10px; font-weight: bold;"></p>
           </div>
 
@@ -110,7 +111,7 @@
 
           <div class="config-group">
             <label>Límite de Dispositivos (Cajas simultáneas)</label>
-            <input type="number" id="limiteDispositivos" placeholder="1" min="1" max="100" />
+            <input type="number" id="limiteDispositivos" placeholder="1" min="1" max="100" autocomplete="off" />
             <p class="small-note">¿En cuántos celulares/PCs se puede abrir esta cuenta al mismo tiempo?</p>
           </div>
 
@@ -120,17 +121,17 @@
           
           <div class="config-group">
             <label>Dirección Local / Sucursal</label>
-            <input type="text" id="direccion" placeholder="Ej: Av. Siempreviva 742" />
+            <input type="text" id="direccion" placeholder="Ej: Av. Siempreviva 742" autocomplete="off" />
           </div>
 
           <div class="config-group">
             <label>Teléfono / Celular de Contacto</label>
-            <input type="text" id="telefonoCelular" placeholder="Ej: +54 9 11 1234-5678" />
+            <input type="text" id="telefonoCelular" placeholder="Ej: +54 9 11 1234-5678" autocomplete="off" />
           </div>
 
           <div class="config-group">
             <label>Horarios de Atención</label>
-            <input type="text" id="horariosAtencion" placeholder="Ej: Lun a Vie de 9 a 18hs" />
+            <input type="text" id="horariosAtencion" placeholder="Ej: Lun a Vie de 9 a 18hs" autocomplete="off" />
           </div>
 
           <button type="submit" class="btn-save" style="margin-top:20px;">Guardar Configuración</button>
@@ -160,15 +161,15 @@
                localStorage.setItem('printerInstalled', 'true');
                if (btnInstall) btnInstall.style.display = 'none';
                if (status) {
-                 status.innerHTML = "✅ <b>Conectado</b> - El driver de fondo está activo";
+                 status.innerHTML = "✅ <b>Conectado</b> - El conector está activo en esta PC" + ((data.physicalPrinters || []).length ? "" : " (sin impresora física: no hace falta)");
                  status.style.color = "green";
                }
                return true;
             }
          } catch(e) {
             if (status) {
-               status.innerHTML = "❌ <b>Desconectado</b> - La App de escritorio no está corriendo";
-               status.style.color = "red";
+               status.innerHTML = "ℹ️ <b>Conector no detectado</b> en esta PC. Es opcional: podés generar y enviar comprobantes sin él.";
+               status.style.color = "#555";
             }
             if (btnInstall) btnInstall.style.display = 'inline-block';
             return false;
@@ -177,7 +178,7 @@
 
       // Check on load and every 5 seconds
       checkPrinterStatus();
-      setInterval(checkPrinterStatus, 5000);
+      setInterval(checkPrinterStatus, 15000);
 
       if (btnInstall) {
         btnInstall.addEventListener('click', async () => {
@@ -209,20 +210,25 @@
 
       // Cargar la configuración actual
       try {
-        const res = await fetch("/api/configuracion", { 
+        const res = await fetch("/api/configuracion", {
+          cache: "no-store",
           credentials: "include",
           headers: {
             "Authorization": "Bearer " + (localStorage.getItem("authToken") || "")
           }
         });
+        if (res.status === 401) {
+          window.location.href = "/login.html";
+          return;
+        }
         if (res.ok) {
           const result = await res.json();
-          if (result.exists) {
-            document.getElementById("cuit").value = result.data.cuit;
-            document.getElementById("razonSocial").value = result.data.razonSocial;
-            document.getElementById("condicionIva").value = result.data.condicionIva;
-            document.getElementById("puntoVenta").value = result.data.puntoVenta;
-            document.getElementById("limiteDispositivos").value = result.data.limiteDispositivos;
+          if (result.exists && result.data) {
+            document.getElementById("cuit").value = result.data.cuit || "";
+            document.getElementById("razonSocial").value = result.data.razonSocial || "";
+            document.getElementById("condicionIva").value = result.data.condicionIva || "";
+            document.getElementById("puntoVenta").value = result.data.puntoVenta || "";
+            document.getElementById("limiteDispositivos").value = result.data.limiteDispositivos || "";
             document.getElementById("direccion").value = result.data.direccion || "";
             document.getElementById("telefonoCelular").value = result.data.telefonoCelular || "";
             document.getElementById("horariosAtencion").value = result.data.horariosAtencion || "";
@@ -230,6 +236,12 @@
               document.getElementById("logoUrl").value = result.data.logoUrl;
               document.getElementById("logoPreviewContainer").innerHTML = `<img src="${result.data.logoUrl}" style="max-height:80px; border-radius:8px; border:1px solid #ddd; padding:5px;">`;
             }
+          } else {
+            ["cuit", "razonSocial", "condicionIva", "puntoVenta", "limiteDispositivos", "direccion", "telefonoCelular", "horariosAtencion", "logoUrl"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.value = "";
+            });
+            document.getElementById("logoPreviewContainer").innerHTML = "";
           }
         }
       } catch (e) { console.error("Error cargando configuración", e); }
@@ -307,5 +319,6 @@
       });
     });
   </script>
+  <script src="/js/pwa-update.js?v=2"></script>
 </body>
 </html>

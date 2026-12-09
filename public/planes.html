@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, follow"/>
   <title>Planes de Suscripción</title>
   <link rel="stylesheet" href="./css/main.css" />
+  <script src="/js/eco-ui.js?v=1"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -314,11 +315,11 @@
       event.preventDefault();
       const form = event.target;
       if (!form.checkValidity()) {
-        alert('Por favor, complete todos los campos correctamente.');
+        EcoUI.alert('Por favor, complete todos los campos correctamente.', { type: 'warning' });
         return;
       }
 
-      alert("Pago procesado correctamente. Gracias por tu suscripción.");
+      EcoUI.alert("Pago procesado correctamente. Gracias por tu suscripción.", { type: 'success' });
       form.reset();
       document.getElementById('seccion-pago').style.display = 'none';
     }

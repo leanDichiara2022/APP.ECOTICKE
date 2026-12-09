@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Preguntas Frecuentes (FAQ) - EcoTicke</title>
+  <meta name="ecoticke-ads" content="editorial">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
   <meta name="description" content="Respuestas a las preguntas frecuentes sobre EcoTicke: impresora virtual, compatibilidad con software de facturación, validez de comprobantes, costos y envíos por WhatsApp.">
   <link rel="canonical" href="https://ecoticke.com/faq" />
   <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/index.css?v=1.2" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="/css/index.css?v=1.3" />
+  <link rel="stylesheet" href="/css/articulo.css?v=1" />
 
   <!-- Schema.org FAQPage Structured Data -->
   <script type="application/ld+json">
@@ -46,7 +48,15 @@
         "name": "¿Qué sucede si un cliente no desea recibir el ticket por WhatsApp?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "EcoTicke ofrece múltiples alternativas: puede enviar el comprobante por correo electrónico, mostrar el código QR en pantalla para que el cliente lo escanee en su celular o descargar el archivo PDF para guardarlo localmente."
+          "text": "EcoTicke ofrece alternativas prácticas: podés enviar el comprobante por Email con el PDF adjunto, descargar el PDF, compartir el archivo directamente desde el celular o imprimir una copia puntual solo si tenés una impresora física conectada."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Funciona EcoTicke si no tengo ninguna impresora instalada o enchufada?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí. Justamente ese es el propósito central de EcoTicke: que los comercios no usen papel ni necesiten comprar impresoras. El sistema funciona igual sin impresora física, abre la vista previa lista para enviar por WhatsApp o Email y cuenta con un botón llamado 'Probar sin impresora' para ver cómo funciona al instante."
         }
       },
       {
@@ -144,19 +154,20 @@
 <body>
 
   <header class="navbar">
-    <div class="logo">
-      <a href="/"><img src="/images/TickECO-Photoroom.png" alt="EcoTicke Logo" /></a>
-    </div>
-    <nav class="nav-links">
-      <a href="/" class="nav-btn">Inicio</a>
-      <a href="/como-funciona" class="nav-btn">Cómo Funciona</a>
-      <a href="/guias" class="nav-btn">Guías</a>
-      <a href="/faq" class="nav-btn" style="color:#139b2d; font-weight:700;">Preguntas Frecuentes</a>
-      <a href="/contacto" class="nav-btn">Contacto</a>
-      <a href="/login.html" class="nav-btn login-btn">Iniciar Sesión</a>
-      <a href="/register.html" class="nav-btn register-btn">Registrarse</a>
-    </nav>
-  </header>
+  <div class="logo">
+    <a href="/"><img src="/images/TickECO-Photoroom.png" alt="EcoTicke Logo" /></a>
+  </div>
+  <nav class="nav-links" aria-label="Navegación principal">
+    <a href="/" class="nav-btn">Inicio</a>
+    <a href="/como-funciona" class="nav-btn">Cómo Funciona</a>
+    <a href="/guias" class="nav-btn">Guías</a>
+    <a href="/herramientas/calculadora-ahorro-papel" class="nav-btn">Calculadora</a>
+    <a href="/faq" class="nav-btn" style="color:#139b2d; font-weight:700;">Preguntas Frecuentes</a>
+    <a href="/contacto" class="nav-btn">Contacto</a>
+    <a href="/login.html" class="nav-btn login-btn">Iniciar Sesión</a>
+    <a href="/register.html" class="nav-btn register-btn">Registrarse</a>
+  </nav>
+</header>
 
   <main class="faq-container">
     <div class="faq-hero">
@@ -181,12 +192,17 @@
       </div>
 
       <div class="faq-item">
+        <h2><span class="faq-icon">❓</span> ¿Funciona EcoTicke si no tengo ninguna impresora instalada o enchufada?</h2>
+        <p>Sí. Ese es justamente su propósito central: que los comercios no usen ticket de papel ni dependan de una ticketera física. Aunque no tengas ninguna impresora instalada ni enchufada, el panel funciona igual, genera el comprobante y abre al instante la vista previa lista para mandar por WhatsApp o Email. Incluso podés tocar el botón <strong>"Probar sin impresora"</strong> dentro del panel para verlo funcionando en segundos.</p>
+      </div>
+
+      <div class="faq-item">
         <h2><span class="faq-icon">❓</span> ¿Qué pasa si el cliente no tiene WhatsApp o no quiere dar su teléfono?</h2>
-        <p>EcoTicke es sumamente flexible. Puedes optar por:</p>
+        <p>EcoTicke es sumamente flexible. Podés optar por:</p>
         <ul>
-          <li>Enviar el comprobante directamente a su dirección de correo electrónico.</li>
-          <li>Mostrar un código QR en pantalla para que el cliente descargue el comprobante en su dispositivo sin compartir su número.</li>
-          <li>Descargar el PDF al disco de la computadora para archivo o enviarlo por cualquier otro medio.</li>
+          <li>Enviar el comprobante directamente a su dirección de correo electrónico (Email) con el PDF adjunto.</li>
+          <li>Descargar el archivo PDF en tu dispositivo o compartir el archivo directamente desde el celular.</li>
+          <li>Imprimir una copia puntual en papel, pero únicamente si tenés una impresora física conectada en esa computadora.</li>
         </ul>
       </div>
 
@@ -214,34 +230,39 @@
   </main>
 
   <footer>
-    <div class="footer-content">
-      <div class="developer-info">
-        <h4>EcoTicke</h4>
-        <p>Solución ecológica para la eliminación de impresoras y papel térmico en comercios.</p>
-        <p>Desarrollado por Leandro Javier Dichiara</p>
-        <p>Trenque Lauquen (6400), Bs. As., Argentina</p>
-        <p>Email: <a href="mailto:lean04_23@hotmail.com">lean04_23@hotmail.com</a></p>
-      </div>
-      <div>
-        <h4>Navegación</h4>
-        <p><a href="/">Inicio</a></p>
-        <p><a href="/como-funciona">Cómo Funciona</a></p>
-        <p><a href="/guias">Guías y Artículos</a></p>
-        <p><a href="/faq">Preguntas Frecuentes</a></p>
-        <p><a href="/contacto">Contacto y Soporte</a></p>
-      </div>
-      <div class="privacy-policy">
-        <h4>Legal</h4>
-        <p><a href="/politica-de-privacidad">Política de Privacidad</a></p>
-        <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
-        <p><a href="/cookies">Política de Cookies</a></p>
-      </div>
+  <div class="footer-content">
+    <div class="developer-info">
+      <h4>EcoTicke</h4>
+      <p>Comprobantes digitales sin papel para comercios: vista previa y envío por WhatsApp o Email.</p>
+      <p>Desarrollado por Leandro Javier Dichiara</p>
+      <p>Trenque Lauquen (CP 6400), Bs. As., Argentina</p>
+      <p>Email: <a href="mailto:ldsoftware2026@gmail.com">ldsoftware2026@gmail.com</a></p>
+      <p>WhatsApp / Tel: <a href="https://wa.me/541178141796" target="_blank" rel="noopener">+54 11 7814-1796</a></p>
     </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Desarrollado de forma sustentable.</p>
+    <div>
+      <h4>Navegación</h4>
+      <p><a href="/">Inicio</a></p>
+      <p><a href="/como-funciona">Cómo Funciona</a></p>
+      <p><a href="/guias">Guías y Artículos</a></p>
+      <p><a href="/herramientas/calculadora-ahorro-papel">Calculadora de ahorro</a></p>
+      <p><a href="/faq">Preguntas Frecuentes</a></p>
+      <p><a href="/novedades">Novedades</a></p>
     </div>
-  </footer>
+    <div class="privacy-policy">
+      <h4>EcoTicke y Legal</h4>
+      <p><a href="/sobre-nosotros">Sobre nosotros</a></p>
+      <p><a href="/contacto">Contacto y Soporte</a></p>
+      <p><a href="/politica-de-privacidad">Política de Privacidad</a></p>
+      <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
+      <p><a href="/cookies">Política de Cookies</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Software gratuito para comercios.</p>
+  </div>
+</footer>
 
   <script src="/js/cookie-consent.js"></script>
+  <script src="/js/ads-guard.js" defer></script>
 </body>
 </html>

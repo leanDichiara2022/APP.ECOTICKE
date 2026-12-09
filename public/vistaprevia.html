@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Vista Previa de Envío - EcoTicke</title>
+  <script src="/js/eco-ui.js?v=1"></script>
   <style>
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -244,7 +245,7 @@
               btn.innerText = "✅ Impreso";
               setTimeout(() => { ipcRenderer.send('hide-window'); }, 1000);
             } else {
-              alert("Error al imprimir: " + res.error);
+              EcoUI.alert("Error al imprimir: " + res.error, { type: "error" });
               btn.innerText = "🖨️ Imprimir en Papel";
             }
           });
@@ -261,7 +262,7 @@
 
     document.getElementById('sendBtn').addEventListener('click', async (e) => {
       e.preventDefault();
-      if (!currentFile) return alert("No hay archivo cargado");
+      if (!currentFile) return EcoUI.alert("No hay archivo cargado", { type: "warning" });
       
       const btn = document.getElementById('sendBtn');
       btn.disabled = true; // Prevenir doble clic

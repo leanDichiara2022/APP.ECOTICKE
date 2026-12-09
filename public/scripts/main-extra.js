@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       plan_business_desc: "Ideal para negocios",
       plan_business_price: "$2 USD / equipo + soporte",
       button_contact: "Contactar",
-      footer_rights: "© 2025 Tu Empresa. Todos los derechos reservados."
+      footer_rights: "© 2026 EcoTicke. Todos los derechos reservados."
     },
     en: {
       title: "Tickets Panel",
@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
       plan_business_desc: "Ideal for businesses",
       plan_business_price: "$2 USD / device + support",
       button_contact: "Contact",
-      footer_rights: "© 2025 Your Company. All rights reserved."
+      footer_rights: "© 2026 EcoTicke. All rights reserved."
     },
     pt: {
       title: "Painel de Tickets",
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
       plan_business_desc: "Ideal para negócios",
       plan_business_price: "$2 USD / dispositivo + suporte",
       button_contact: "Contato",
-      footer_rights: "© 2025 Sua Empresa. Todos os direitos reservados."
+      footer_rights: "© 2026 EcoTicke. Todos os direitos reservados."
     }
   };
 

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remito X o Factura Electrónica digital | EcoTicke</title>
+  <meta name="description" content="Diferencias entre Remito X y Factura Electrónica de ARCA con CAE y QR. Tipos A, B y C, datos en EcoTicke y ejemplo de IVA 21%, descuento y cuotas." />
+  <link rel="canonical" href="https://ecoticke.com/guias/remito-x-vs-factura-electronica" />
+  <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/index.css?v=1.3" />
+  <link rel="stylesheet" href="/css/articulo.css?v=1" />
+  <meta name="ecoticke-ads" content="editorial" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Remito X o Factura Electrónica: cuál usar y cómo emitirlos digitales",
+    "description": "Diferencias entre Remito X y Factura Electrónica de ARCA con CAE y QR. Tipos A, B y C, datos en EcoTicke y ejemplo de IVA 21%, descuento y cuotas.",
+    "datePublished": "2026-12-04",
+    "dateModified": "2026-12-04",
+    "author": {
+      "@type": "Person",
+      "name": "Leandro Javier Dichiara"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "EcoTicke",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://ecoticke.com/images/TickECO-Photoroom.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://ecoticke.com/guias/remito-x-vs-factura-electronica"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "¿El Remito X reemplaza a la Factura Electrónica?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. El Remito X es un documento interno sin validez fiscal y no reemplaza a la factura emitida ante ARCA."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué validez tiene una Factura Electrónica enviada por WhatsApp o Email?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "La Factura Electrónica de ARCA (ex AFIP) con CAE y código QR tiene plena validez en formato digital (PDF), sin necesidad de imprimirla en papel."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué datos pide EcoTicke en Configuración para facturar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pide CUIT de 11 dígitos sin guiones, Razón Social o Nombre Fantasía, Condición frente al IVA (Monotributista o Responsable Inscripto) y Punto de Venta, además de logo, dirección, teléfono y horarios."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Cómo calcula EcoTicke el descuento, el recargo y el IVA del 21%?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "El descuento y el recargo se calculan sobre el subtotal, y el IVA 21% se calcula sobre subtotal menos descuento más recargo."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <a href="/"><img src="/images/TickECO-Photoroom.png" alt="EcoTicke Logo" /></a>
+  </div>
+  <nav class="nav-links" aria-label="Navegación principal">
+    <a href="/" class="nav-btn">Inicio</a>
+    <a href="/como-funciona" class="nav-btn">Cómo Funciona</a>
+    <a href="/guias" class="nav-btn" style="color:#139b2d; font-weight:700;">Guías</a>
+    <a href="/herramientas/calculadora-ahorro-papel" class="nav-btn">Calculadora</a>
+    <a href="/faq" class="nav-btn">Preguntas Frecuentes</a>
+    <a href="/contacto" class="nav-btn">Contacto</a>
+    <a href="/login.html" class="nav-btn login-btn">Iniciar Sesión</a>
+    <a href="/register.html" class="nav-btn register-btn">Registrarse</a>
+  </nav>
+</header>
+
+<main class="articulo-container">
+  <nav class="breadcrumbs" aria-label="Ruta de navegación">
+    <a href="/">Inicio</a> &rsaquo; <a href="/guias">Guías</a> &rsaquo; <span>Remito X o Factura Electrónica</span>
+  </nav>
+
+  <article class="articulo">
+    <h1>Remito X o Factura Electrónica: cuál usar y cómo emitirlos digitales</h1>
+
+    <div class="articulo-meta">
+      <span class="articulo-tag">Gestión y facturación</span>
+      <span>Lectura estimada: 7 min</span>
+      <span>Actualizado: diciembre 2026</span>
+    </div>
+
+    <p class="articulo-lead">En la caja de un comercio conviven dos documentos que suelen confundirse: el Remito X y la Factura Electrónica de ARCA (ex AFIP). Saber cuándo corresponde cada uno, qué datos configurar en EcoTicke y cómo se calculan descuentos, recargos e IVA 21% te evita errores administrativos y te deja emitir todo en PDF sin gastar papel.</p>
+
+    <nav class="indice" aria-label="Índice de contenidos">
+      <strong>En esta guía</strong>
+      <ol>
+        <li><a href="#diferencias">Diferencias entre Remito X y Factura Electrónica</a></li>
+        <li><a href="#arca-cae-qr">Factura de ARCA (ex AFIP) con CAE y QR</a></li>
+        <li><a href="#tipos-abc">Tipos A, B y C a grandes rasgos</a></li>
+        <li><a href="#configuracion-ecoticke">Datos que pide EcoTicke en Configuración</a></li>
+        <li><a href="#paso-a-paso">Cómo emitirlos digitales en EcoTicke</a></li>
+        <li><a href="#ejemplo-calculo">Ejemplo numérico: IVA 21%, descuento, recargo y cuotas</a></li>
+        <li><a href="#validez-y-contador">Validez digital y consulta con contador</a></li>
+        <li><a href="#preguntas-rapidas">Preguntas rápidas</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="diferencias">1. Diferencias entre Remito X y Factura Electrónica</h2>
+    <p>Aunque ambos muestran el detalle de productos y el total en PDF, cumplen roles opuestos. El <strong>Remito X</strong> es un documento interno sin validez fiscal: sirve para entregas de mercadería, señas o comprobantes internos de control, y en EcoTicke lleva impresa la leyenda <em>"Documento Interno No Válido como Factura"</em>.</p>
+    <p>La <strong>Factura Electrónica</strong> es el comprobante fiscal oficial autorizado ante <strong>ARCA</strong> (ex AFIP) para respaldar operaciones comerciales con respaldo impositivo.</p>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>Remito X</th>
+            <th>Factura Electrónica (ARCA)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Validez fiscal</strong></td>
+            <td>Ninguna (documento interno).</td>
+            <td>Comprobante fiscal oficial.</td>
+          </tr>
+          <tr>
+            <td><strong>Uso habitual</strong></td>
+            <td>Entregas, señas o control de mostrador.</td>
+            <td>Respaldo tributario de ventas o servicios.</td>
+          </tr>
+          <tr>
+            <td><strong>Autorización</strong></td>
+            <td>Numeración interna sin CAE.</td>
+            <td>Autorizada por ARCA con CAE y código QR.</td>
+          </tr>
+          <tr>
+            <td><strong>¿Reemplaza a la factura?</strong></td>
+            <td>No, nunca reemplaza la factura.</td>
+            <td>Sí cumple la emisión fiscal correspondiente.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="arca-cae-qr">2. Factura de ARCA (ex AFIP) con CAE y QR</h2>
+    <p>Cada factura electrónica autorizada por ARCA recibe un <strong>CAE (Código de Autorización Electrónico)</strong> único con su fecha de vencimiento y genera un <strong>código QR oficial</strong> al pie del PDF. Ese QR incluye los datos fiscales principales de la operación y permite que cualquier cliente o inspector verifique el comprobante escaneándolo con la cámara del celular directamente en el sitio oficial de verificación de ARCA.</p>
+    <p>Para el comerciante, esto significa que el respaldo fiscal no depende del papel ni de tener una ticketera térmica enchufada: el PDF digital conserva toda la información tributaria legible y lista para archivar.</p>
+
+    <h2 id="tipos-abc">3. Tipos A, B y C a grandes rasgos</h2>
+    <p>La letra del comprobante depende de tu condición tributaria frente al IVA y de la condición fiscal del comprador:</p>
+    <ul>
+      <li><strong>Factura C (Monotributista):</strong> Quien está inscripto en el Régimen Simplificado (Monotributo) emite siempre Factura C a cualquier destinatario (consumidor final, otro monotributista o responsable inscripto), sin discriminar IVA porque el impuesto está integrado en la cuota mensual.</li>
+      <li><strong>Factura A (Responsable Inscripto a otro RI):</strong> Un Responsable Inscripto emite Factura A cuando vende a otro Responsable Inscripto. Requiere cargar <strong>CUIT</strong> y <strong>Razón Social</strong> del cliente y discrimina el IVA en el detalle para que el comprador pueda computarlo según corresponda.</li>
+      <li><strong>Factura B (Responsable Inscripto a Consumidor Final):</strong> Un Responsable Inscripto emite Factura B cuando vende a Consumidor Final (o a monotributistas y sujetos exentos según la normativa vigente), con el IVA incluido dentro del precio final al público.</li>
+    </ul>
+    <p>Según la normativa vigente y el monto de cada venta, pueden aplicarse topes a partir de los cuales resulta obligatorio identificar al Consumidor Final con DNI o CUIT.</p>
+
+    <h2 id="configuracion-ecoticke">4. Datos que pide EcoTicke en Configuración</h2>
+    <p>Antes de emitir desde el panel web, completá <strong>Configuración</strong> con tus datos:</p>
+    <ul>
+      <li><strong>Datos fiscales obligatorios para factura electrónica:</strong> CUIT del comercio (11 dígitos sin guiones), Razón Social o Nombre Fantasía, Condición frente al IVA (<em>Monotributista</em> o <em>Responsable Inscripto</em>) y Punto de Venta (ej. <code>1</code>).</li>
+      <li><strong>Logo y datos del negocio:</strong> Logo (PNG, JPG o WEBP), dirección del local, teléfono/celular de contacto, horarios de atención y límite de dispositivos simultáneos (cajas).</li>
+    </ul>
+
+    <h2 id="paso-a-paso">5. Cómo emitirlos digitales en EcoTicke</h2>
+    <ol class="pasos">
+      <li><strong>Elegí el documento:</strong> Seleccioná <em>Factura Electrónica</em> o <em>Remito X</em> en el panel web (desde PC o celular). Si querés practicar antes, tocá <strong>Probar sin impresora</strong> para generar un comprobante de ejemplo y abrir la vista previa sin emitir nada real.</li>
+      <li><strong>Cargá al cliente:</strong> Ingresá DNI/CUIT y Razón Social cuando corresponda (obligatorio en Factura A; opcional en Consumidor Final salvo topes normativos).</li>
+      <li><strong>Sumá productos y ajustes:</strong> Agregá ítems y, si aplica, tildá IVA 21%, descuento %, recargo % y cantidad de cuotas.</li>
+      <li><strong>Vista previa y envío:</strong> Al generar, se abre la vista previa lista para enviar por <strong>WhatsApp</strong>, mandar por <strong>Email</strong> con el PDF adjunto, <strong>Descargar</strong> o <strong>Compartir archivo</strong> en el teléfono.</li>
+    </ol>
+
+    <h2 id="ejemplo-calculo">6. Ejemplo numérico: IVA 21%, descuento, recargo y cuotas</h2>
+    <p><strong>Aclaración:</strong> este ejercicio usa cifras ficticias exclusivamente como <strong>ejemplo ilustrativo</strong>. En EcoTicke, el <strong>descuento</strong> y el <strong>recargo</strong> se calculan <strong>sobre el subtotal</strong>, y el <strong>IVA 21%</strong> (si lo activás) se calcula sobre <code>subtotal − descuento + recargo</code>. Si elegís cuotas, el total final se divide por la cantidad de cuotas.</p>
+    <p>Supongamos una carga neta de dos artículos ($ 14.000,00 y $ 6.000,00):</p>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>Cálculo en EcoTicke</th>
+            <th>Monto (ejemplo)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Subtotal</strong></td>
+            <td>$ 14.000,00 + $ 6.000,00</td>
+            <td>$ 20.000,00</td>
+          </tr>
+          <tr>
+            <td><strong>Descuento (10%)</strong></td>
+            <td>10% sobre subtotal ($ 20.000 × 0,10)</td>
+            <td>-$ 2.000,00</td>
+          </tr>
+          <tr>
+            <td><strong>Recargo (15%)</strong></td>
+            <td>15% sobre subtotal ($ 20.000 × 0,15)</td>
+            <td>+$ 3.000,00</td>
+          </tr>
+          <tr>
+            <td><strong>Base imponible</strong></td>
+            <td>Subtotal − Descuento + Recargo ($ 20.000 − $ 2.000 + $ 3.000)</td>
+            <td>$ 21.000,00</td>
+          </tr>
+          <tr>
+            <td><strong>IVA (+21%)</strong></td>
+            <td>21% sobre $ 21.000,00</td>
+            <td>+$ 4.410,00</td>
+          </tr>
+          <tr>
+            <td><strong>Total final</strong></td>
+            <td>$ 21.000,00 + $ 4.410,00</td>
+            <td><strong>$ 25.410,00</strong></td>
+          </tr>
+          <tr>
+            <td><strong>En 3 cuotas</strong></td>
+            <td>$ 25.410,00 / 3</td>
+            <td>3 cuotas de $ 8.470,00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tips-box">
+      <strong>Nota práctica:</strong> Si sos Monotributista o cargás precios finales ya con IVA incluido, dejá destildada la casilla <em>Aplicar IVA (+21%)</em> para no sumar un 21% adicional sobre el precio final.
+    </div>
+
+    <h2 id="validez-y-contador">7. Validez digital y consulta con contador</h2>
+    <p>La <strong>Factura Electrónica de ARCA vale en digital</strong>: el PDF enviado por WhatsApp o Email con CAE y QR tiene plena validez legal y no requiere papel ni impresora térmica. Por el contrario, el <strong>Remito X no reemplaza la factura</strong> ni en papel ni en digital.</p>
+
+    <div class="alerta-box">
+      <strong>Consultá con tu contador:</strong> Confirmá siempre con un contador matriculado el alta del punto de venta en ARCA, tu condición frente al IVA, las alícuotas según producto (ej. 21%, 10,5% o exento), topes de identificación al consumidor final e Ingresos Brutos locales.
+    </div>
+
+    <h2 id="preguntas-rapidas">8. Preguntas rápidas</h2>
+
+    <h3>¿Necesito impresora para emitir Factura Electrónica o Remito X en EcoTicke?</h3>
+    <p>No. Todo se genera en PDF desde el navegador o celular y se comparte por WhatsApp, Email o descarga directa.</p>
+
+    <h3>¿Puedo elegir Factura A si soy Monotributista?</h3>
+    <p>No. Al configurar condición Monotributista, EcoTicke habilita Factura C; Factura A y B corresponden a Responsables Inscriptos.</p>
+
+    <h3>¿Qué pasa si uso el Remito X para entregar un pedido?</h3>
+    <p>Sirve como constancia interna de entrega o detalle para el cliente, pero si la venta requiere facturación fiscal debés emitir además la factura ante ARCA.</p>
+
+    <h3>¿Para qué sirve el botón "Probar sin impresora"?</h3>
+    <p>Genera un comprobante de muestra y abre la vista previa para probar el envío sin registrar datos reales ni emitir ante ARCA.</p>
+
+    <div class="cta-articulo">
+      <a href="/register.html">Crear cuenta gratis</a>
+    </div>
+
+    <section class="relacionadas" aria-label="Guías relacionadas">
+      <h2>Seguí leyendo</h2>
+      <ul>
+        <li><a href="/guias/ticket-digital-sin-papel">Ticket digital sin papel: cómo ahorrar en rollos térmicos</a></li>
+        <li><a href="/guias/usar-ecoticke-sin-impresora">Cómo usar EcoTicke sin impresora desde cualquier navegador o celular</a></li>
+        <li><a href="/guias/instalar-conector-windows">Instalar el conector de Windows para capturar tickets de tu sistema</a></li>
+        <li><a href="/guias/enviar-comprobantes-por-whatsapp-y-email">Enviar comprobantes por WhatsApp y Email: guía práctica</a></li>
+        <li><a href="/guias/sorteos-y-fidelizacion-de-clientes">Sorteos y fidelización de clientes con tickets digitales</a></li>
+        <li><a href="/herramientas/calculadora-ahorro-papel">Calculadora de ahorro de papel térmico para tu comercio</a></li>
+        <li><a href="/como-funciona">Cómo funciona EcoTicke paso a paso</a></li>
+        <li><a href="/faq">Preguntas frecuentes sobre EcoTicke</a></li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <div class="developer-info">
+      <h4>EcoTicke</h4>
+      <p>Comprobantes digitales sin papel para comercios: vista previa y envío por WhatsApp o Email.</p>
+      <p>Desarrollado por Leandro Javier Dichiara</p>
+      <p>Trenque Lauquen (CP 6400), Bs. As., Argentina</p>
+      <p>Email: <a href="mailto:ldsoftware2026@gmail.com">ldsoftware2026@gmail.com</a></p>
+      <p>WhatsApp / Tel: <a href="https://wa.me/541178141796" target="_blank" rel="noopener">+54 11 7814-1796</a></p>
+    </div>
+    <div>
+      <h4>Navegación</h4>
+      <p><a href="/">Inicio</a></p>
+      <p><a href="/como-funciona">Cómo Funciona</a></p>
+      <p><a href="/guias">Guías y Artículos</a></p>
+      <p><a href="/herramientas/calculadora-ahorro-papel">Calculadora de ahorro</a></p>
+      <p><a href="/faq">Preguntas Frecuentes</a></p>
+      <p><a href="/novedades">Novedades</a></p>
+    </div>
+    <div class="privacy-policy">
+      <h4>EcoTicke y Legal</h4>
+      <p><a href="/sobre-nosotros">Sobre nosotros</a></p>
+      <p><a href="/contacto">Contacto y Soporte</a></p>
+      <p><a href="/politica-de-privacidad">Política de Privacidad</a></p>
+      <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
+      <p><a href="/cookies">Política de Cookies</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Software gratuito para comercios.</p>
+  </div>
+</footer>
+
+<script src="/js/cookie-consent.js"></script>
+<script src="/js/ads-guard.js" defer></script>
+</body>
+</html>

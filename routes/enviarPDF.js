@@ -3,309 +3,224 @@ const multer = require("multer");
 const jwt = require("jsonwebtoken");
 const Contact = require("../models/contact");
 const History = require("../models/history");
+const ConfiguracionFiscal = require("../models/ConfiguracionFiscal");
 
-const sendEmail = require("../utils/sendEmail");
+const { sendEmail, emailStatus, comprobanteEmailHtml } = require("../utils/sendEmail");
 const generarWhatsappLink = require("../utils/sendWhatsapp");
+const { normalizarNumero } = require("../utils/sendWhatsapp");
+const storage = require("../utils/storage");
 
 const router = express.Router();
-
-// aceptar multipart/form-data
-const upload = multer();
-
-function buildPublicUrl(req, fileName) {
-  if (process.env.BASE_URL) {
-    return `${process.env.BASE_URL}/generated_pdfs/${fileName}`;
-  }
-  return `${req.protocol}://${req.get("host")}/generated_pdfs/${fileName}`;
-}
+const upload = multer(); // acepta multipart/form-data sin archivos
 
 // ======================================
 // Normaliza nombres (filename / fileName / pdfName…)
 // ======================================
-function normalizeBody(body) {
+function normalizeBody(body = {}) {
+  let filename = body.filename || body.fileName || body.pdfName || body.name || null;
+  // aceptar también una URL completa o relativa (/generated_pdfs/xxx.pdf)
+  if (filename && /\/generated_pdfs\//.test(filename)) {
+    filename = decodeURIComponent(filename.split("/generated_pdfs/").pop().split(/[?#]/)[0]);
+  }
   return {
-    email:
-      body.email ||
-      body.correo ||
-      body.mail ||
-      null,
-
-    phone:
-      body.phone ||
-      body.phoneNumber ||
-      body.telefono ||
-      null,
-
+    email: String(body.email || body.correo || body.mail || "").trim() || null,
+    phone: String(body.phone || body.phoneNumber || body.telefono || "").trim() || null,
     countryCode: body.countryCode || "+54",
-
-    filename:
-      body.filename ||
-      body.fileName ||
-      body.pdfName ||
-      body.name ||
-      null,
-
-    fullName:
-      body.fullName ||
-      body.nombre ||
-      body.clientName ||
-      "Cliente Generado",
-
-    extra:
-      body.extra ||
-      body.details ||
-      body.mensaje ||
-      "",
-    
-    saveContact: body.saveContact === true || body.saveContact === "true"
+    filename,
+    fullName: String(body.fullName || body.nombre || body.clientName || "").trim(),
+    extra: body.extra || body.details || body.mensaje || "",
+    docNombre: body.docNombre || "comprobante",
+    saveContact: body.saveContact === true || body.saveContact === "true",
   };
 }
 
-// Helper opcional para extraer user ID del token
 function getUserIdFromReq(req) {
-  let token = req.cookies?.token || req.headers["authorization"]?.split(" ")[1];
-  if (!token) return null;
+  const token = req.cookies?.token || req.headers["authorization"]?.split(" ")[1];
+  if (!token || token === "null") return null;
   try {
     const secret = process.env.SESSION_SECRET || process.env.JWT_SECRET || "clave_super_segura";
-    const decoded = jwt.verify(token, secret);
-    return decoded.id;
-  } catch (err) {
+    return jwt.verify(token, secret).id;
+  } catch {
     return null;
   }
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+async function registrarHistorial({ relativeUrl, userId, cliente, fallbackCliente, estado, celular, metodo }) {
+  try {
+    const entry = await History.findOne({ fileUrl: relativeUrl });
+    if (entry) {
+      if (cliente && String(cliente).trim()) entry.cliente = String(cliente).trim();
+      if (entry.estado && /^(Autorizado|Remito)/i.test(entry.estado) && !entry.estado.includes(estado)) {
+        entry.estado = `${entry.estado} · ${estado}`;
+      } else {
+        entry.estado = estado;
+      }
+      if (celular) entry.celular = celular;
+      if (metodo) entry.metodo = metodo;
+      if (!entry.usuario && userId) entry.usuario = userId;
+      await entry.save();
+    } else {
+      await new History({
+        ticketId: Date.now().toString().slice(-6),
+        cliente: (cliente && String(cliente).trim()) || fallbackCliente || "Cliente",
+        estado,
+        celular: celular || "",
+        metodo,
+        fecha: new Date(),
+        fileUrl: relativeUrl,
+        usuario: userId,
+      }).save();
+    }
+  } catch (err) {
+    console.error("Error guardando en historial:", err.message);
+  }
+}
+
+async function guardarContacto({ userId, name, phone, email }) {
+  if (!userId || (!phone && !email)) return;
+  try {
+    const or = [];
+    if (phone) or.push({ phone });
+    if (email) or.push({ email });
+    const existing = await Contact.findOne({ usuario: userId, $or: or });
+    if (!existing) {
+      await new Contact({ name: name || "Cliente", email: email || "", phone: phone || "", usuario: userId }).save();
+    } else {
+      let changed = false;
+      if (name && existing.name !== name) { existing.name = name; changed = true; }
+      if (phone && !existing.phone) { existing.phone = phone; changed = true; }
+      if (email && !existing.email) { existing.email = email; changed = true; }
+      if (changed) await existing.save();
+    }
+  } catch (err) {
+    console.error("Error guardando contacto:", err.message);
+  }
+}
+
 /* -------------------------------------
-    EMAIL – RUTA NUEVA y VIEJA
+    EMAIL
 ------------------------------------- */
+router.post("/email", upload.none(), (req, res) => handleEmail(req, res));
+router.post("/correo", upload.none(), (req, res) => handleEmail(req, res)); // compatibilidad
 
-// nueva
-router.post("/email", upload.none(), async (req, res) => {
-  return handleEmail(req, res);
-});
-
-// compatibilidad con frontend viejo
-router.post("/correo", upload.none(), async (req, res) => {
-  return handleEmail(req, res);
-});
-
-/* -------------------------------------
-    WHATSAPP – RUTA NUEVA y VIEJA
-------------------------------------- */
-
-// nueva
-router.post("/whatsapp", upload.none(), async (req, res) => {
-  return handleWhatsapp(req, res);
-});
-
-// compatibilidad con frontend viejo
-router.post("/whatsapp", upload.none(), async (req, res) => {
-  return handleWhatsapp(req, res);
-});
-
-/* -------------------------------------
-    IMPLEMENTACIÓN REAL
-------------------------------------- */
+// Diagnóstico: qué proveedor de email está activo (no expone claves)
+router.get("/email/estado", (req, res) => res.json({ ok: true, ...emailStatus() }));
 
 async function handleEmail(req, res) {
   try {
     const data = normalizeBody(req.body);
 
-    if (!data.email || !data.filename) {
-      return res.status(400).json({
-        success: false,
-        error: "Faltan datos para enviar email",
-      });
+    if (!data.email || !EMAIL_RE.test(data.email)) {
+      return res.status(400).json({ success: false, error: "Ingresá un email válido (ej: cliente@correo.com)." });
+    }
+    if (!data.filename) {
+      return res.status(400).json({ success: false, error: "No se encontró el comprobante a enviar." });
     }
 
-    let finalFileName = data.filename;
-    let absoluteUrl = buildPublicUrl(req, finalFileName);
-    
-    const host = req.get("host") || "";
-    if (host.includes("localhost") || host.includes("127.0.0.1")) {
-      try {
-        const FormData = require("form-data");
-        const axios = require("axios");
-        const fs = require("fs");
-        const path = require("path");
-        
-        const filePath = path.join(__dirname, "../public/generated_pdfs", finalFileName);
-        if (fs.existsSync(filePath)) {
-          const form = new FormData();
-          form.append("archivo", fs.createReadStream(filePath));
-          
-          const response = await axios.post("https://ecoticke.com/api/pdf/upload", form, {
-            headers: form.getHeaders()
-          });
-          
-          if (response.data && response.data.fileName) {
-            finalFileName = response.data.fileName;
-            absoluteUrl = `https://ecoticke.com/generated_pdfs/${finalFileName}`;
-          }
-        }
-      } catch (uploadErr) {
-        console.error("Error subiendo a produccion desde localhost:", uploadErr.message);
-      }
-    }
-
-    const relativeUrl = `/generated_pdfs/${finalFileName}`;
-
+    const fileName = storage.safeName(data.filename);
+    const { relativeUrl, absoluteUrl } = storage.publicUrls("generated_pdfs", fileName, req);
     const userId = getUserIdFromReq(req);
-    if (data.saveContact && data.email && userId) {
+
+    // Nombre del negocio para el asunto y el encabezado
+    let negocio = "EcoTicke";
+    if (userId) {
       try {
-        const existing = await Contact.findOne({ usuario: userId, email: data.email });
-        if (!existing) {
-          const newContact = new Contact({
-            name: "Cliente Generado",
-            email: data.email,
-            phone: "",
-            usuario: userId
-          });
-          await newContact.save();
-        }
-      } catch (err) {
-        console.error("Error guardando contacto email:", err);
-      }
+        const cfg = await ConfiguracionFiscal.findOne({ userId }).lean();
+        if (cfg && cfg.razonSocial) negocio = cfg.razonSocial;
+      } catch (_) {}
     }
 
-    await sendEmail({
+    // Adjuntar el archivo (si está disponible y pesa menos de 8 MB)
+    const attachments = [];
+    try {
+      const buffer = await storage.readFile("generated_pdfs", fileName);
+      if (buffer && buffer.length < 8 * 1024 * 1024) {
+        attachments.push({ filename: fileName, content: buffer, contentType: storage.guessMime(fileName) });
+      }
+    } catch (e) {
+      console.warn("No se pudo adjuntar el archivo, se envía solo el link:", e.message);
+    }
+
+    const result = await sendEmail({
       to: data.email,
-      subject: "Tu archivo",
-      html: `
-        <p>Hola 👋</p>
-        <p>Podés ver tu archivo acá:</p>
-        <p><a href="${absoluteUrl}">${absoluteUrl}</a></p>
-      `,
+      subject: `Tu ${data.docNombre} de ${negocio}`,
+      html: comprobanteEmailHtml({ negocio, nombreCliente: data.fullName, url: absoluteUrl, docNombre: data.docNombre, extra: data.extra }),
+      text: `Hola${data.fullName ? " " + data.fullName : ""}. Te enviamos tu ${data.docNombre} de ${negocio}: ${absoluteUrl}`,
+      attachments,
     });
 
-    return res.json({
-      success: true,
-      pdfUrl: relativeUrl,
-      absoluteUrl
-    });
+    // Historial y contacto en paralelo (no demoran la respuesta más de lo necesario)
+    await Promise.all([
+      registrarHistorial({ relativeUrl, userId, cliente: data.fullName, fallbackCliente: data.email, estado: "Enviado por Email", metodo: "email" }),
+      data.saveContact ? guardarContacto({ userId, name: data.fullName, email: data.email }) : null,
+    ]);
+
+    return res.json({ success: true, provider: result.provider, pdfUrl: relativeUrl, absoluteUrl, adjunto: attachments.length > 0 });
   } catch (e) {
     console.error("EMAIL ERROR", e);
-    return res.status(500).json({ success: false });
+    return res.status(502).json({
+      success: false,
+      error: "No se pudo enviar el email desde el servidor. Podés enviarlo con tu propio programa de correo.",
+      detalle: e.message,
+    });
   }
 }
+
+/* -------------------------------------
+    WHATSAPP
+------------------------------------- */
+router.post("/whatsapp", upload.none(), (req, res) => handleWhatsapp(req, res));
 
 async function handleWhatsapp(req, res) {
   try {
     const data = normalizeBody(req.body);
 
     if (!data.phone || !data.filename) {
-      return res.status(400).json({
-        success: false,
-        error: "Faltan datos para WhatsApp",
-      });
+      return res.status(400).json({ success: false, error: "Faltan datos para WhatsApp (celular o comprobante)." });
     }
 
-    const cleanPhone = data.phone.replace(/\D/g, "");
-
-    let finalFileName = data.filename;
-    let absoluteUrl = buildPublicUrl(req, finalFileName);
-    
-    const host = req.get("host") || "";
-    if (host.includes("localhost") || host.includes("127.0.0.1")) {
-      try {
-        const FormData = require("form-data");
-        const axios = require("axios");
-        const fs = require("fs");
-        const path = require("path");
-        
-        const filePath = path.join(__dirname, "../public/generated_pdfs", finalFileName);
-        if (fs.existsSync(filePath)) {
-          const form = new FormData();
-          form.append("archivo", fs.createReadStream(filePath));
-          
-          const response = await axios.post("https://ecoticke.com/api/pdf/upload", form, {
-            headers: form.getHeaders()
-          });
-          
-          if (response.data && response.data.fileName) {
-            finalFileName = response.data.fileName;
-            absoluteUrl = `https://ecoticke.com/generated_pdfs/${finalFileName}`;
-          }
-        }
-      } catch (uploadErr) {
-        console.error("Error subiendo a produccion desde localhost:", uploadErr.message);
-      }
-    }
-
-    const relativeUrl = `/generated_pdfs/${finalFileName}`;
-
-    const text = `${absoluteUrl}\n\n${data.extra || ""}`;
-
-    const userId = getUserIdFromReq(req);
-    if (data.saveContact && cleanPhone && userId) {
-      try {
-        let existing = await Contact.findOne({ usuario: userId, phone: cleanPhone });
-        if (!existing) {
-          const newContact = new Contact({
-            name: data.fullName,
-            email: "",
-            phone: cleanPhone,
-            usuario: userId
-          });
-          await newContact.save();
-        } else if (data.fullName && data.fullName !== "Cliente Generado" && existing.name !== data.fullName) {
-          existing.name = data.fullName;
-          await existing.save();
-        }
-      } catch (err) {
-        console.error("Error guardando contacto WA:", err);
-      }
-    }
-
-    const whatsappLink = generarWhatsappLink(cleanPhone, text);
-
+    let numero;
     try {
-      const historyEntry = await History.findOne({ fileUrl: relativeUrl });
-      if (historyEntry) {
-         historyEntry.cliente = data.fullName || "Cliente Generado";
-         historyEntry.estado = "Enviado a WhatsApp";
-         if (cleanPhone) historyEntry.celular = cleanPhone;
-         await historyEntry.save();
-      } else {
-         const newHistory = new History({
-            ticketId: Date.now().toString().slice(-6),
-            cliente: data.fullName || "Cliente Generado",
-            estado: "Enviado a WhatsApp",
-            celular: cleanPhone,
-            fecha: new Date(),
-            fileUrl: relativeUrl,
-            usuario: userId
-         });
-         await newHistory.save();
-      }
-    } catch(err) {
-       console.error("Error guardando en historial WA:", err);
+      numero = normalizarNumero(data.phone, data.countryCode);
+    } catch (e) {
+      return res.status(400).json({ success: false, error: e.message });
     }
 
-    return res.json({
-      success: true,
-      whatsappLink,
-      pdfUrl: relativeUrl,
-      absoluteUrl
-    });
+    const fileName = storage.safeName(data.filename);
+    const { relativeUrl, absoluteUrl } = storage.publicUrls("generated_pdfs", fileName, req);
+    const text = `Hola${data.fullName ? " " + data.fullName : ""}, acá tenés tu ${data.docNombre}:\n\n${absoluteUrl}${data.extra ? "\n\n" + data.extra : ""}\n\nComprobante digital sin papel - EcoTicke`;
+    const whatsappLink = generarWhatsappLink(numero, text, data.countryCode);
+    const userId = getUserIdFromReq(req);
+
+    await Promise.all([
+      registrarHistorial({ relativeUrl, userId, cliente: data.fullName, fallbackCliente: "Cliente", estado: "Enviado a WhatsApp", celular: numero, metodo: "whatsapp" }),
+      data.saveContact ? guardarContacto({ userId, name: data.fullName, phone: numero }) : null,
+    ]);
+
+    return res.json({ success: true, whatsappLink, pdfUrl: relativeUrl, absoluteUrl });
   } catch (e) {
     console.error("WHATSAPP ERROR", e);
-    return res.status(500).json({ success: false });
+    return res.status(500).json({ success: false, error: "Error generando el link de WhatsApp" });
   }
 }
 
 // Ruta para el formulario de soporte
 router.post("/support", upload.none(), async (req, res) => {
   try {
-    const { localidad, email, celular, problema } = req.body;
-    
-    // Número del desarrollador (o el configurado en .env)
-    const adminPhone = process.env.SUPPORT_PHONE || "5491100000000";
-    
-    const texto = `Hola, necesito ayuda/soporte.\n\nLocalidad: ${localidad}\nEmail: ${email}\nCelular: ${celular}\n\nProblema: ${problema}`;
-    
-    const whatsappLink = `https://wa.me/${adminPhone}?text=${encodeURIComponent(texto)}`;
-
-    return res.json({ success: true, whatsappLink });
+    const { localidad = "", email = "", celular = "", problema = "" } = req.body || {};
+    const texto = `Hola, necesito ayuda/soporte con EcoTicke.\n\nLocalidad: ${localidad}\nEmail: ${email}\nCelular: ${celular}\n\nConsulta: ${problema}`;
+    const adminPhone = (process.env.SUPPORT_PHONE || "541178141796").replace(/\D/g, "");
+    if (adminPhone) {
+      return res.json({ success: true, whatsappLink: `https://wa.me/${adminPhone}?text=${encodeURIComponent(texto)}` });
+    }
+    // Sin SUPPORT_PHONE configurado: se abre el correo del desarrollador
+    const soporteEmail = process.env.SUPPORT_EMAIL || "ldsoftware2026@gmail.com";
+    return res.json({
+      success: true,
+      whatsappLink: `mailto:${soporteEmail}?subject=${encodeURIComponent("[EcoTicke Soporte] " + localidad)}&body=${encodeURIComponent(texto)}`,
+    });
   } catch (e) {
     console.error("SUPPORT ERROR", e);
     return res.status(500).json({ success: false, error: e.message });

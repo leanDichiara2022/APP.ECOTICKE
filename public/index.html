@@ -19,7 +19,8 @@
 
   <title data-translate="welcome_title">EcoTicke - Comprobantes Digitales y Tickets por WhatsApp sin Impresora</title>
   <link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/index.css?v=1.2" /> 
+  <link rel="stylesheet" href="/css/index.css?v=1.3" />
+  <meta name="ecoticke-ads" content="editorial">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
 
   <!-- Structured Data Schema.org -->
@@ -54,6 +55,7 @@
       <a href="/" class="nav-btn" style="color:#139b2d; font-weight:700;">Inicio</a>
       <a href="/como-funciona" class="nav-btn">Cómo Funciona</a>
       <a href="/guias" class="nav-btn">Guías</a>
+      <a href="/herramientas/calculadora-ahorro-papel" class="nav-btn">Calculadora</a>
       <a href="/faq" class="nav-btn">Preguntas Frecuentes</a>
       <a href="/contacto" class="nav-btn">Contacto</a>
       <select id="language-selector" class="language-select">
@@ -105,6 +107,40 @@
       </div>
     </section>
 
+    <!-- Videos para la Home (1 a 5 videos configurados por cuenta programador) -->
+    <section id="homeVideosSection" class="home-videos-section" style="display:none; padding: 50px 20px; background: #ffffff; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+      <style>
+        .home-videos-wrap { max-width: 1200px; margin: 0 auto; text-align: center; }
+        .home-videos-grid { display: grid; gap: 24px; max-width: 1200px; margin: 0 auto; }
+        .home-videos-grid[data-count="1"] { grid-template-columns: minmax(0, 780px); justify-content: center; }
+        .home-videos-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .home-videos-grid[data-count="3"],
+        .home-videos-grid[data-count="4"],
+        .home-videos-grid[data-count="5"] { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+        .home-video-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: left; display: flex; flex-direction: column; }
+        .home-video-frame { width: 100%; aspect-ratio: 16 / 9; background: #0f172a; }
+        .home-video-frame iframe, .home-video-frame video { width: 100%; height: 100%; border: none; display: block; }
+        .home-video-meta { padding: 16px 18px; }
+        .home-video-meta h3 { margin: 0 0 8px 0; color: #139b2d; font-size: 1.15rem; }
+        .home-video-meta p { margin: 0; color: #475569; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
+        @media (max-width: 768px) {
+          .home-videos-grid[data-count="2"],
+          .home-videos-grid[data-count="3"],
+          .home-videos-grid[data-count="4"],
+          .home-videos-grid[data-count="5"] { grid-template-columns: 1fr; }
+        }
+      </style>
+      <div class="home-videos-wrap">
+        <h2 style="font-size: 2rem; color: #139b2d; margin: 0 0 10px 0;">Cómo Instalar y Usar EcoTicke en Video</h2>
+        <p style="color: #475569; max-width: 760px; margin: 0 auto 26px; font-size: 1.05rem;">Mirá paso a paso cómo instalar el conector, capturar comprobantes y enviarlos sin gastar papel.</p>
+        <div id="homeVideosAdminBar" style="display:none; margin: 0 auto 24px; max-width: 680px; background: #f0fdf4; border: 2px dashed #139b2d; border-radius: 12px; padding: 16px;">
+          <p id="homeVideosAdminText" style="margin: 0 0 10px 0; font-weight: 700; color: #14532d;"></p>
+          <a href="/videos.html?home=1" style="display:inline-block; background:#0284c7; color:#ffffff; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none;">🎬 Administrar Videos para la Home</a>
+        </div>
+        <div id="homeVideosGrid" class="home-videos-grid" data-count="0"></div>
+      </div>
+    </section>
+
     <!-- Sección de Instalador de Escritorio e Impresora Virtual -->
     <section class="desktop-features" style="padding: 60px 20px; background: #f4fcf6; text-align: center;">
       <h2 style="font-size: 2.2rem; color: #139b2d; margin-bottom: 20px;">Captura Automática e Instalador de Escritorio</h2>
@@ -113,7 +149,7 @@
           <b>La versión Web</b> sirve para que el dueño vea las estadísticas, configure el negocio, cargue el logo o mande mensajes manuales. Para 'atajar' las impresiones de tu sistema de facturación, <b>descarga un pequeño programa instalador en esa computadora</b> (un archivo .exe liviano para Windows).
         </p>
         <p style="margin-bottom: 30px; text-align: center; color: #555; font-size: 0.95rem;">
-          <i>(El frontend de diseño y el backend de sincronización conviven de forma independiente en el mismo instalador para cada máquina).</i>
+          <b>¿No tenés impresora?</b> No importa: EcoTicke funciona igual. Generás el comprobante en el panel, se abre la vista previa y lo mandás por WhatsApp o Email. <a href="/guias/usar-ecoticke-sin-impresora">Ver cómo usarlo sin impresora</a>.
         </p>
 
         <div style="background: #fff; padding: 25px; border-left: 5px solid #0284c7; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 25px;">
@@ -123,7 +159,7 @@
 
         <div style="background: #fff; padding: 25px; border-left: 5px solid #139b2d; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
           <h3 style="color: #139b2d; margin-top: 0; font-size: 1.3rem;">Activar Ahorro de Papel (Captura de Tickets)</h3>
-          <p>Al activar esta opción, EcoTicke creará una impresora virtual llamada <b>'Impresora TickECO'</b>. Cuando uses tu sistema de facturación de siempre, simplemente elegí esta impresora para que los tickets se conviertan en PDF y se envíen automáticamente por WhatsApp.</p>
+          <p>Al activar esta opción, EcoTicke creará una impresora virtual llamada <b>'Impresora TickECO'</b>. Cuando uses tu sistema de facturación de siempre, elegí esta impresora: el ticket se convierte en PDF y se abre al instante la vista previa lista para mandar por WhatsApp o Email, sin gastar papel. <a href="/guias/instalar-conector-windows">Guía de instalación paso a paso</a>.</p>
           <div style="margin-top: 20px; text-align: center;">
             <button class="button cta-button" onclick="showWebModal()" style="background: #0284c7; padding: 12px 28px; border:none; color: white; border-radius: 8px; font-size:1.1rem; cursor:pointer; font-weight:bold;">[ DESCARGAR INSTALADOR WINDOWS ]</button>
             <p style="font-size: 0.9rem; color: #777; margin-top: 10px;">(Compatible con Windows 10 y Windows 11 de 32 y 64 bits)</p>
@@ -137,8 +173,8 @@
       <h2>¿Por qué elegir EcoTicke para tu comercio?</h2>
       <div class="benefits-grid">
         <div class="benefit-card">
-          <h3>💰 Ahorro Inmediato del 100%</h3>
-          <p>Elimina definitivamente la compra de ticketeras físicas ($150-$400 USD), rollos de papel térmico mensuales y repuestos de cabezal.</p>
+          <h3>💰 Cero gasto en rollos</h3>
+          <p>Dejás de comprar rollos de papel térmico todos los meses y no necesitás ticketera ni repuestos. <a href="/herramientas/calculadora-ahorro-papel">Calculá cuánto ahorrás</a>.</p>
         </div>
         <div class="benefit-card">
           <h3>📱 Canal Directo por WhatsApp</h3>
@@ -164,7 +200,7 @@
         <div style="background: #f0fdf4; border-radius: 15px; padding: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align:left;">
           <img src="./images/sorteo1.png" alt="Sorteos Gratis" style="width: 80px; height: 80px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(139,92,246,0.25);">
           <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 12px;">Premios Automáticos</h3>
-          <p style="color: #666; line-height: 1.6;">Asigna números de sorteo en cada comprobante digital emitido. Premia la lealtad de tus compradores habituales sin complicaciones.</p>
+          <p style="color: #666; line-height: 1.6;">Elegí un rango de fechas y el sistema sortea un ganador entre los clientes que recibieron su comprobante digital. Premiá la lealtad sin complicaciones.</p>
         </div>
 
         <div style="background: #f0fdf4; border-radius: 15px; padding: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align:left;">
@@ -186,28 +222,28 @@
     <section style="padding: 60px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
       <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
         <h2 style="font-size: 2.2rem; color: #0f172a; margin-bottom: 15px;">Guías y Artículos de Digitalización Comercial</h2>
-        <p style="color: #64748b; font-size: 1.15rem; max-width: 750px; margin: 0 auto 40px;">Recursos educativos y guías técnicas preparadas por especialistas para modernizar tu punto de venta.</p>
+        <p style="color: #64748b; font-size: 1.15rem; max-width: 750px; margin: 0 auto 40px;">Guías prácticas y herramientas para dejar el papel en tu punto de venta.</p>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; text-align: left;">
           <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
             <span style="font-size: 0.85rem; color: #139b2d; font-weight: 700; text-transform: uppercase;">Ahorro y Sustentabilidad</span>
-            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias#ahorro-papel-termico" style="color:inherit; text-decoration:none;">Cómo Eliminar el Gasto en Papel Térmico</a></h3>
-            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Conoce el impacto económico de los rollos de ticket en el comercio y los riesgos para la salud del Bisfenol-A (BPA).</p>
-            <a href="/guias#ahorro-papel-termico" style="color: #139b2d; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
+            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias/ticket-digital-sin-papel" style="color:inherit; text-decoration:none;">Ticket Digital sin Papel: Cómo Funciona</a></h3>
+            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">El recorrido completo de un comprobante: del cobro a la vista previa, el envío por WhatsApp o Email y el historial.</p>
+            <a href="/guias/ticket-digital-sin-papel" style="color: #139b2d; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
           </div>
 
           <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
             <span style="font-size: 0.85rem; color: #0284c7; font-weight: 700; text-transform: uppercase;">Procedimiento Técnico</span>
-            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias#configurar-impresora-virtual" style="color:inherit; text-decoration:none;">Intercepción de Spool de Impresión en Windows</a></h3>
-            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Guía paso a paso sobre cómo EcoTicke captura trabajos de impresión desde cualquier software de facturación o TPV.</p>
-            <a href="/guias#configurar-impresora-virtual" style="color: #0284c7; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
+            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias/instalar-conector-windows" style="color:inherit; text-decoration:none;">Instalar el Conector para Windows</a></h3>
+            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Paso a paso para atajar los tickets de tu sistema de facturación: descarga, permisos, varias cajas y solución de problemas.</p>
+            <a href="/guias/instalar-conector-windows" style="color: #0284c7; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
           </div>
 
           <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
             <span style="font-size: 0.85rem; color: #8b5cf6; font-weight: 700; text-transform: uppercase;">Marketing de Retail</span>
-            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias#fidelizacion-whatsapp" style="color:inherit; text-decoration:none;">Fidelización en el Punto de Venta con WhatsApp</a></h3>
-            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Aprovecha una tasa de apertura del 95% para convertir clientes casuales en compradores recurrentes.</p>
-            <a href="/guias#fidelizacion-whatsapp" style="color: #8b5cf6; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
+            <h3 style="font-size: 1.25rem; color: #0f172a; margin: 10px 0 12px;"><a href="/guias/sorteos-y-fidelizacion-de-clientes" style="color:inherit; text-decoration:none;">Fidelización en el Punto de Venta con WhatsApp</a></h3>
+            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px;">Cómo usar el comprobante digital y los sorteos para que el cliente vuelva, sin hacer spam.</p>
+            <a href="/guias/sorteos-y-fidelizacion-de-clientes" style="color: #8b5cf6; font-weight: 700; text-decoration: none;">Leer guía completa →</a>
           </div>
         </div>
 
@@ -220,39 +256,43 @@
 
   <!-- Pie de Página Unificado con Enlaces Reales -->
   <footer>
-    <div class="footer-content">
-      <div class="developer-info">
-        <h4>EcoTicke</h4>
-        <p>Solución ecológica para la eliminación de impresoras y papel térmico en comercios.</p>
-        <p>Desarrollado por: Leandro Javier Dichiara</p>
-        <p>Localidad: Trenque Lauquen (CP 6400), Bs. As., Argentina</p>
-        <p>Email: <a href="mailto:lean04_23@hotmail.com">lean04_23@hotmail.com</a></p>
-      </div>
-
-      <div>
-        <h4>Navegación</h4>
-        <p><a href="/">Inicio</a></p>
-        <p><a href="/como-funciona">Cómo Funciona</a></p>
-        <p><a href="/guias">Guías y Artículos</a></p>
-        <p><a href="/faq">Preguntas Frecuentes</a></p>
-        <p><a href="/contacto">Contacto y Soporte</a></p>
-      </div>
-
-      <div class="privacy-policy">
-        <h4>Legal y Privacidad</h4>
-        <p><a href="/politica-de-privacidad">Políticas de Privacidad</a></p>
-        <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
-        <p><a href="/cookies">Política de Cookies</a></p>
-      </div>
+  <div class="footer-content">
+    <div class="developer-info">
+      <h4>EcoTicke</h4>
+      <p>Comprobantes digitales sin papel para comercios: vista previa y envío por WhatsApp o Email.</p>
+      <p>Desarrollado por Leandro Javier Dichiara</p>
+      <p>Trenque Lauquen (CP 6400), Bs. As., Argentina</p>
+      <p>Email: <a href="mailto:ldsoftware2026@gmail.com">ldsoftware2026@gmail.com</a></p>
+      <p>WhatsApp / Tel: <a href="https://wa.me/541178141796" target="_blank" rel="noopener">+54 11 7814-1796</a></p>
     </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Desarrollado con compromiso sustentable.</p>
+    <div>
+      <h4>Navegación</h4>
+      <p><a href="/">Inicio</a></p>
+      <p><a href="/como-funciona">Cómo Funciona</a></p>
+      <p><a href="/guias">Guías y Artículos</a></p>
+      <p><a href="/herramientas/calculadora-ahorro-papel">Calculadora de ahorro</a></p>
+      <p><a href="/faq">Preguntas Frecuentes</a></p>
+      <p><a href="/novedades">Novedades</a></p>
     </div>
-  </footer>
+    <div class="privacy-policy">
+      <h4>EcoTicke y Legal</h4>
+      <p><a href="/sobre-nosotros">Sobre nosotros</a></p>
+      <p><a href="/contacto">Contacto y Soporte</a></p>
+      <p><a href="/politica-de-privacidad">Política de Privacidad</a></p>
+      <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
+      <p><a href="/cookies">Política de Cookies</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Software gratuito para comercios.</p>
+  </div>
+</footer>
 
+  <script src="/js/eco-ui.js?v=1"></script>
   <script src="js/i18n.js?v=1.2"></script>
-  <script src="/js/pwa-update.js?v=1.1"></script>
+  <script src="/js/pwa-update.js?v=2"></script>
   <script src="/js/cookie-consent.js"></script>
+  <script src="/js/ads-guard.js" defer></script>
   <script>
     // Simple Carousel Logic
     document.addEventListener("DOMContentLoaded", function() {
@@ -313,7 +353,81 @@
           parent.innerHTML = '<p style="color: green; font-weight: bold; font-size: 1.1rem; margin-top: 10px;">¡Impresora TickECO instalada y activada correctamente!</p>';
         }
       }
+      loadHomeVideos();
     });
+
+    function escHomeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function homeVideoEmbed(url) {
+      const cleanUrl = String(url || "").trim();
+      if (cleanUrl.includes("drive.google.com")) {
+        const m = cleanUrl.match(/\/file\/d\/([^/?#]+)/);
+        let id = m && m[1];
+        if (!id) {
+          try { id = new URL(cleanUrl).searchParams.get("id"); } catch (_) {}
+        }
+        if (id) return `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" allow="autoplay" allowfullscreen loading="lazy"></iframe>`;
+      }
+      if (cleanUrl.includes("youtube.com/watch")) {
+        try {
+          const vid = new URL(cleanUrl).searchParams.get("v");
+          if (vid) return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(vid)}" allowfullscreen loading="lazy"></iframe>`;
+        } catch (_) {}
+      }
+      if (cleanUrl.includes("youtu.be/")) {
+        const vid = cleanUrl.split("youtu.be/")[1].split(/[?#]/)[0];
+        if (vid) return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(vid)}" allowfullscreen loading="lazy"></iframe>`;
+      }
+      if (/\.mp4(\?.*)?$/i.test(cleanUrl)) {
+        return `<video controls preload="metadata" src="${escHomeHtml(cleanUrl)}"></video>`;
+      }
+      return `<iframe src="${escHomeHtml(cleanUrl)}" allowfullscreen loading="lazy"></iframe>`;
+    }
+
+    async function loadHomeVideos() {
+      const section = document.getElementById("homeVideosSection");
+      const grid = document.getElementById("homeVideosGrid");
+      const adminBar = document.getElementById("homeVideosAdminBar");
+      const adminText = document.getElementById("homeVideosAdminText");
+      if (!section || !grid) return;
+      try {
+        const token = localStorage.getItem("authToken") || "";
+        const headers = token ? { Authorization: "Bearer " + token } : {};
+        const res = await fetch("/api/videos/home", { cache: "no-store", credentials: "include", headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        const videos = (data.videos || []).slice(0, 5);
+        const isAdmin = !!data.isAdmin;
+
+        if (!videos.length && !isAdmin) {
+          section.style.display = "none";
+          return;
+        }
+
+        section.style.display = "block";
+        grid.setAttribute("data-count", String(videos.length));
+        grid.innerHTML = videos.map((v) => `
+          <article class="home-video-card">
+            <div class="home-video-frame">${homeVideoEmbed(v.videoUrl)}</div>
+            <div class="home-video-meta">
+              <h3>${escHomeHtml(v.title)}</h3>
+              ${v.description ? `<p>${escHomeHtml(v.description)}</p>` : ""}
+            </div>
+          </article>
+        `).join("");
+
+        if (isAdmin && adminBar && adminText) {
+          adminBar.style.display = "block";
+          adminText.textContent = videos.length
+            ? `👨‍💻 Videos para la Home activos (${videos.length}/5). Podés cargar, editar o eliminar desde el panel.`
+            : "👨‍💻 Espacio listo para Videos para la Home (0/5). Cargá de 1 a 5 links de Google Drive desde tu cuenta programador.";
+        }
+      } catch (_) {}
+    }
 
     function showWebModal() {
       if (typeof window !== 'undefined' && window.require) {
@@ -328,7 +442,7 @@
             localStorage.setItem('printerInstalled', 'true');
             parent.innerHTML = '<p style="color: green; font-weight: bold; font-size: 1.1rem; margin-top: 10px;">¡Impresora TickECO instalada y activada correctamente!</p>';
           } else {
-            alert("Error al instalar: " + (response.error || 'Desconocido'));
+            EcoUI.alert("Error al instalar: " + (response.error || 'Desconocido'), { type: 'error' });
           }
         });
         return;

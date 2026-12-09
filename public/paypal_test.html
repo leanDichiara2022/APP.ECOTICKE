@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Suscripción - Prueba PayPal</title>
   <link rel="stylesheet" href="./css/paypal_test.css" />
+  <script src="/js/eco-ui.js?v=1"></script>
   <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@400;700&display=swap" rel="stylesheet" />
 </head>
 <body>
@@ -46,19 +47,19 @@
         })
         .then(res => res.json())
         .then(result => {
-          alert("¡Pago realizado y suscripción registrada exitosamente!");
+          EcoUI.alert("¡Pago realizado y suscripción registrada exitosamente!", { type: 'success' });
           console.log("💾 Resultado:", result);
         })
         .catch(err => {
           console.error("❌ Error al guardar en base de datos:", err);
-          alert("Pago realizado, pero no se pudo registrar en la base de datos.");
+          EcoUI.alert("Pago realizado, pero no se pudo registrar en la base de datos.", { type: 'error' });
         });
       },
 
       // En caso de error
       onError: function(err) {
         console.error("❌ Error durante el pago:", err);
-        alert("Hubo un error al procesar el pago.");
+        EcoUI.alert("Hubo un error al procesar el pago.", { type: 'error' });
       }
     }).render('#paypal-button-container');
   </script>

@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
         message.className = "message success";
         setTimeout(() => (window.location.href = "login.html"), 1500);
       } else {
-        message.textContent = data.message || "Error al registrar.";
+        message.textContent = data.error || data.message || "Error al registrar.";
         message.className = "message error";
       }
     } catch (err) {

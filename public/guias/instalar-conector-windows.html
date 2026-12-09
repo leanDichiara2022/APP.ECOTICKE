@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instalar Conector EcoTicke para Windows paso a paso | EcoTicke</title>
+  <meta name="description" content="Guía para instalar el Conector EcoTicke en Windows: SmartScreen, Impresora TickECO, bandeja del sistema, permiso de red local y soluciones útiles." />
+  <link rel="canonical" href="https://ecoticke.com/guias/instalar-conector-windows" />
+  <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/index.css?v=1.3" />
+  <link rel="stylesheet" href="/css/articulo.css?v=1" />
+  <meta name="ecoticke-ads" content="editorial">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Instalar el Conector EcoTicke para Windows paso a paso",
+    "description": "Guía para instalar el Conector EcoTicke en Windows: SmartScreen, Impresora TickECO, bandeja del sistema, permiso de red local y soluciones útiles.",
+    "datePublished": "2026-12-04",
+    "dateModified": "2026-12-04",
+    "author": {
+      "@type": "Person",
+      "name": "Leandro Javier Dichiara"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "EcoTicke",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://ecoticke.com/images/TickECO-Photoroom.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://ecoticke.com/guias/instalar-conector-windows"
+    }
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "¿Necesito instalar algún conector en el celular?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. El celular no necesita conector. Desde el teléfono entrás directamente a ecoticke.com en el navegador (y si querés podés usar Agregar a pantalla de inicio) para generar o enviar comprobantes sin instalar programas."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Por qué Chrome o Edge piden permiso para acceder a dispositivos de tu red local?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Es un permiso normal de seguridad del navegador para poder comunicarse con el Conector que corre en tu propia computadora por el puerto 3005. Tenés que tocar Permitir para que el panel web detecte la impresora virtual y abra las vistas previas."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué hago si Windows muestra SmartScreen al abrir EcoTicke-Setup.exe?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Si descargaste el instalador desde ecoticke.com y aparece el cartel de Windows protegió su PC, hacé clic en Más información y luego en Ejecutar de todas formas para continuar la instalación."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué reviso si no aparece Impresora TickECO en Windows?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Como Impresora TickECO usa el controlador Microsoft Print to PDF de Windows, verificá en Características de Windows que la casilla Microsoft Print to PDF esté activada, aceptá los cambios y volvé a probar."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <a href="/"><img src="/images/TickECO-Photoroom.png" alt="EcoTicke Logo" /></a>
+    </div>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="/" class="nav-btn">Inicio</a>
+      <a href="/como-funciona" class="nav-btn">Cómo Funciona</a>
+      <a href="/guias" class="nav-btn" style="color:#139b2d; font-weight:700;">Guías</a>
+      <a href="/herramientas/calculadora-ahorro-papel" class="nav-btn">Calculadora</a>
+      <a href="/faq" class="nav-btn">Preguntas Frecuentes</a>
+      <a href="/contacto" class="nav-btn">Contacto</a>
+      <a href="/login.html" class="nav-btn login-btn">Iniciar Sesión</a>
+      <a href="/register.html" class="nav-btn register-btn">Registrarse</a>
+    </nav>
+  </header>
+
+  <main class="articulo-container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a> &rsaquo; <a href="/guias">Guías</a> &rsaquo; <span>Instalar Conector Windows</span>
+    </nav>
+
+    <article class="articulo">
+      <h1>Instalar el Conector EcoTicke para Windows paso a paso</h1>
+
+      <div class="articulo-meta">
+        <span class="articulo-tag">Instalación Windows</span>
+        <span>Lectura estimada: 7 min</span>
+        <span>Actualizado: diciembre 2026</span>
+      </div>
+
+      <p class="articulo-lead">Si ya cobrás con un software de facturación o gestión en Windows y querés dejar de gastar rollos sin cambiar de programa, el Conector opcional de EcoTicke intercepta cada impresión en tu PC y la envía directo a la vista previa del navegador.</p>
+
+      <nav class="indice" aria-label="Índice del artículo">
+        <strong>En esta guía</strong>
+        <ol>
+          <li><a href="#cuando-necesitas-conector">Cuándo usar el Conector y qué pasa en el celular</a></li>
+          <li><a href="#descarga-e-instalacion">Descarga, SmartScreen e impresora virtual paso a paso</a></li>
+          <li><a href="#bandeja-y-menu">Ícono verde en la bandeja del sistema y su menú</a></li>
+          <li><a href="#permiso-red-local">Permiso de red local en Chrome/Edge y apertura automática</a></li>
+          <li><a href="#sistema-y-cajas">Configurar tu sistema de facturación y usar varias cajas</a></li>
+          <li><a href="#problemas-frecuentes">Problemas frecuentes y soluciones</a></li>
+          <li><a href="#desinstalar">Cómo desinstalar el Conector</a></li>
+          <li><a href="#preguntas-rapidas">Preguntas rápidas</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="cuando-necesitas-conector">Cuándo usar el Conector y qué pasa en el celular</h2>
+      <p>Antes de descargar nada, conviene distinguir los dos modos de trabajo. Si creás un Remito X o Factura Electrónica de ARCA (ex AFIP) desde el panel web en <code>ecoticke.com</code>, o subís un PDF o imagen, <strong>no necesitás instalar ningún programa</strong>.</p>
+      <p>El Conector opcional para Windows sirve cuando ya tenés un sistema de facturación, gestión o Excel en tu PC y querés seguir apretando "Imprimir" como siempre sin gastar papel. En cuanto a dispositivos móviles, <strong>el celular no necesita conector</strong>: entrás directo desde el navegador y podés usar "Agregar a pantalla de inicio".</p>
+
+      <h2 id="descarga-e-instalacion">Descarga, SmartScreen e impresora virtual paso a paso</h2>
+      <p>La instalación toma pocos minutos y deja el Conector listo para capturar impresiones:</p>
+
+      <ol class="pasos">
+        <li>
+          <strong>Descargá el instalador:</strong> bajalo desde <a href="/downloads/EcoTicke-Setup.exe">/downloads/EcoTicke-Setup.exe</a> en <code>ecoticke.com</code>.
+        </li>
+        <li>
+          <strong>Superá Windows SmartScreen (si aparece):</strong> si Windows muestra "Windows protegió su PC", hacé clic en <strong>"Más información"</strong> y luego en <strong>"Ejecutar de todas formas"</strong>.
+        </li>
+        <li>
+          <strong>Creación de la impresora virtual:</strong> el asistente crea la impresora <code>Impresora TickECO</code> usando el controlador <strong>"Microsoft Print to PDF"</strong> de Windows, con salida en <code>C:\TickECO\spool</code>. No hace falta enchufar una impresora física.
+        </li>
+        <li>
+          <strong>Inicio automático:</strong> el Conector queda configurado para arrancar solo con Windows cada vez que prendés la PC.
+        </li>
+      </ol>
+
+      <h2 id="bandeja-y-menu">Ícono verde en la bandeja del sistema y su menú</h2>
+      <p>Mientras corre en segundo plano, el Conector muestra un <strong>ícono verde en la bandeja del sistema</strong> (junto al reloj, abajo a la derecha o dentro de la flechita <code>^</code>). Al hacer clic sobre ese ícono aparece su menú:</p>
+      <ul>
+        <li><strong>Abrir panel:</strong> abre tu panel web de EcoTicke en el navegador.</li>
+        <li><strong>Imprimir prueba:</strong> envía un ticket de prueba para validar la captura hacia el navegador.</li>
+        <li><strong>Ver carpeta:</strong> abre <code>C:\TickECO\spool</code> en el Explorador de Windows.</li>
+        <li><strong>Buscar actualización:</strong> comprueba si hay una versión más reciente del Conector.</li>
+        <li><strong>Salir:</strong> cierra el Conector en segundo plano (mientras esté cerrado no capturará nuevas impresiones).</li>
+      </ul>
+
+      <h2 id="permiso-red-local">Permiso de red local en Chrome/Edge y apertura automática</h2>
+      <p>Al abrir el panel web en Chrome o Edge, el navegador puede pedir permiso para <strong>"acceder a dispositivos de tu red local"</strong>. Tocá siempre <strong>Permitir</strong>: sirve únicamente para que el navegador se comunique con el Conector en tu propia PC por el puerto <code>3005</code>.</p>
+      <p>Además, si imprimís hacia <code>Impresora TickECO</code> sin tener el panel web abierto, el Conector <strong>abre solo el navegador</strong> directo con la vista previa ("lista para enviar") para no perder ningún comprobante.</p>
+
+      <div class="tips-box">
+        <strong>Si bloqueaste el permiso por error:</strong> tocá el ícono de ajustes o candado junto a la URL en Chrome o Edge, habilitá el acceso a red local y recargá la página.
+      </div>
+
+      <h2 id="sistema-y-cajas">Configurar tu sistema de facturación y usar varias cajas</h2>
+      <p>Tenés dos opciones simples para conectarlo a tu cobro diario:</p>
+      <ul>
+        <li><strong>Desde tu programa de ventas:</strong> en la configuración de impresión de tu sistema de facturación elegí <code>Impresora TickECO</code>.</li>
+        <li><strong>Como predeterminada en Windows:</strong> en <em>Configuración → Impresoras y escáneres</em> seleccioná <code>Impresora TickECO</code> y tocá <strong>Establecer como predeterminada</strong>.</li>
+      </ul>
+      <p>Si tu negocio tiene <strong>varias cajas</strong>, instalás el Conector en cada PC con Windows y abrís sesión con la misma cuenta de EcoTicke. Cada caja captura sus propios comprobantes y comparte configuración, logo, contactos guardados e historial.</p>
+
+      <h2 id="problemas-frecuentes">Problemas frecuentes y soluciones</h2>
+      <p>La mayoría de los inconvenientes iniciales en Windows tienen que ver con componentes del propio sistema operativo o con permisos del navegador. Esta tabla te guía directo a la solución:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Problema</th>
+            <th>Causa habitual</th>
+            <th>Cómo solucionarlo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>No aparece <code>Impresora TickECO</code></strong></td>
+            <td>El componente "Microsoft Print to PDF" viene desactivado en esa instalación de Windows.</td>
+            <td>Abrí el Panel de control → Programas → <strong>Activar o desactivar las características de Windows</strong>, tildá <strong>Microsoft Print to PDF</strong>, aceptá, reiniciá si lo pide y ejecutá "Imprimir prueba" o reinstalá el Conector.</td>
+          </tr>
+          <tr>
+            <td><strong>El panel web no detecta el conector</strong></td>
+            <td>El ícono verde está cerrado, se bloqueó el permiso de red local en Chrome/Edge o un firewall bloquea el puerto <code>3005</code>.</td>
+            <td>Verificá el ícono verde junto al reloj; revisá en el navegador que esté permitido "acceder a dispositivos de tu red local"; recargá la pestaña del panel y confirmá que ningún programa de seguridad bloquee la conexión local en el puerto 3005.</td>
+          </tr>
+          <tr>
+            <td><strong>El antivirus frena o borra el instalador</strong></td>
+            <td>Falsa alerta por ser un ejecutable nuevo sin firma comercial masiva.</td>
+            <td>Confirmá que el archivo provenga de <code>ecoticke.com</code> (<code>/downloads/EcoTicke-Setup.exe</code>). En SmartScreen tocá "Más información → Ejecutar de todas formas", y en tu antivirus revisá el historial de protección si lo puso en cuarentena.</td>
+          </tr>
+          <tr>
+            <td><strong>Imprimo desde el sistema y no pasa nada</strong></td>
+            <td>El programa de gestión sigue apuntando a la ticketera anterior o a otra impresora virtual.</td>
+            <td>Revisá la impresora seleccionada dentro del software de facturación, confirmá que sea <code>Impresora TickECO</code> y probá primero con "Imprimir prueba" desde el menú del ícono verde.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="alerta-box">
+        <strong>Importante si usás impresora física en paralelo:</strong> cuando el Conector detecta una impresora física en esa PC, la vista previa muestra el botón <em>Imprimir en papel</em> como respaldo puntual. Si querés que el local no gaste papel por defecto, asegurate de que tu sistema de ventas apunte a <code>Impresora TickECO</code> y no directo a la ticketera térmica.
+      </div>
+
+      <h2 id="desinstalar">Cómo desinstalar el Conector</h2>
+      <p>Si cambiás de PC o pasás a usar solo el panel web, podés quitar el Conector de forma simple:</p>
+      <ol>
+        <li>Abrí <strong>Configuración → Aplicaciones</strong> en Windows.</li>
+        <li>Buscá <strong>EcoTicke</strong> y seleccioná <strong>Desinstalar</strong>.</li>
+        <li>Si querés, revisá <em>Impresoras y escáneres</em> y la carpeta <code>C:\TickECO\spool</code> para limpiar restos de prueba. Tu cuenta, historial y contactos siguen disponibles en <code>ecoticke.com</code>.</li>
+      </ol>
+
+      <h2 id="preguntas-rapidas">Preguntas rápidas</h2>
+
+      <h3>¿Necesito instalar algún conector en el celular?</h3>
+      <p>No. El celular no necesita conector. Desde el teléfono entrás directamente a ecoticke.com en el navegador (y si querés podés usar Agregar a pantalla de inicio) para generar o enviar comprobantes sin instalar programas.</p>
+
+      <h3>¿Por qué Chrome o Edge piden permiso para acceder a dispositivos de tu red local?</h3>
+      <p>Es un permiso normal de seguridad del navegador para poder comunicarse con el Conector que corre en tu propia computadora por el puerto 3005. Tenés que tocar Permitir para que el panel web detecte la impresora virtual y abra las vistas previas.</p>
+
+      <h3>¿Qué hago si Windows muestra SmartScreen al abrir EcoTicke-Setup.exe?</h3>
+      <p>Si descargaste el instalador desde ecoticke.com y aparece el cartel de Windows protegió su PC, hacé clic en Más información y luego en Ejecutar de todas formas para continuar la instalación.</p>
+
+      <h3>¿Qué reviso si no aparece Impresora TickECO en Windows?</h3>
+      <p>Como Impresora TickECO usa el controlador Microsoft Print to PDF de Windows, verificá en Características de Windows que la casilla Microsoft Print to PDF esté activada, aceptá los cambios y volvé a probar.</p>
+
+      <div class="cta-articulo">
+        <a href="/register.html">Crear cuenta gratis</a>
+      </div>
+
+      <section class="relacionadas">
+        <h2>Guías y recursos relacionados</h2>
+        <ul>
+          <li><a href="/guias/ticket-digital-sin-papel">Ticket digital sin papel: cómo funciona de punta a punta en un comercio</a></li>
+          <li><a href="/guias/usar-ecoticke-sin-impresora">Cómo usar EcoTicke sin impresora ni ticketera</a></li>
+          <li><a href="/guias/enviar-comprobantes-por-whatsapp-y-email">Cómo enviar comprobantes por WhatsApp y Email</a></li>
+          <li><a href="/guias/remito-x-vs-factura-electronica">Remito X vs. Factura Electrónica de ARCA: diferencias prácticas</a></li>
+          <li><a href="/guias/sorteos-y-fidelizacion-de-clientes">Sorteos y fidelización de clientes desde el historial</a></li>
+          <li><a href="/herramientas/calculadora-ahorro-papel">Calculadora de ahorro de papel térmico</a></li>
+          <li><a href="/como-funciona">Cómo funciona EcoTicke</a></li>
+          <li><a href="/faq">Preguntas frecuentes</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="developer-info">
+        <h4>EcoTicke</h4>
+        <p>Comprobantes digitales sin papel para comercios: vista previa y envío por WhatsApp o Email.</p>
+        <p>Desarrollado por Leandro Javier Dichiara</p>
+        <p>Trenque Lauquen (CP 6400), Bs. As., Argentina</p>
+        <p>Email: <a href="mailto:ldsoftware2026@gmail.com">ldsoftware2026@gmail.com</a></p>
+      <p>WhatsApp / Tel: <a href="https://wa.me/541178141796" target="_blank" rel="noopener">+54 11 7814-1796</a></p>
+      </div>
+      <div>
+        <h4>Navegación</h4>
+        <p><a href="/">Inicio</a></p>
+        <p><a href="/como-funciona">Cómo Funciona</a></p>
+        <p><a href="/guias">Guías y Artículos</a></p>
+        <p><a href="/herramientas/calculadora-ahorro-papel">Calculadora de ahorro</a></p>
+        <p><a href="/faq">Preguntas Frecuentes</a></p>
+        <p><a href="/novedades">Novedades</a></p>
+      </div>
+      <div class="privacy-policy">
+        <h4>EcoTicke y Legal</h4>
+        <p><a href="/sobre-nosotros">Sobre nosotros</a></p>
+        <p><a href="/contacto">Contacto y Soporte</a></p>
+        <p><a href="/politica-de-privacidad">Política de Privacidad</a></p>
+        <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
+        <p><a href="/cookies">Política de Cookies</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Software gratuito para comercios.</p>
+    </div>
+  </footer>
+
+  <script src="/js/cookie-consent.js"></script>
+  <script src="/js/ads-guard.js" defer></script>
+</body>
+</html>

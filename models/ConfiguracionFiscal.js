@@ -38,6 +38,14 @@ const configuracionFiscalSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  sorteoQrUrl: {
+    type: String,
+    default: ''
+  },
+  sorteoMostrarQr: {
+    type: Boolean,
+    default: false
+  },
   direccion: {
     type: String,
     default: ''

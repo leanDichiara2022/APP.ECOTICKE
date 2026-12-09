@@ -21,6 +21,10 @@
   // --- 1. Autenticación mínima: si no hay token ni en localStorage, volver a login
   const token = localStorage.getItem("authToken");
   if (!token) {
+    const sp = getQueryParam("spool");
+    if (sp) {
+      try { sessionStorage.setItem("pendingSpool", sp); } catch (e) {}
+    }
     // no token -> redirect
     window.location.href = "/login.html";
     return;
@@ -110,12 +114,13 @@
 
     if (billType) {
       billType.addEventListener("change", (e) => {
+        const clientRS = document.getElementById("clientRazonSocial");
         if (e.target.value === "A") {
-          clientDoc.placeholder = "Obligatorio (11 dígitos)";
-          clientName.placeholder = "Obligatorio";
+          if (clientDoc) clientDoc.placeholder = "Obligatorio (11 dígitos)";
+          if (clientRS) clientRS.placeholder = "Obligatorio";
         } else {
-          clientDoc.placeholder = "Opcional (Consumidor Final)";
-          clientName.placeholder = "Opcional";
+          if (clientDoc) clientDoc.placeholder = "Opcional (Consumidor Final)";
+          if (clientRS) clientRS.placeholder = "Obligatorio si usas CUIT";
         }
       });
     }
@@ -123,77 +128,8 @@
     // =====================================================
     // 📑 Subida y vista previa automática
     // =====================================================
-    if (fileInput) {
-      fileInput.addEventListener("change", async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        if (pdfMessage) {
-          pdfMessage.textContent = "⏳ Subiendo archivo...";
-          pdfMessage.style.color = "#555";
-        }
-
-        const formData = new FormData();
-        formData.append("archivo", file);
-
-        try {
-          const tokenLocal = localStorage.getItem("authToken");
-          const headers = tokenLocal ? { "x-auth-token": tokenLocal } : undefined;
-
-          const res = await fetch("/api/pdf/upload", {
-            method: "POST",
-            body: formData,
-            headers,
-          });
-
-          if (res.status === 401) {
-            if (pdfMessage) {
-              pdfMessage.textContent = "⚠️ Sesión expirada. Volvé a iniciar sesión.";
-              pdfMessage.style.color = "red";
-            }
-            return;
-          }
-
-          const text = await res.text();
-          let data;
-          try {
-            data = JSON.parse(text);
-          } catch (err) {
-            console.error("El backend no devolvió JSON válido:", text);
-            if (pdfMessage) {
-              pdfMessage.textContent = "❌ Error al subir archivo (respuesta inválida)";
-              pdfMessage.style.color = "red";
-            }
-            return;
-          }
-
-          if (res.ok && data.fileName) {
-            localStorage.setItem("lastUploadedFile", data.fileName);
-            if (pdfMessage) {
-              pdfMessage.textContent = "✅ Archivo subido correctamente";
-              pdfMessage.style.color = "green";
-            }
-
-            if (data.url) {
-              showPDFPreview(data.url);
-            } else {
-              previewContainer.classList.add("hidden");
-            }
-          } else {
-            if (pdfMessage) {
-              pdfMessage.textContent = "❌ Error al subir archivo: " + (data.error || "");
-              pdfMessage.style.color = "red";
-            }
-          }
-        } catch (err) {
-          console.error("Error al subir archivo:", err);
-          if (pdfMessage) {
-            pdfMessage.textContent = "❌ Error de conexión al subir archivo";
-            pdfMessage.style.color = "red";
-          }
-        }
-      });
-    }
+    // La subida del archivo ahora la hace la vista previa (envio-rapido.js) en segundo plano,
+    // así no se sube dos veces ni se duplica el historial.
 
     function showPDFPreview(url) {
       previewContainer.innerHTML = `
@@ -228,7 +164,11 @@
 
     async function searchClients(query) {
       try {
-        const res = await fetch(`/api/contacts/search?query=${encodeURIComponent(query)}`);
+        const authTok = localStorage.getItem("authToken");
+        const res = await fetch(`/api/contacts/search?query=${encodeURIComponent(query)}`, {
+          credentials: "include",
+          headers: authTok ? { Authorization: "Bearer " + authTok } : {}
+        });
         const data = await res.json();
         return data.contacts || [];
       } catch (error) {

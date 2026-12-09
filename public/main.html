@@ -11,7 +11,7 @@
   <title data-i18n="title">Panel de Tickets</title>
   <link rel="stylesheet" href="/css/main.css?v=1.1" />
   <style>
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .preview-box {
       margin-top: 12px;
       width: 100%;
@@ -90,14 +90,19 @@
     </header>
 
     <main>
-      <!-- INFO TICKECO DESKTOP -->
-      <div style="background: #e6f4ea; border: 2px solid #139b2d; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: center;">
-        <h3 style="margin-top: 0; color: #139b2d;">🖥️ Versión de Escritorio Necesaria</h3>
-        <p style="margin: 0; color: #333; font-size: 1rem;">La versión Web sirve para que el dueño vea las estadísticas, configure el negocio, cargue el logo o mande mensajes manuales. Para 'atajar' las impresiones de tu sistema de facturación, <b>SÍ o SÍ tenés que descargar un pequeño programa instalador en esa computadora</b> (un archivo .exe para Windows).</p>
-        
+      <!-- SIN PAPEL: el panel funciona sin impresora; el conector es opcional -->
+      <div id="sinPapelBox" style="background: #e6f4ea; border: 2px solid #139b2d; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: center;">
+        <h3 style="margin-top: 0; color: #139b2d;">🌱 Cero papel: no hace falta impresora</h3>
+        <p style="margin: 0; color: #333; font-size: 1rem;">EcoTicke está pensado para que <b>no gastes rollos de ticket</b>. Si no tenés impresora instalada o enchufada, <b>no importa</b>: generás el comprobante, se abre la <b>vista previa</b> y lo mandás por <b>WhatsApp</b> o <b>Email</b>.</p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+          <button type="button" id="btnProbarSinImpresora" class="btn" style="background:#139b2d; border-color:#139b2d; width:auto; padding:10px 18px;">🧪 Probar sin impresora</button>
+          <a href="/downloads/EcoTicke-Setup.exe" id="btnDescargarConector" class="btn" style="background:#0284c7; border-color:#0284c7; width:auto; padding:10px 18px; text-decoration:none; color:#fff;">⬇️ Conector para Windows (opcional)</a>
+        </div>
+        <p id="connectorStatus" class="small-note" style="margin:10px 0 0;">Buscando el conector de Windows…</p>
+
         <div style="margin-top: 15px; padding: 10px; background: #fff; border-left: 4px solid #0284c7; text-align: left;">
-          <h4 style="margin: 0 0 5px 0; color: #0284c7;">¿Tenés más de una caja de cobro?</h4>
-          <p style="margin: 0; font-size: 0.9rem; color: #555;">Pensá en un kiosco grande o un minisupermercado: cada caja/computadora tiene su propia ticketera física conectada por USB o red. Si querés que la Caja 1, la Caja 2 y la Caja 3 atajen los tickets de sus propios clientes, el programa debe estar instalado y abierto en segundo plano en cada una de las computadoras. Lo bueno es que todas las computadoras van a estar conectadas a la misma cuenta web del negocio, compartiendo la misma base de datos de clientes y contactos guardados.</p>
+          <h4 style="margin: 0 0 5px 0; color: #0284c7;">¿Usás un sistema de facturación que imprime tickets?</h4>
+          <p style="margin: 0; font-size: 0.9rem; color: #555;">Instalá el conector en esa PC: crea la <b>'Impresora TickECO'</b>. Cuando tu sistema imprima ahí, se abre sola la vista previa lista para mandar por WhatsApp, sin gastar papel. ¿Varias cajas? Instalalo en cada PC con la misma cuenta. <a href="/guias/instalar-conector-windows" target="_blank" rel="noopener">Ver guía paso a paso</a>.</p>
         </div>
       </div>
 
@@ -107,12 +112,16 @@
           <input type="file" id="archivo" name="archivo" accept="*/*" style="font-size:1rem; cursor:pointer;" />
         </form>
 
-        <p class="small-note">Podés subir cualquier archivo. Si no es PDF, lo convertimos si lo solicitás.</p>
+        <p class="small-note">Elegí un PDF o imagen y se abrirá directamente la vista previa lista para enviar por WhatsApp o Email.</p>
 
         <p id="pdfMessage" style="margin-top: 10px;"></p>
 
-        <div id="uploadedPreview" class="preview-box hidden" style="margin-top:8px;">
-          <div id="uploadedPreviewInner"></div>
+        <div id="selectedFileBar" class="hidden" style="margin-top:10px; padding:12px 15px; border:1px solid #bbf7d0; border-radius:8px; background:#f0fdf4; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span>📄 Archivo seleccionado: <b id="selectedFileName"></b></span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="reopenFilePreviewBtn" class="btn" style="background:#139b2d; border-color:#139b2d; width:auto; padding:8px 14px;">👁️ Abrir vista previa y enviar</button>
+            <button type="button" id="clearFileBtn" class="btn" style="background:#64748b; border-color:#64748b; width:auto; padding:8px 14px;">Quitar</button>
+          </div>
         </div>
 
         <section class="document-section" style="width: 100%; max-width: 100%; box-sizing: border-box; margin-top:18px; padding: 15px; border: 2px dashed #139b2d; border-radius: 8px; background: #fdfdfd; overflow: hidden;">
@@ -207,51 +216,13 @@
                   <p style="margin:5px 0 0 0; color:#8b5cf6; font-weight:bold;" id="installmentsRow" class="hidden"></p>
                </div>
             </div>
+
+            <div style="margin-top: 20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" id="generatePreviewBtn" class="btn" style="background:#139b2d; border-color:#139b2d; width:auto; padding:12px 24px; font-size:1.05rem;">🧾 Generar y abrir vista previa</button>
+              <button type="button" id="cancelGenerateBtn" class="btn" style="background:#64748b; border-color:#64748b; width:auto; padding:12px 18px;">Cancelar</button>
+            </div>
           </div>
         </section>
-
-      <section class="send-ticket-section" style="width: 100%; max-width: 100%; box-sizing: border-box; margin-top:18px; border:2px dashed #139b2d; padding:20px; border-radius:8px; background:#f4fcf6; overflow: hidden;">
-        <div class="input-group">
-          <label for="countryCode" data-i18n="label_country">Código País:</label>
-          <select id="countryCode">
-            <option value="+54">+54 (Argentina)</option>
-            <option value="+55">+55 (Brasil)</option>
-            <option value="+1">+1 (EE.UU.)</option>
-          </select>
-        </div>
-
-        <div class="input-group" style="margin-top:8px;">
-          <label for="phoneNumber" data-i18n="label_phone">WhatsApp:</label>
-          <input type="tel" id="phoneNumber" placeholder="Ej: 1123456789" />
-        </div>
-
-        <div class="input-group" style="margin-top:8px;">
-          <label for="email" data-i18n="label_email">Correo Electrónico (Opcional):</label>
-          <input type="email" id="email" placeholder="cliente@correo.com" />
-        </div>
-
-        <div class="input-group" style="margin-top:8px;">
-          <label for="extraDetails" data-i18n="label_extra">Detalles Extra:</label>
-          <textarea id="extraDetails" placeholder="Opcional..."></textarea>
-        </div>
-
-        <div class="send-options" style="margin-top:15px; display:flex; justify-content:center; gap:15px;">
-          <button id="sendWhatsappBtn" type="button" class="send-btn" style="display:flex; align-items:center; justify-content:center; gap:8px;">
-            <img src="/images/whatsapp.png" alt="WhatsApp" class="icon" style="width:24px; height:24px;" />
-            Enviar por WhatsApp
-          </button>
-
-          <button id="sendEmailBtn" type="button" class="send-btn" style="display:flex; align-items:center; justify-content:center; gap:8px;">
-            <img src="/images/mail.png" alt="Email" class="icon" style="width:24px; height:24px;" />
-            Enviar por Email
-          </button>
-        </div>
-
-        <div id="printerControlBox" style="margin-top:8px;">
-          <button id="detectPrinterBtn" type="button">Detectar impresora (prueba)</button>
-          <span id="printerStatus" class="small-note" style="margin-left:8px;">No detectada</span>
-        </div>
-      </section>
 
       <section class="historial-button" style="margin-top:18px;">
         <a href="/tickets.html">
@@ -263,37 +234,6 @@
 
     </main>
 
-    <!-- Modal Compartir -->
-    <div id="shareModal" class="modal-overlay hidden">
-      <div style="background:#fff; padding:20px; border-radius:12px; width:90%; max-width:500px; text-align:center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
-        <h3 style="margin-top:0; color:#139b2d;">¡Ticket Generado!</h3>
-        <p class="small-note" style="margin-bottom:10px;">Revisá cómo quedó el documento antes de compartir.</p>
-        <div id="sharePreviewContainer" style="width:100%; height:350px; border:1px solid #ddd; border-radius:8px; margin-bottom:15px; overflow:auto; background:#f9f9f9;"></div>
-        
-        <div id="modalPhoneContainer" style="text-align: left; margin-bottom: 15px; background: #e0f2fe; padding: 15px; border-radius: 8px; border: 2px solid #0284c7;">
-          <label style="font-weight: bold; color: #0284c7; display: block; margin-bottom: 5px;">👤 Nombre Completo:</label>
-          <input type="text" id="fullName" placeholder="Ej: Juan Pérez (Opcional)" style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #0284c7; border-radius: 4px; font-size: 1.1rem; margin-bottom: 10px;">
-
-          <label style="font-weight: bold; color: #0284c7; display: block; margin-bottom: 5px;">📱 AGREGAR CELULAR (Opcional si ya está cargado):</label>
-          <div style="display: flex; align-items: center; border: 1px solid #0284c7; border-radius: 4px; overflow: hidden; margin-bottom: 10px; background: white;">
-             <span style="background: #e0f2fe; padding: 8px 12px; font-weight: bold; color: #0284c7; border-right: 1px solid #0284c7; user-select: none;">+54 9</span>
-             <input type="tel" id="modalPhoneNumber" placeholder="Ej: 2392538059 o 1123456789 (Área + Número, sin 0 y sin 15)" style="width: 100%; box-sizing: border-box; padding: 8px; border: none; font-size: 1.1rem; outline: none;">
-          </div>
-          
-          <label style="cursor: pointer; font-weight: bold; color: #333; display: flex; align-items: center;">
-            <input type="checkbox" id="saveContactCheckbox" checked style="transform: scale(1.2); margin-right: 8px;">
-            ¿Desea guardar este contacto?
-          </label>
-        </div>
-
-        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <button id="modalShareWaBtn" class="btn" style="background:#25D366; border-color:#1EBE5D;">💬 Compartir WhatsApp</button>
-          <button id="modalPrintBypassBtn" class="btn" style="background:#000000; border-color:#000000; color:white;">🖨️ Cerrar e Imprimir en Papel</button>
-          <button id="modalDownloadBtn" class="btn" style="background:#0275d8; border-color:#025aa5;">⬇️ Descargar Archivo</button>
-          <button id="modalCloseBtn" class="btn" style="background:#ccc; border-color:#999; color:#333;">Cerrar</button>
-        </div>
-      </div>
-    </div>
 
     <section class="support-section" style="width: 100%; max-width: 100%; box-sizing: border-box; margin:40px 0; padding:25px; border-radius:12px; background:#fff3e0; border:2px solid #ff9800; box-shadow:0 4px 10px rgba(0,0,0,0.1); text-align:center; overflow: hidden;">
       <h3 style="color:#e65100; margin-bottom:15px;">¿Necesitás Ayuda o Trabajos Personalizados?</h3>
@@ -313,12 +253,18 @@
     </section>
 
     <footer>
-      <p data-i18n="footer_rights">© 2025 EcoTicke. Todos los derechos reservados.</p>
+      <p data-i18n="footer_rights">© 2026 EcoTicke. Todos los derechos reservados.</p>
+      <p class="small-note" style="margin-top:6px;">
+        Contacto: <a href="mailto:ldsoftware2026@gmail.com">ldsoftware2026@gmail.com</a> ·
+        WhatsApp / Tel: <a href="https://wa.me/541178141796" target="_blank" rel="noopener">+54 11 7814-1796</a>
+      </p>
     </footer>
   </div>
 
-  <script src="/scripts/main-extra.js?v=1.1"></script>
-  <script src="/js/main.js?v=1.1"></script>
+  <script src="/scripts/main-extra.js?v=1.2"></script>
+  <script src="/js/eco-ui.js?v=1"></script>
+  <script src="/js/main.js?v=1.3"></script>
+  <script src="/js/envio-rapido.js?v=5"></script>
 
   <!-- CAMBIO: BASE_URL dinámico -->
   <script>
@@ -382,480 +328,210 @@
       container.classList.remove('hidden');
     }
 
-    function showShareModal(pdfUrl, waLink, fileType = 'application/pdf') {
-      document.getElementById('shareModal').classList.remove('hidden');
-      
-      const container = document.getElementById('sharePreviewContainer');
-      clearElement(container);
-      
-      if (pdfUrl) {
-        if (fileType.startsWith('image/')) {
-          const img = document.createElement('img');
-          img.src = pdfUrl;
-          img.style.width = '100%';
-          img.style.height = '100%';
-          img.style.objectFit = 'contain';
-          container.appendChild(img);
-        } else {
-          const obj = document.createElement('object');
-          obj.type = 'application/pdf';
-          obj.data = pdfUrl;
-          obj.style.width = '100%';
-          obj.style.height = '100%';
-          container.appendChild(obj);
-        }
-      }
-      
-      const dlBtn = document.getElementById('modalDownloadBtn');
-      dlBtn.onclick = () => {
-         if (!pdfUrl) return showInlineToast("❌ No hay archivo para descargar", "error");
-         const a = document.createElement('a');
-         a.href = pdfUrl;
-         a.download = pdfUrl.split('/').pop() || "documento.pdf";
-         a.click();
-      };
-
-      const waBtn = document.getElementById('modalShareWaBtn');
-      waBtn.onclick = async (e) => {
-         e.preventDefault();
-         waBtn.disabled = true;
-
-         const modalPhone = document.getElementById('modalPhoneNumber');
-         if (modalPhone && modalPhone.value.trim() !== '') {
-            let chk = modalPhone.value.replace(/\D/g, "");
-            if (chk.startsWith("0")) chk = chk.replace(/^0+/, "");
-            if (chk.length !== 10) {
-               waBtn.disabled = false;
-               return showInlineToast("El número debe tener 10 dígitos (Ej: 2392538059)", "error");
-            }
-            document.getElementById('phoneNumber').value = modalPhone.value.trim();
-         }
-
-         const fnInput = document.getElementById('fullName');
-         if (fnInput) {
-            let hiddenFn = document.getElementById('clientFullName');
-            if(!hiddenFn) {
-               hiddenFn = document.createElement('input');
-               hiddenFn.type = 'hidden';
-               hiddenFn.id = 'clientFullName';
-               document.body.appendChild(hiddenFn);
-            }
-            hiddenFn.value = fnInput.value.trim();
-         }
-
-         if (!waLink || waLink === "null") {
-            document.getElementById('shareModal').classList.add('hidden');
-            window.isUploadingFromModal = true;
-            document.getElementById('sendWhatsappBtn').click();
-            waBtn.disabled = false;
-            return;
-         }
-
-         if (navigator.share && navigator.canShare) {
-            try {
-               waBtn.textContent = "⏳ Abriendo menú...";
-               const response = await fetch(pdfUrl);
-               const blob = await response.blob();
-               const fileName = pdfUrl ? pdfUrl.split('/').pop() : "Factura.pdf";
-               const file = new File([blob], fileName || "Factura.pdf", { type: "application/pdf" });
-               
-               if (navigator.canShare({ files: [file] })) {
-                  await navigator.share({
-                     files: [file]
-                  });
-               } else {
-                  if (waLink) window.open(waLink, '_blank');
-               }
-            } catch(e) {
-               console.error("Web Share API falló", e);
-               if (waLink) window.open(waLink, '_blank');
-            } finally {
-               waBtn.textContent = "💬 Compartir WhatsApp";
-               waBtn.disabled = false;
-               document.getElementById('shareModal').classList.add('hidden');
-            }
-         } else {
-            if (waLink) window.open(waLink, '_blank');
-            waBtn.disabled = false;
-            document.getElementById('shareModal').classList.add('hidden');
-         }
-      };
-
-      const bypassBtn = document.getElementById('modalPrintBypassBtn');
-      if (bypassBtn) {
-         bypassBtn.onclick = () => {
-            if (typeof window !== 'undefined' && window.require && window.currentLocalPrintFile) {
-               const { ipcRenderer } = window.require('electron');
-               ipcRenderer.send('bypass-print', window.currentLocalPrintFile);
-               bypassBtn.textContent = "⏳ Imprimiendo...";
-               ipcRenderer.once('bypass-print-response', (event, res) => {
-                  if (res.success) {
-                     bypassBtn.textContent = "✅ Impreso en papel";
-                     setTimeout(() => document.getElementById('modalCloseBtn').click(), 1000);
-                  } else {
-                     showInlineToast("❌ Error al imprimir: " + res.error, "error");
-                     bypassBtn.textContent = "🖨️ Cerrar e Imprimir en Papel";
-                  }
-               });
-            } else if (window.currentLocalPrintFile) {
-               bypassBtn.textContent = "⏳ Imprimiendo (Web API)...";
-               fetch('http://localhost:3005/api/printer/bypass-print', {
-                 method: 'POST',
-                 headers: {
-                   'Content-Type': 'application/json'
-                 },
-                 body: JSON.stringify({ filePath: window.currentLocalPrintFile })
-               }).then(res => res.json()).then(res => {
-                  if (res.success) {
-                     bypassBtn.textContent = "✅ Impreso en papel";
-                     setTimeout(() => document.getElementById('modalCloseBtn').click(), 1000);
-                  } else {
-                     showInlineToast("❌ Error al imprimir: " + res.error, "error");
-                     bypassBtn.textContent = "🖨️ Cerrar e Imprimir en Papel";
-                  }
-               }).catch(e => {
-                  showInlineToast("❌ Error de red.", "error");
-                  bypassBtn.textContent = "🖨️ Cerrar e Imprimir en Papel";
-               });
-            } else {
-               showInlineToast("⚠️ La impresión directa en papel solo está disponible con un archivo recién capturado.", "error");
-            }
-         };
-      }
-
-      document.getElementById('modalCloseBtn').onclick = () => {
-         document.getElementById('shareModal').classList.add('hidden');
-         clearElement(document.getElementById('sharePreviewContainer'));
-         
-         // Limpiamos del spool si se canceló usando el botón cerrar
-         if (window.currentLocalPrintFile) {
-             fetch('http://localhost:3005/api/printer/delete-spool', {
-               method: 'POST',
-               headers: { 'Content-Type': 'application/json' },
-               body: JSON.stringify({ filePath: window.currentLocalPrintFile })
-             }).catch(e => console.log("Error delete-spool:", e));
-             window.currentLocalPrintFile = null;
-         }
-      };
-    }
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (typeof window !== 'undefined' && window.require) {
-        const { ipcRenderer } = window.require('electron');
-        ipcRenderer.on('new-print-file', (event, filePath) => {
-           window.currentLocalPrintFile = filePath;
-           
-           const fs = window.require('fs');
-           const path = window.require('path');
-           
-           // LECTURA ASINCRONA para optimizar velocidad y no bloquear la UI
-           fs.promises.readFile(filePath).then(buffer => {
-             const fileName = path.basename(filePath);
-             const ext = fileName.split('.').pop().toLowerCase();
-             let mimeType = 'application/pdf';
-             if (ext === 'png') mimeType = 'image/png';
-             else if (ext === 'jpg' || ext === 'jpeg') mimeType = 'image/jpeg';
-             else if (ext === 'doc' || ext === 'docx') mimeType = 'application/msword';
-             
-             const file = new File([buffer], fileName, { type: mimeType });
-             const dataTransfer = new DataTransfer();
-             dataTransfer.items.add(file);
-             const fileInput = document.getElementById('archivo');
-             fileInput.files = dataTransfer.files;
-             
-             // NOTA: NO DISPARAMOS EL EVENTO 'change' ACA para evitar dependencias
-             // sincronas con el servidor web (upload) antes de mostrar el emergente.
-             // El archivo se subirá solo cuando se presione "Compartir WhatsApp"
-             
-             // ABRIR DIRECTAMENTE EL RECUADRO DE VISTA PREVIA (MODAL)
-             const blobUrl = createBlobURL(file);
-             showShareModal(blobUrl, null, mimeType);
-             
-             showInlineToast("🖨️ ¡Nueva impresión detectada!", "success");
-           }).catch(e => {
-             console.error("Error leyendo archivo spool de forma asíncrona:", e);
-           });
-        });
-      } else {
-        function setupEventSource(url) {
-           console.log("Conectando a EventSource:", url);
-           const es = new EventSource(url);
-           
-           es.onmessage = async (e) => {
-              console.log("Evento recibido en main.html, abriendo modal...");
-              try {
-                const data = JSON.parse(e.data);
-                const filePath = data.filePath;
-                window.currentLocalPrintFile = filePath;
-                
-                const fetchUrl = url.includes('3005') 
-                    ? 'http://localhost:3005/api/printer/download-spool?path=' + encodeURIComponent(filePath)
-                    : '/api/printer/download-spool?path=' + encodeURIComponent(filePath);
-                
-                const response = await fetch(fetchUrl);
-                if (!response.ok) throw new Error("Error fetching file");
-                const blob = await response.blob();
-             const fileName = filePath.split('\\').pop() || filePath.split('/').pop() || 'ticket.pdf';
-             const ext = fileName.split('.').pop().toLowerCase();
-             let mimeType = 'application/pdf';
-             if (ext === 'png') mimeType = 'image/png';
-             else if (ext === 'jpg' || ext === 'jpeg') mimeType = 'image/jpeg';
-             else if (ext === 'doc' || ext === 'docx') mimeType = 'application/msword';
-             
-             const file = new File([blob], fileName, { type: mimeType });
-             const dataTransfer = new DataTransfer();
-             dataTransfer.items.add(file);
-             const fileInput = document.getElementById('archivo');
-             fileInput.files = dataTransfer.files;
-             
-             // NOTA: NO DISPARAMOS EL EVENTO 'change' ACA para evitar dependencias
-             // sincronas con el servidor web (upload) antes de mostrar el emergente.
-             
-             // ABRIR DIRECTAMENTE EL RECUADRO DE VISTA PREVIA (MODAL)
-             console.log("Archivo cargado, abriendo modal...");
-             const blobUrl = createBlobURL(file);
-             showShareModal(blobUrl, null, mimeType);
-             
-             showInlineToast("🖨️ ¡Nueva impresión detectada (Web)!", "success");
-           } catch (error) {
-             console.error("Error leyendo archivo spool desde web:", error);
-           }
-        };
-
-        es.onerror = () => {
-           if (url.includes('3005')) {
-               console.warn("Fallo conexión a localhost:3005, intentando fallback a servidor local...");
-               es.close();
-               setupEventSource('/api/printer/events');
-           }
-        };
-        return es;
-      }
-      
-      const eventSource = setupEventSource('http://localhost:3005/api/printer/events');
-    }
 
       const fileInput = document.getElementById('archivo');
+      const selectedFileBar = document.getElementById('selectedFileBar');
+      const selectedFileName = document.getElementById('selectedFileName');
+      const pdfMessage = document.getElementById('pdfMessage');
+
+      function openManualFileModal(file) {
+        if (!file) return;
+        EcoEnvio.open({
+          file,
+          source: 'manual',
+          onSent: () => {
+            document.getElementById('fileForm').reset();
+            selectedFileBar?.classList.add('hidden');
+            if (pdfMessage) {
+              pdfMessage.textContent = "✅ Enviado";
+              pdfMessage.style.color = "green";
+            }
+          }
+        });
+      }
+
       if (fileInput) {
         fileInput.addEventListener('change', e => {
           const f = e.target.files?.[0];
           if (!f) return;
-          showUploadedPreview(f);
-          document.getElementById('pdfMessage').textContent = `Archivo listo: ${f.name}`;
+          const rAfip = document.getElementById('radioAfip');
+          const rRemito = document.getElementById('radioRemito');
+          if (rAfip) rAfip.checked = false;
+          if (rRemito) rRemito.checked = false;
+          if (typeof toggleDocType === 'function') {
+            toggleDocType();
+          } else {
+            document.getElementById('billingControls')?.classList.add('hidden');
+            document.getElementById('afipOptions')?.classList.add('hidden');
+          }
+          if (selectedFileName) selectedFileName.textContent = f.name;
+          selectedFileBar?.classList.remove('hidden');
+          if (pdfMessage) {
+            pdfMessage.textContent = "";
+          }
+          // Una única vista previa clara y directa:
+          openManualFileModal(f);
         });
       }
 
-      const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
-      const sendEmailBtn = document.getElementById('sendEmailBtn');
+      document.getElementById('reopenFilePreviewBtn')?.addEventListener('click', () => {
+        const f = fileInput?.files?.[0];
+        if (!f) return showInlineToast('⚠️ Elegí un archivo primero', 'error');
+        openManualFileModal(f);
+      });
 
-      // CAMBIO: función robusta
-      async function sendFileToEndpoint(url) {
+      document.getElementById('clearFileBtn')?.addEventListener('click', () => {
+        document.getElementById('fileForm')?.reset();
+        selectedFileBar?.classList.add('hidden');
+        if (pdfMessage) pdfMessage.textContent = '';
+      });
+
+      const generatePreviewBtn = document.getElementById('generatePreviewBtn');
+      const cancelGenerateBtn = document.getElementById('cancelGenerateBtn');
+
+      // ------------------------------------------------------------------
+      // Todos los flujos terminan en la VISTA PREVIA única lista para enviar
+      // (EcoEnvio en /js/envio-rapido.js). No hace falta impresora.
+      // ------------------------------------------------------------------
+      async function generarComprobanteYAbrirVistaPrevia() {
         const radioAfip = document.getElementById("radioAfip");
         const radioRemito = document.getElementById("radioRemito");
         const isGenerated = radioAfip?.checked || radioRemito?.checked;
+        if (!isGenerated) {
+          return showInlineToast('⚠️ Elegí "Factura Electrónica AFIP" o "Remito X (común)" primero.', 'error');
+        }
         const genType = radioAfip?.checked ? 'afip' : 'remito';
 
-        const phone = document.getElementById('phoneNumber').value.trim();
-        const email = document.getElementById('email').value.trim();
-        
-        if (url.includes('whatsapp')) {
-           if (!phone) return showInlineToast("⚠️ Debes ingresar un número de celular", "error");
-           let checkPhone = phone.replace(/\D/g, "");
-           if (checkPhone.startsWith("0")) checkPhone = checkPhone.replace(/^0+/, "");
-           if (checkPhone.length !== 10) {
-              return showInlineToast("El número debe tener 10 dígitos (Área sin 0 + Número sin 15. Ej: 2392538059)", "error");
-           }
-        }
-        const extraDetails = document.getElementById('extraDetails').value.trim();
-        const country = document.getElementById('countryCode').value.trim();
+        const items = [];
+        document.querySelectorAll('.product-row').forEach(row => {
+          const detail = row.querySelector('.prod-detail').value.trim();
+          const priceRaw = row.querySelector('.prod-price').value.replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, '');
+          const price = parseFloat(priceRaw) || 0;
+          if (detail || price > 0) items.push({ detail: detail || 'Producto sin descripción', price });
+        });
 
-        if (isGenerated) {
-          const items = [];
-          document.querySelectorAll('.product-row').forEach(row => {
-             const detail = row.querySelector('.prod-detail').value.trim();
-             const priceRaw = row.querySelector('.prod-price').value.replace(/[^0-9,.]/g, '').replace(',', '.');
-             const price = parseFloat(priceRaw) || 0;
-             if (detail || price > 0) items.push({ detail: detail || 'Producto sin descripción', price });
-          });
+        if (items.length === 0) return showInlineToast("⚠️ Agregá al menos un producto válido.", "error");
 
-          if (items.length === 0) return showInlineToast("⚠️ Agrega al menos un producto válido.", "error");
+        const clientDoc = document.getElementById("clientDoc").value.trim();
+        const rs = document.getElementById("clientRazonSocial").value.trim();
+        const fn = document.getElementById("clientFullName").value.trim();
+        const clientName = [rs, fn].filter(Boolean).join(" - ");
+        const billType = document.getElementById("billType").value || 'C';
 
-          const applyIva = document.getElementById('applyIva').checked;
-          const discountPct = parseFloat(document.getElementById('customDiscount').value) || 0;
-          const surchargePct = parseFloat(document.getElementById('customSurcharge').value) || 0;
-          const installments = parseInt(document.getElementById('customInstallments').value) || 1;
-
-          const clientDoc = document.getElementById("clientDoc").value.trim();
-          const rs = document.getElementById("clientRazonSocial").value.trim();
-          const fn = document.getElementById("clientFullName").value.trim();
-          const clientName = [rs, fn].filter(Boolean).join(" - ");
-          const billType = document.getElementById("billType").value || 'C';
-
-          if (genType === 'afip' && billType === "A" && (!clientDoc || !clientName)) {
-             return showInlineToast("⚠️ Para Factura A debes ingresar CUIT y Razón Social del cliente", "error");
-          }
-
-          document.getElementById('pdfMessage').textContent = "⏳ Generando documento...";
-          document.getElementById('pdfMessage').style.color = "blue";
-
-          const saveContact = document.getElementById('saveContactCheckbox')?.checked || false;
-
-          const bodyData = {
-            docType: genType,
-            billType, items, applyIva, discountPct, surchargePct, installments,
-            clientDoc, clientName,
-            phone, countryCode: country, email, extra: extraDetails,
-            saveContact,
-            method: url.includes('whatsapp') ? 'whatsapp' : 'email'
-          };
-
-          try {
-            const token = localStorage.getItem("authToken");
-            const resp = await fetch('/api/afip/generar', {
-              method: 'POST',
-              headers: { 
-                "Content-Type": "application/json",
-                "Authorization": token ? `Bearer ${token}` : ""
-              },
-              body: JSON.stringify(bodyData),
-              credentials: 'include'
-            });
-
-            const data = await resp.json();
-            if (!resp.ok) {
-              document.getElementById('pdfMessage').textContent = "❌ Error: " + (data.error || "Fallo en la generación");
-              document.getElementById('pdfMessage').style.color = "red";
-              return showInlineToast('❌ Error: ' + (data.error || 'Desconocido'), "error");
-            }
-
-            document.getElementById('pdfMessage').textContent = "✅ Documento Generado Oficialmente";
-            document.getElementById('pdfMessage').style.color = "green";
-
-            if (data.whatsappLink) {
-              showShareModal(data.relativeUrl || data.fileUrl, data.whatsappLink);
-            } else if (data.success && bodyData.method === 'email') {
-              if (typeof showToast === "function") showToast("✅ Correo enviado con éxito!", "success");
-              else showInlineToast("✅ Correo enviado con éxito!", "success");
-            }
-            
-            // Limpiar todo después de enviar
-            document.getElementById('clientDoc').value = '';
-            document.getElementById('clientRazonSocial').value = '';
-            document.getElementById('clientFullName').value = '';
-            document.getElementById('productsList').innerHTML = '';
-            document.getElementById('phoneNumber').value = '';
-            document.getElementById('email').value = '';
-            document.getElementById('extraDetails').value = '';
-            updateCalculator();
-            
-          } catch(e) {
-            console.error(e);
-            showInlineToast('❌ Error al conectar con el servidor', 'error');
-          }
-          return;
+        if (genType === 'afip' && billType === "A" && (!clientDoc || !clientName)) {
+          return showInlineToast("⚠️ Para Factura A debés ingresar CUIT y Razón Social del cliente", "error");
         }
 
-        const file = document.getElementById('archivo').files?.[0];
-        if (!file) return showInlineToast('⚠️ Primero seleccioná un archivo', 'error');
+        pdfMessage.textContent = "⏳ Generando comprobante…";
+        pdfMessage.style.color = "blue";
+        if (generatePreviewBtn) generatePreviewBtn.disabled = true;
 
-        const fd = new FormData();
-        fd.append('archivo', file);
+        const bodyData = {
+          docType: genType,
+          billType, items,
+          applyIva: document.getElementById('applyIva').checked,
+          discountPct: parseFloat(document.getElementById('customDiscount').value) || 0,
+          surchargePct: parseFloat(document.getElementById('customSurcharge').value) || 0,
+          installments: parseInt(document.getElementById('customInstallments').value) || 1,
+          clientDoc, clientName,
+          saveContact: false,
+          method: 'whatsapp'
+        };
 
         try {
-          document.getElementById('pdfMessage').textContent = "⏳ Subiendo archivo...";
-          const tokenUpload = localStorage.getItem("authToken");
-          const respUpload = await fetch('/api/pdf/upload', {
-            method: 'POST',
-            body: fd,
-            headers: {
-              'Authorization': tokenUpload ? `Bearer ${tokenUpload}` : ""
-            }
-          });
-
-          if (!respUpload.ok) {
-            return showInlineToast('❌ Error al subir el archivo', 'error');
-          }
-
-          const dataUpload = await respUpload.json();
-          const filename = dataUpload.fileName;
-
-          const saveContact = document.getElementById('saveContactCheckbox')?.checked || false;
-          
-          let clientName = '';
-          const hiddenFn = document.getElementById('clientFullName');
-          if (hiddenFn) clientName = hiddenFn.value.trim();
-
-          const bodyData = {
-            filename,
-            phone,
-            countryCode: country,
-            email,
-            extra: extraDetails,
-            clientName: clientName,
-            saveContact,
-            method: url.includes('whatsapp') ? 'whatsapp' : 'email'
-          };
-
-          document.getElementById('pdfMessage').textContent = "⏳ Enviando...";
-
           const token = localStorage.getItem("authToken");
-          const respSend = await fetch(url, {
+          const resp = await fetch('/api/afip/generar', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': token ? `Bearer ${token}` : ""
-            },
-            credentials: 'include',
-            body: JSON.stringify(bodyData)
+            headers: { "Content-Type": "application/json", "Authorization": token ? `Bearer ${token}` : "" },
+            body: JSON.stringify(bodyData),
+            credentials: 'include'
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            pdfMessage.textContent = "❌ Error: " + (data.error || "Falló la generación");
+            pdfMessage.style.color = "red";
+            return showInlineToast('❌ ' + (data.error || 'Error desconocido'), "error");
+          }
+
+          pdfMessage.textContent = "✅ Comprobante generado: revisalo en la vista previa";
+          pdfMessage.style.color = "green";
+
+          EcoEnvio.open({
+            uploaded: { fileName: data.fileName, relativeUrl: data.relativeUrl || data.fileUrl, absoluteUrl: data.absoluteUrl },
+            mime: 'application/pdf',
+            source: 'generado',
+            docNombre: data.docNombre || (genType === 'afip' ? 'factura' : 'remito'),
+            mensaje: data.mensaje,
+            prefill: { name: fn || rs }
           });
 
-          if (!respSend.ok) {
-            return showInlineToast('❌ Error en el envío', 'error');
-          }
-
-          const data = await respSend.json();
-
-          if (data.whatsappLink) {
-            if (window.isUploadingFromModal) {
-              window.isUploadingFromModal = false;
-              document.getElementById('shareModal').classList.add('hidden');
-              window.open(data.whatsappLink, '_blank');
-            } else {
-              showShareModal(data.relativeUrl || data.pdfUrl || dataUpload.pdfUrl, data.whatsappLink);
-            }
-          } else if (data.success && bodyData.method === 'email') {
-            if (typeof showToast === "function") showToast("✅ Correo enviado con éxito!", "success");
-            else showInlineToast("✅ Correo enviado con éxito!", "success");
-          }
-
-          document.getElementById('pdfMessage').textContent = "✅ Procesado exitosamente";
-          
-          // Limpiar el formulario
-          document.getElementById('fileForm').reset();
-          document.getElementById('phoneNumber').value = '';
-          document.getElementById('email').value = '';
-          document.getElementById('extraDetails').value = '';
-          document.getElementById('uploadedPreview').classList.add('hidden');
-          
-        } catch(e){
+          // Limpiar el formulario de generación
+          ['clientDoc', 'clientRazonSocial', 'clientFullName'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.value = '';
+          });
+          document.getElementById('productsList').innerHTML = '';
+          createProductRow();
+          updateCalculator();
+        } catch (e) {
           console.error(e);
-          showInlineToast('❌ Error de conexión', 'error');
+          showInlineToast('❌ Error al conectar con el servidor', 'error');
+        } finally {
+          if (generatePreviewBtn) generatePreviewBtn.disabled = false;
         }
       }
 
-      if (sendWhatsappBtn) {
-        sendWhatsappBtn.addEventListener('click', e => {
-          e.preventDefault();
-          sendFileToEndpoint('/api/send/whatsapp');
-        });
-      }
+      generatePreviewBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        generarComprobanteYAbrirVistaPrevia();
+      });
 
-      if (sendEmailBtn) {
-        sendEmailBtn.addEventListener('click', e => {
-          e.preventDefault();
-          sendFileToEndpoint('/api/send/email');
-        });
-      }
+      cancelGenerateBtn?.addEventListener('click', () => {
+        const rAfip = document.getElementById('radioAfip');
+        const rRemito = document.getElementById('radioRemito');
+        if (rAfip) rAfip.checked = false;
+        if (rRemito) rRemito.checked = false;
+        if (typeof toggleDocType === 'function') toggleDocType();
+      });
+
+      // Probar sin impresora: comprobante de ejemplo -> vista previa
+      document.getElementById('btnProbarSinImpresora')?.addEventListener('click', async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        const txt = b.textContent;
+        b.textContent = "⏳ Generando…";
+        await EcoEnvio.demo();
+        b.disabled = false;
+        b.textContent = txt;
+      });
+
+      // Estado del conector (opcional). Sin conector la web funciona igual.
+      document.addEventListener('eco-connector', (ev) => {
+        const c = ev.detail || {};
+        const el = document.getElementById('connectorStatus');
+        if (!el) return;
+        if (c.online) {
+          const fisicas = (c.physicalPrinters || []).length;
+          el.innerHTML = "✅ <b>Conector activo</b> en esta PC (v" + (c.version || "2.1.0") + "). Las impresiones a 'Impresora TickECO' se abren solas acá." +
+            (fisicas ? ` (Impresora física detectada: ${fisicas})` : " Sin impresora física: no hace falta.") +
+            ' <button type="button" id="btnTestPrintSpool" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid #139b2d;background:#fff;color:#139b2d;font-weight:bold;cursor:pointer;">🖨️ Probar captura de impresora</button>';
+          el.style.color = "#15803d";
+          document.getElementById('btnTestPrintSpool')?.addEventListener('click', () => {
+            fetch('http://localhost:3005/api/printer/test-print').catch(() => showInlineToast('❌ No se pudo comunicar con el conector', 'error'));
+          });
+        } else {
+          el.innerHTML = "ℹ️ Conector no detectado en esta PC. No es obligatorio: podés generar y enviar comprobantes igual." +
+            ' <button type="button" id="btnReconnectConnector" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid #0284c7;background:#fff;color:#0284c7;font-weight:bold;cursor:pointer;">🔄 Reconectar</button>';
+          el.style.color = "#555";
+          document.getElementById('btnReconnectConnector')?.addEventListener('click', () => {
+            EcoEnvio.reconnect();
+          });
+        }
+      });
+      EcoEnvio.handleSpoolParam();
+      EcoEnvio.listenConnector();
+      EcoEnvio.checkConnector(true);
 
       function formatCurrency(val) {
          return "$ " + val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1063,24 +739,9 @@
     });
   </script>
 
-  <script>
-    if (typeof require !== "undefined") {
-      try {
-        const { ipcRenderer } = require("electron");
-        ipcRenderer.on("new-print-file", (event, filePath) => {
-          if (typeof showToast === "function") showToast("📄 Nuevo archivo detectado", "success");
-        });
-      } catch {}
-    } else {
-      document.addEventListener("DOMContentLoaded", () => {
-        const pBox = document.getElementById("printerControlBox");
-        if(pBox) pBox.style.display = "none";
-      });
-    }
-  </script>
 
 
   <div id="toastContainer" class="toast-container"></div>
-  <script src="/js/pwa-update.js"></script>
+  <script src="/js/pwa-update.js?v=2"></script>
 </body>
 </html>

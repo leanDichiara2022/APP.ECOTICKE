@@ -1,0 +1,19 @@
+# Lo que NO se sube a Vercel (los datos no se borran: solo no viajan en el deploy)
+.env
+.git
+node_modules
+/electron
+/dist
+/logs
+/uploads
+/tickets
+/generated_pdfs
+/public/generated_pdfs
+/public/downloads
+*.exe
+*.ps1
+*.zip
+/crear_planes.js
+/crear_preferencia.js
+/crear_suscripcion.js
+/ecosystem.config.js

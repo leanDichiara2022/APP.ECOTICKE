@@ -19,11 +19,11 @@ document.addEventListener("DOMContentLoaded", function () {
             window.location.href = "/login.html";
           } else {
             const result = await response.json();
-            alert(result.message || "No se pudo cerrar sesión.");
+            if (window.EcoUI) EcoUI.alert(result.message || "No se pudo cerrar sesión.", { type: "error" });
           }
         } catch (error) {
           console.error("Error al cerrar sesión:", error);
-          alert("Hubo un error al cerrar sesión.");
+          if (window.EcoUI) EcoUI.alert("Hubo un error al cerrar sesión.", { type: "error" });
         }
       });
     }

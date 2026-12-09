@@ -1,0 +1,60 @@
+{
+  "name": "ecoticke-conector",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Conector EcoTicke para Windows: impresora virtual sin papel con vista previa para WhatsApp y Email",
+  "author": "Leandro Javier Dichiara",
+  "license": "ISC",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64",
+    "dist:dir": "electron-builder --win --x64 --dir"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "pdf-to-printer": "^5.8.0",
+    "pdfkit": "^0.15.2"
+  },
+  "devDependencies": {
+    "electron": "^38.1.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.ecoticke.app",
+    "productName": "EcoTicke",
+    "copyright": "EcoTicke - Leandro Javier Dichiara",
+    "compression": "normal",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "assets/**"
+    ],
+    "asarUnpack": [
+      "node_modules/pdf-to-printer/**/*.exe"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "artifactName": "EcoTicke-Setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "EcoTicke Conector",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": null
+  }
+}

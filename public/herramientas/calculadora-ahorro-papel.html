@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de ahorro de papel térmico para comercios | EcoTicke</title>
+  <meta name="description" content="Calculá cuántos rollos, metros, kilos y pesos gastás por mes y año en tickets térmicos y descubrí cuánto podés ahorrar usando comprobantes digitales." />
+  <link rel="canonical" href="https://ecoticke.com/herramientas/calculadora-ahorro-papel" />
+  <link rel="icon" type="image/png" href="/images/TickECO-icon-white.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/index.css?v=1.3" />
+  <link rel="stylesheet" href="/css/articulo.css?v=1" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4140844845318731" crossorigin="anonymous"></script>
+  <meta name="ecoticke-ads" content="editorial">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Calculadora de ahorro de papel térmico EcoTicke",
+    "url": "https://ecoticke.com/herramientas/calculadora-ahorro-papel",
+    "description": "Herramienta gratuita en línea para calcular metros, rollos, kilos y gasto mensual y anual en papel térmico y amortización de ticketera para comercios.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "es",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "ARS"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Leandro Javier Dichiara"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "EcoTicke",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://ecoticke.com/images/TickECO-Photoroom.png"
+      }
+    }
+  }
+  </script>
+  <style>
+    .calc-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 26px;
+      margin: 24px 0 34px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+    }
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .calc-field.full {
+      grid-column: 1 / -1;
+    }
+    .calc-field label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .calc-field input,
+    .calc-field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      color: #0f172a;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .calc-field input:focus,
+    .calc-field select:focus {
+      outline: none;
+      border-color: #139b2d;
+      box-shadow: 0 0 0 3px rgba(19, 155, 45, 0.14);
+    }
+    .calc-field input.input-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .calc-hint {
+      font-size: 0.82rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    .calc-custom-rollo {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .calc-custom-rollo[hidden] {
+      display: none;
+    }
+    .calc-optional-box {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .calc-optional-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .calc-errors {
+      margin-top: 16px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+    }
+    .calc-errors[hidden] {
+      display: none;
+    }
+    .calc-errors ul {
+      margin: 6px 0 0 18px;
+    }
+    .calc-results {
+      margin-top: 22px;
+    }
+    .calc-results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .calc-stat {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .calc-stat.highlight {
+      grid-column: 1 / -1;
+      background: #f0fdf4;
+      border-color: #86efac;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+    }
+    .calc-stat-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .calc-stat-value {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .calc-stat.highlight .calc-stat-value {
+      color: #139b2d;
+      font-size: 1.75rem;
+    }
+    .calc-stat-sub {
+      display: block;
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .calc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .btn-copiar {
+      background: #139b2d;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-copiar:hover {
+      background: #117a24;
+    }
+    .btn-limpiar {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-limpiar:hover {
+      background: #f1f5f9;
+    }
+    .copy-feedback {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #166534;
+    }
+    @media (max-width: 720px) {
+      .calc-panel { padding: 18px 14px; }
+      .calc-grid,
+      .calc-custom-rollo,
+      .calc-results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <a href="/"><img src="/images/TickECO-Photoroom.png" alt="EcoTicke Logo" /></a>
+    </div>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="/" class="nav-btn">Inicio</a>
+      <a href="/como-funciona" class="nav-btn">Cómo Funciona</a>
+      <a href="/guias" class="nav-btn">Guías</a>
+      <a href="/herramientas/calculadora-ahorro-papel" class="nav-btn" style="color:#139b2d; font-weight:700;">Calculadora</a>
+      <a href="/faq" class="nav-btn">Preguntas Frecuentes</a>
+      <a href="/contacto" class="nav-btn">Contacto</a>
+      <a href="/login.html" class="nav-btn login-btn">Iniciar Sesión</a>
+      <a href="/register.html" class="nav-btn register-btn">Registrarse</a>
+    </nav>
+  </header>
+
+  <main class="articulo-container">
+    <nav class="breadcrumbs" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a> › <span>Herramientas</span> › <span aria-current="page">Calculadora</span>
+    </nav>
+
+    <article class="articulo">
+      <h1>Calculadora de ahorro de papel térmico para comercios</h1>
+      <div class="articulo-meta">
+        <span class="articulo-tag">Herramienta gratuita</span>
+        <span>Cálculo en vivo</span>
+        <span>Actualizado: diciembre 2026</span>
+      </div>
+      <p class="articulo-lead">Estimá en segundos cuántos metros, rollos y kilos de papel térmico consume tu negocio por mes y por año, y calculá cuánto dinero podrías ahorrar al reemplazar el ticket impreso por comprobantes digitales.</p>
+
+      <section class="calc-panel" aria-labelledby="calc-heading">
+        <h2 id="calc-heading" style="margin-top:0;">Ingresá los datos de tu mostrador</h2>
+
+        <form id="calc-form" novalidate>
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="calc-tickets-dia">Tickets por día por caja</label>
+              <input id="calc-tickets-dia" type="number" min="0" step="1" value="100" inputmode="numeric" required />
+              <span class="calc-hint">Promedio diario de ventas o comprobantes en cada punto de cobro.</span>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-cajas">Cantidad de cajas</label>
+              <input id="calc-cajas" type="number" min="0" step="1" value="1" inputmode="numeric" required />
+              <span class="calc-hint">Número de terminales o puestos de atención activos.</span>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-dias-mes">Días de apertura por mes</label>
+              <input id="calc-dias-mes" type="number" min="1" max="31" step="1" value="26" inputmode="numeric" required />
+              <span class="calc-hint">Por ejemplo, 26 para lunes a sábado o 30 si abrís todos los días.</span>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-largo-ticket">Largo promedio de ticket (cm)</label>
+              <input id="calc-largo-ticket" type="number" min="1" step="0.5" value="15" inputmode="decimal" required />
+              <span class="calc-hint">Valor orientativo: 15 cm. Podés medir algunos tickets reales con regla.</span>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-tipo-rollo">Tipo de rollo térmico</label>
+              <select id="calc-tipo-rollo">
+                <option value="57x30">57 mm × 30 m (rollo angosto)</option>
+                <option value="80x50" selected>80 mm × 50 m (rollo estándar)</option>
+                <option value="custom">Personalizado (ancho y largo)</option>
+              </select>
+              <span class="calc-hint">Elegí el formato que compra tu comercio o cargá uno a medida.</span>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-precio-rollo">Precio por rollo ($)</label>
+              <input id="calc-precio-rollo" type="number" min="0" step="any" placeholder="Ej: 1500" inputmode="decimal" />
+              <span class="calc-hint">Ingresá el valor que pagás hoy por unidad para calcular el gasto en pesos.</span>
+            </div>
+
+            <div id="calc-custom-rollo" class="calc-custom-rollo" hidden>
+              <div class="calc-field">
+                <label for="calc-ancho-custom">Ancho del rollo (mm)</label>
+                <input id="calc-ancho-custom" type="number" min="1" step="1" value="80" placeholder="Ej: 80" inputmode="numeric" />
+              </div>
+              <div class="calc-field">
+                <label for="calc-largo-custom">Largo del rollo (m)</label>
+                <input id="calc-largo-custom" type="number" min="1" step="1" value="50" placeholder="Ej: 50" inputmode="numeric" />
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-optional-box">
+            <p class="calc-optional-title">Opcional: sumar amortización de la ticketera</p>
+            <div class="calc-grid">
+              <div class="calc-field">
+                <label for="calc-costo-ticketera">Costo de la ticketera ($)</label>
+                <input id="calc-costo-ticketera" type="number" min="0" step="any" placeholder="Ej: 180000" inputmode="decimal" />
+                <span class="calc-hint">Valor de compra o reposición del equipo (opcional).</span>
+              </div>
+              <div class="calc-field">
+                <label for="calc-vida-util">Vida útil estimada (meses)</label>
+                <input id="calc-vida-util" type="number" min="1" step="1" placeholder="Ej: 36" inputmode="numeric" />
+                <span class="calc-hint">Cantidad de meses en los que amortizás la impresora térmica.</span>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div id="calc-errores" class="calc-errors" role="alert" hidden>
+          <strong>Revisá los valores ingresados:</strong>
+          <ul id="calc-errores-lista"></ul>
+        </div>
+
+        <div id="calc-resultados" class="calc-results" aria-live="polite">
+          <div class="calc-results-grid">
+            <div class="calc-stat">
+              <span class="calc-stat-label">Metros de papel por mes</span>
+              <span class="calc-stat-value" id="res-metros-mes">—</span>
+              <span class="calc-stat-sub" id="res-metros-anio">—</span>
+            </div>
+
+            <div class="calc-stat">
+              <span class="calc-stat-label">Rollos por mes</span>
+              <span class="calc-stat-value" id="res-rollos-mes">—</span>
+              <span class="calc-stat-sub" id="res-rollos-mes-sub">—</span>
+            </div>
+
+            <div class="calc-stat">
+              <span class="calc-stat-label">Rollos por año</span>
+              <span class="calc-stat-value" id="res-rollos-anio">—</span>
+              <span class="calc-stat-sub" id="res-rollo-info">Rollo de 80 mm × 50 m</span>
+            </div>
+
+            <div class="calc-stat">
+              <span class="calc-stat-label">Gasto mensual en papel</span>
+              <span class="calc-stat-value" id="res-gasto-mes">—</span>
+              <span class="calc-stat-sub" id="res-gasto-mes-sub">Ingresá el precio por rollo</span>
+            </div>
+
+            <div class="calc-stat">
+              <span class="calc-stat-label">Gasto anual en papel</span>
+              <span class="calc-stat-value" id="res-gasto-anio">—</span>
+              <span class="calc-stat-sub" id="res-gasto-anio-sub">12 meses de consumo</span>
+            </div>
+
+            <div class="calc-stat">
+              <span class="calc-stat-label">Kilos de papel por año</span>
+              <span class="calc-stat-value" id="res-kilos-anio">—</span>
+              <span class="calc-stat-sub">Estimación con 55 g/m²</span>
+            </div>
+
+            <div class="calc-stat highlight">
+              <div>
+                <span class="calc-stat-label">Gasto anual total (con amortización de ticketera)</span>
+                <span class="calc-stat-sub" id="res-amortizacion-sub">Sin costo de ticketera cargado</span>
+              </div>
+              <span class="calc-stat-value" id="res-gasto-total-anio">—</span>
+            </div>
+          </div>
+
+          <div class="calc-actions">
+            <button type="button" id="btn-copiar-resultado" class="btn-copiar">Copiar resultado</button>
+            <button type="button" id="btn-restablecer" class="btn-limpiar">Restablecer</button>
+            <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="indice">
+        <strong>Contenido de esta guía</strong>
+        <ol>
+          <li><a href="#formulas">Cómo se calculan estos números (fórmulas explicadas)</a></li>
+          <li><a href="#medir-ticket">Cómo medir el largo real de tus tickets</a></li>
+          <li><a href="#papel-termico-reciclaje">Por qué el papel térmico no se recicla con el papel común</a></li>
+          <li><a href="#reducir-consumo">Cómo reducir el consumo en tu mostrador</a></li>
+          <li><a href="#como-elimina-ecoticke">Cómo EcoTicke elimina este gasto de raíz</a></li>
+        </ol>
+      </div>
+
+      <h2 id="formulas">1. Cómo se calculan estos números (fórmulas explicadas)</h2>
+      <p>La calculadora usa fórmulas simples y transparentes para que puedas verificar cada resultado por tu cuenta. Todos los totales anuales multiplican el consumo mensual por 12 meses tomando los días de apertura que cargaste:</p>
+      <ul>
+        <li><strong>Metros de papel por mes:</strong> se multiplican los tickets por día por caja, la cantidad de cajas, los días de apertura del mes y el largo promedio del ticket expresado en metros (<code>largo en cm ÷ 100</code>).</li>
+        <li><strong>Rollos por mes y por año:</strong> los metros mensuales se dividen por el largo útil de tu rollo (por ejemplo, 30 m o 50 m); el resultado anual multiplica esa cifra mensual por 12.</li>
+        <li><strong>Gasto mensual y anual en papel:</strong> se multiplican los rollos calculados por el precio que pagás hoy por cada rollo.</li>
+        <li><strong>Amortización anual de la ticketera:</strong> si cargás el costo del equipo y su vida útil estimada en meses, se aplica <code>(costo de ticketera ÷ vida útil en meses) × 12</code> y se suma al gasto anual en papel.</li>
+        <li><strong>Kilos de papel por año:</strong> se calcula la superficie anual impresa en metros cuadrados (<code>metros/año × ancho en mm ÷ 1000</code>) y se multiplica por una referencia media de <strong>55 g/m²</strong>, dividiendo por 1000 para estimar el peso neto del papel (sin incluir el tubo central de cartón o plástico).</li>
+      </ul>
+      <p><strong>Ejemplo ilustrativo:</strong> un comercio con 1 caja, 100 tickets diarios, 26 días al mes y tickets de 15 cm consume <code>100 × 1 × 26 × 0,15 = 390 m</code> mensuales. Con rollos de 80 mm × 50 m equivale a 7,8 rollos por mes y 93,6 rollos al año (cerca de 20,6 kg de papel térmico anual). A $1.500 por rollo (ejemplo), suma $140.400 anuales solo en papel.</p>
+
+      <h2 id="medir-ticket">2. Cómo medir el largo real de tus tickets</h2>
+      <p>El valor inicial de 15 cm funciona como referencia rápida, pero cambia mucho según el rubro: un kiosco con ventas de pocos productos emite tiras más cortas, mientras que una factura electrónica con logotipo del local, detalle de varios ítems y código QR de ARCA supera con facilidad los 22 o 28 cm.</p>
+      <ol class="pasos">
+        <li><strong>Juntá entre 5 y 10 tickets recientes</strong> de tu caja combinando operaciones cortas, medianas y largas.</li>
+        <li><strong>Medí cada comprobante con una regla</strong> desde el borde superior del papel hasta la línea de corte inferior, en centímetros.</li>
+        <li><strong>Calculá el promedio</strong> sumando todas las medidas y dividiendo por la cantidad de tickets medidos para cargar un dato realista.</li>
+      </ol>
+
+      <h2 id="papel-termico-reciclaje">3. Por qué el papel térmico no se recicla con el papel común</h2>
+      <p>A diferencia de una hoja común de impresora o una caja de cartón, los rollos térmicos no emplean tinta: llevan un recubrimiento químico sensible al calor que reacciona al pasar por el cabezal de la ticketera. Muchas formulaciones comerciales han utilizado compuestos reveladores como el <strong>bisfenol A (BPA)</strong> o el <strong>bisfenol S (BPS)</strong>, aunque también existen rollos libres de bisfenol fabricados con otros reveladores químicos.</p>
+      <div class="alerta-box">
+        <strong>Separación de residuos:</strong> debido a esa cobertura química, los tickets térmicos por lo general <strong>no deben mezclarse con el papel y cartón común en el reciclaje</strong>, ya que pueden afectar la pasta reciclada y complicar su procesamiento. Conviene consultar las indicaciones municipales locales sobre su disposición o evitar imprimir tickets cuando no hace falta.
+      </div>
+
+      <h2 id="reducir-consumo">4. Cómo reducir el consumo en tu mostrador</h2>
+      <p>Mientras entregues algunos comprobantes físicos, podés achicar el desperdicio con medidas concretas: preguntarle al cliente si necesita el ticket impreso antes de sacarlo, revisar la plantilla de tu sistema para quitar líneas en blanco y pies publicitarios largos, y evitar reimpresiones internas innecesarias. Aun así, mientras uses ticketera seguirás comprando rollos y asumiendo el desgaste del equipo.</p>
+
+      <h2 id="como-elimina-ecoticke">5. Cómo EcoTicke elimina este gasto de raíz</h2>
+      <p><strong>EcoTicke</strong> es un software <strong>100% gratuito para comercios</strong> pensado para eliminar el gasto en papel térmico y trabajar sin impresoras físicas. Se financia con publicidad no invasiva únicamente en páginas informativas públicas, nunca dentro del panel de trabajo ni en las pantallas de envío.</p>
+      <p>Desde cualquier navegador o celular podés emitir <strong>Remito X</strong> (documento interno, no válido como factura) o <strong>Factura Electrónica de ARCA (ex AFIP)</strong> con CAE y código QR, subir un PDF o imagen, o capturar lo que imprimís desde tu sistema en Windows con el conector opcional (<code>Impresora TickECO</code>). Funciona igual incluso sin impresora instalada ni enchufada.</p>
+      <p>En cualquier flujo se abre al instante la vista previa lista para enviar por <strong>WhatsApp</strong> (desde tu propio WhatsApp con un clic, sin bots ni envíos masivos) o por <strong>Email</strong> con el PDF adjunto. Ante dudas fiscales sobre cuándo corresponde entregar copia en papel si el cliente lo solicita, consultá con tu contador.</p>
+
+      <div class="cta-articulo">
+        <a href="/register.html">Crear cuenta gratis</a>
+      </div>
+
+      <section class="relacionadas" aria-label="Lecturas relacionadas">
+        <h2>Lecturas y guías relacionadas</h2>
+        <ul>
+          <li><a href="/guias/ticket-digital-sin-papel">Ticket digital sin papel: ventajas y puesta en marcha en tu comercio</a></li>
+          <li><a href="/guias/usar-ecoticke-sin-impresora">Cómo usar EcoTicke sin tener impresora instalada</a></li>
+          <li><a href="/guias/instalar-conector-windows">Cómo instalar y usar el Conector de Windows (Impresora TickECO)</a></li>
+          <li><a href="/guias/enviar-comprobantes-por-whatsapp-y-email">Cómo enviar comprobantes por WhatsApp y Email sin bloqueos</a></li>
+          <li><a href="/guias/remito-x-vs-factura-electronica">Remito X vs. Factura Electrónica de ARCA: diferencias prácticas</a></li>
+          <li><a href="/guias/sorteos-y-fidelizacion-de-clientes">Sorteos y fidelización de clientes desde el historial de comprobantes</a></li>
+          <li><a href="/como-funciona">Cómo funciona EcoTicke paso a paso</a></li>
+          <li><a href="/faq">Preguntas frecuentes sobre EcoTicke</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="developer-info">
+        <h4>EcoTicke</h4>
+        <p>Comprobantes digitales sin papel para comercios: vista previa y envío por WhatsApp o Email.</p>
+        <p>Desarrollado por Leandro Javier Dichiara</p>
+        <p>Trenque Lauquen (CP 6400), Bs. As., Argentina</p>
+        <p>Email: <a href="mailto:ldsoftware2026@gmail.com">ldsoftware2026@gmail.com</a></p>
+      <p>WhatsApp / Tel: <a href="https://wa.me/541178141796" target="_blank" rel="noopener">+54 11 7814-1796</a></p>
+      </div>
+      <div>
+        <h4>Navegación</h4>
+        <p><a href="/">Inicio</a></p>
+        <p><a href="/como-funciona">Cómo Funciona</a></p>
+        <p><a href="/guias">Guías y Artículos</a></p>
+        <p><a href="/herramientas/calculadora-ahorro-papel">Calculadora de ahorro</a></p>
+        <p><a href="/faq">Preguntas Frecuentes</a></p>
+        <p><a href="/novedades">Novedades</a></p>
+      </div>
+      <div class="privacy-policy">
+        <h4>EcoTicke y Legal</h4>
+        <p><a href="/sobre-nosotros">Sobre nosotros</a></p>
+        <p><a href="/contacto">Contacto y Soporte</a></p>
+        <p><a href="/politica-de-privacidad">Política de Privacidad</a></p>
+        <p><a href="/terminos-y-condiciones">Términos y Condiciones</a></p>
+        <p><a href="/cookies">Política de Cookies</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 EcoTicke. Todos los derechos reservados. Software gratuito para comercios.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var form = document.getElementById('calc-form');
+      if (!form) return;
+
+      var inputTickets = document.getElementById('calc-tickets-dia');
+      var inputCajas = document.getElementById('calc-cajas');
+      var inputDias = document.getElementById('calc-dias-mes');
+      var inputLargoTicket = document.getElementById('calc-largo-ticket');
+      var selectTipoRollo = document.getElementById('calc-tipo-rollo');
+      var boxCustomRollo = document.getElementById('calc-custom-rollo');
+      var inputAnchoCustom = document.getElementById('calc-ancho-custom');
+      var inputLargoCustom = document.getElementById('calc-largo-custom');
+      var inputPrecioRollo = document.getElementById('calc-precio-rollo');
+      var inputCostoTicketera = document.getElementById('calc-costo-ticketera');
+      var inputVidaUtil = document.getElementById('calc-vida-util');
+
+      var boxErrores = document.getElementById('calc-errores');
+      var listaErrores = document.getElementById('calc-errores-lista');
+
+      var resMetrosMes = document.getElementById('res-metros-mes');
+      var resMetrosAnio = document.getElementById('res-metros-anio');
+      var resRollosMes = document.getElementById('res-rollos-mes');
+      var resRollosMesSub = document.getElementById('res-rollos-mes-sub');
+      var resRollosAnio = document.getElementById('res-rollos-anio');
+      var resRolloInfo = document.getElementById('res-rollo-info');
+      var resGastoMes = document.getElementById('res-gasto-mes');
+      var resGastoMesSub = document.getElementById('res-gasto-mes-sub');
+      var resGastoAnio = document.getElementById('res-gasto-anio');
+      var resGastoAnioSub = document.getElementById('res-gasto-anio-sub');
+      var resKilosAnio = document.getElementById('res-kilos-anio');
+      var resGastoTotalAnio = document.getElementById('res-gasto-total-anio');
+      var resAmortizacionSub = document.getElementById('res-amortizacion-sub');
+
+      var btnCopiar = document.getElementById('btn-copiar-resultado');
+      var btnRestablecer = document.getElementById('btn-restablecer');
+      var copyFeedback = document.getElementById('copy-feedback');
+
+      var GRAMAJE_TERMICO_G_M2 = 55;
+      var ultimoResumenCopiable = '';
+      var timerFeedback = null;
+
+      function formatNumber(value, maxDecimals, minDecimals) {
+        return new Intl.NumberFormat('es-AR', {
+          minimumFractionDigits: minDecimals || 0,
+          maximumFractionDigits: maxDecimals
+        }).format(value);
+      }
+
+      function formatCurrency(value) {
+        var rounded = Math.round(value * 100) / 100;
+        var hasCents = Math.abs(rounded - Math.round(rounded)) > 0.001;
+        return '$ ' + formatNumber(rounded, hasCents ? 2 : 0, hasCents ? 2 : 0);
+      }
+
+      function parseNumericField(input, opts) {
+        var raw = String(input.value || '').trim();
+        var badInput = input.validity && input.validity.badInput;
+        input.classList.remove('input-error');
+        input.removeAttribute('aria-invalid');
+
+        if (badInput) {
+          return { valid: false, empty: false, value: NaN, error: 'Ingresá un número válido en "' + opts.label + '".' };
+        }
+        if (raw === '') {
+          if (opts.required) {
+            return { valid: false, empty: true, value: NaN, error: 'Completá el campo "' + opts.label + '".' };
+          }
+          return { valid: true, empty: true, value: null, error: null };
+        }
+
+        var normalized = raw.replace(',', '.');
+        var num = Number(normalized);
+
+        if (!Number.isFinite(num) || Number.isNaN(num)) {
+          return { valid: false, empty: false, value: NaN, error: 'Ingresá un número válido en "' + opts.label + '".' };
+        }
+        if (num < 0) {
+          return { valid: false, empty: false, value: num, error: 'No se permiten valores negativos en "' + opts.label + '".' };
+        }
+        if (opts.min !== undefined && num < opts.min) {
+          return { valid: false, empty: false, value: num, error: '"' + opts.label + '" debe ser al menos ' + opts.min + '.' };
+        }
+        if (opts.max !== undefined && num > opts.max) {
+          return { valid: false, empty: false, value: num, error: '"' + opts.label + '" no puede superar ' + opts.max + '.' };
+        }
+        return { valid: true, empty: false, value: num, error: null };
+      }
+
+      function markError(input) {
+        input.classList.add('input-error');
+        input.setAttribute('aria-invalid', 'true');
+      }
+
+      function toggleCustomRoll() {
+        var isCustom = selectTipoRollo.value === 'custom';
+        boxCustomRollo.hidden = !isCustom;
+      }
+
+      function setPlaceholders() {
+        resMetrosMes.textContent = '—';
+        resMetrosAnio.textContent = 'Corregí los datos para calcular';
+        resRollosMes.textContent = '—';
+        resRollosMesSub.textContent = '—';
+        resRollosAnio.textContent = '—';
+        resGastoMes.textContent = '—';
+        resGastoMesSub.textContent = '—';
+        resGastoAnio.textContent = '—';
+        resGastoAnioSub.textContent = '—';
+        resKilosAnio.textContent = '—';
+        resGastoTotalAnio.textContent = '—';
+        resAmortizacionSub.textContent = 'Revisá los valores ingresados';
+        ultimoResumenCopiable = '';
+      }
+
+      function calcular() {
+        toggleCustomRoll();
+
+        var errors = [];
+        var fTickets = parseNumericField(inputTickets, { label: 'Tickets por día por caja', required: true, min: 0 });
+        var fCajas = parseNumericField(inputCajas, { label: 'Cantidad de cajas', required: true, min: 0 });
+        var fDias = parseNumericField(inputDias, { label: 'Días de apertura por mes', required: true, min: 1, max: 31 });
+        var fLargoTicket = parseNumericField(inputLargoTicket, { label: 'Largo promedio de ticket (cm)', required: true, min: 0.1 });
+        var fPrecio = parseNumericField(inputPrecioRollo, { label: 'Precio por rollo ($)', required: false, min: 0 });
+        var fCostoTicketera = parseNumericField(inputCostoTicketera, { label: 'Costo de la ticketera ($)', required: false, min: 0 });
+        var fVidaUtil = parseNumericField(inputVidaUtil, { label: 'Vida útil estimada (meses)', required: false, min: 1 });
+
+        var anchoMm = 80;
+        var largoRolloM = 50;
+        var fAnchoCustom = { valid: true, value: 80 };
+        var fLargoCustom = { valid: true, value: 50 };
+
+        if (selectTipoRollo.value === '57x30') {
+          anchoMm = 57;
+          largoRolloM = 30;
+        } else if (selectTipoRollo.value === '80x50') {
+          anchoMm = 80;
+          largoRolloM = 50;
+        } else {
+          fAnchoCustom = parseNumericField(inputAnchoCustom, { label: 'Ancho del rollo (mm)', required: true, min: 1 });
+          fLargoCustom = parseNumericField(inputLargoCustom, { label: 'Largo del rollo (m)', required: true, min: 1 });
+          if (fAnchoCustom.valid) anchoMm = fAnchoCustom.value;
+          if (fLargoCustom.valid) largoRolloM = fLargoCustom.value;
+        }
+
+        var campos = [
+          [inputTickets, fTickets],
+          [inputCajas, fCajas],
+          [inputDias, fDias],
+          [inputLargoTicket, fLargoTicket],
+          [inputPrecioRollo, fPrecio],
+          [inputCostoTicketera, fCostoTicketera],
+          [inputVidaUtil, fVidaUtil],
+          [inputAnchoCustom, fAnchoCustom],
+          [inputLargoCustom, fLargoCustom]
+        ];
+
+        for (var i = 0; i < campos.length; i++) {
+          if (!campos[i][1].valid) {
+            markError(campos[i][0]);
+            errors.push(campos[i][1].error);
+          }
+        }
+
+        if (errors.length > 0) {
+          listaErrores.innerHTML = '';
+          for (var j = 0; j < errors.length; j++) {
+            var li = document.createElement('li');
+            li.textContent = errors[j];
+            listaErrores.appendChild(li);
+          }
+          boxErrores.hidden = false;
+          setPlaceholders();
+          return;
+        }
+
+        boxErrores.hidden = true;
+        listaErrores.innerHTML = '';
+
+        var ticketsDia = fTickets.value;
+        var cajas = fCajas.value;
+        var diasMes = fDias.value;
+        var largoTicketCm = fLargoTicket.value;
+
+        var metrosMes = ticketsDia * cajas * diasMes * (largoTicketCm / 100);
+        var metrosAnio = metrosMes * 12;
+        var rollosMes = metrosMes / largoRolloM;
+        var rollosAnio = rollosMes * 12;
+        var areaM2Anio = metrosAnio * (anchoMm / 1000);
+        var kilosAnio = (areaM2Anio * GRAMAJE_TERMICO_G_M2) / 1000;
+
+        resMetrosMes.textContent = formatNumber(metrosMes, 1, 0) + ' m';
+        resMetrosAnio.textContent = formatNumber(metrosAnio, 1, 0) + ' m al año';
+
+        resRollosMes.textContent = formatNumber(rollosMes, 1, 0) + ' rollos';
+        resRollosMesSub.textContent = rollosMes > 0
+          ? 'Equivale a ' + formatNumber(Math.ceil(rollosMes), 0, 0) + ' rollo(s) entero(s) por mes'
+          : 'Sin consumo';
+
+        resRollosAnio.textContent = formatNumber(rollosAnio, 1, 0) + ' rollos';
+        resRolloInfo.textContent = 'Rollo de ' + formatNumber(anchoMm, 0, 0) + ' mm × ' + formatNumber(largoRolloM, 1, 0) + ' m';
+
+        resKilosAnio.textContent = formatNumber(kilosAnio, 2, 1) + ' kg';
+
+        var tienePrecio = !fPrecio.empty && fPrecio.value !== null;
+        var gastoMes = null;
+        var gastoAnio = null;
+
+        if (tienePrecio) {
+          gastoMes = rollosMes * fPrecio.value;
+          gastoAnio = rollosAnio * fPrecio.value;
+          resGastoMes.textContent = formatCurrency(gastoMes);
+          resGastoMesSub.textContent = 'A ' + formatCurrency(fPrecio.value) + ' por rollo';
+          resGastoAnio.textContent = formatCurrency(gastoAnio);
+          resGastoAnioSub.textContent = '12 meses de consumo en papel';
+        } else {
+          resGastoMes.textContent = '—';
+          resGastoMesSub.textContent = 'Ingresá el precio por rollo';
+          resGastoAnio.textContent = '—';
+          resGastoAnioSub.textContent = 'Ingresá el precio por rollo';
+        }
+
+        var tieneCostoTicketera = !fCostoTicketera.empty && fCostoTicketera.value > 0;
+        var tieneVidaUtil = !fVidaUtil.empty && fVidaUtil.value !== null;
+        var amortizacionAnual = 0;
+
+        if (tieneCostoTicketera && tieneVidaUtil) {
+          amortizacionAnual = (fCostoTicketera.value / fVidaUtil.value) * 12;
+        }
+
+        if (tienePrecio && tieneCostoTicketera && tieneVidaUtil) {
+          resGastoTotalAnio.textContent = formatCurrency(gastoAnio + amortizacionAnual);
+          resAmortizacionSub.textContent = formatCurrency(gastoAnio) + ' en papel + ' + formatCurrency(amortizacionAnual) + '/año de ticketera';
+        } else if (tienePrecio && tieneCostoTicketera && !tieneVidaUtil) {
+          resGastoTotalAnio.textContent = formatCurrency(gastoAnio);
+          resAmortizacionSub.textContent = 'Completá la vida útil en meses para sumar la amortización de la ticketera';
+        } else if (tienePrecio) {
+          resGastoTotalAnio.textContent = formatCurrency(gastoAnio);
+          resAmortizacionSub.textContent = 'Solo papel (sin costo de ticketera cargado)';
+        } else if (tieneCostoTicketera && tieneVidaUtil) {
+          resGastoTotalAnio.textContent = formatCurrency(amortizacionAnual);
+          resAmortizacionSub.textContent = 'Solo amortización anual de ticketera (falta precio por rollo)';
+        } else if (tieneCostoTicketera && !tieneVidaUtil) {
+          resGastoTotalAnio.textContent = '—';
+          resAmortizacionSub.textContent = 'Completá la vida útil en meses y el precio por rollo para ver el total';
+        } else {
+          resGastoTotalAnio.textContent = '—';
+          resAmortizacionSub.textContent = 'Ingresá el precio por rollo (y opcionalmente tu ticketera)';
+        }
+
+        var lineas = [
+          'Cálculo de consumo de papel térmico (EcoTicke)',
+          '- Operación: ' + formatNumber(ticketsDia, 0, 0) + ' tickets/día × ' + formatNumber(cajas, 0, 0) + ' caja(s) × ' + formatNumber(diasMes, 0, 0) + ' días/mes (largo promedio: ' + formatNumber(largoTicketCm, 1, 0) + ' cm)',
+          '- Rollo: ' + formatNumber(anchoMm, 0, 0) + ' mm × ' + formatNumber(largoRolloM, 1, 0) + ' m',
+          '- Consumo mensual: ' + formatNumber(metrosMes, 1, 0) + ' m/mes (' + formatNumber(rollosMes, 1, 0) + ' rollos/mes)',
+          '- Consumo anual: ' + formatNumber(metrosAnio, 1, 0) + ' m/año (' + formatNumber(rollosAnio, 1, 0) + ' rollos/año | ~' + formatNumber(kilosAnio, 2, 1) + ' kg/año a 55 g/m²)'
+        ];
+
+        if (tienePrecio) {
+          lineas.push('- Gasto en papel: ' + formatCurrency(gastoMes) + '/mes | ' + formatCurrency(gastoAnio) + '/año (a ' + formatCurrency(fPrecio.value) + ' por rollo)');
+          if (tieneCostoTicketera && tieneVidaUtil) {
+            lineas.push('- Gasto anual con amortización de ticketera: ' + formatCurrency(gastoAnio + amortizacionAnual) + '/año (incluye ' + formatCurrency(amortizacionAnual) + '/año de equipo)');
+          }
+        } else {
+          lineas.push('- Gasto en pesos: precio por rollo no especificado');
+          if (tieneCostoTicketera && tieneVidaUtil) {
+            lineas.push('- Amortización anual de ticketera: ' + formatCurrency(amortizacionAnual) + '/año');
+          }
+        }
+        lineas.push('Calculado en https://ecoticke.com/herramientas/calculadora-ahorro-papel');
+        ultimoResumenCopiable = lineas.join('\n');
+      }
+
+      function mostrarFeedback(texto) {
+        copyFeedback.textContent = texto;
+        if (timerFeedback) clearTimeout(timerFeedback);
+        timerFeedback = setTimeout(function () {
+          copyFeedback.textContent = '';
+        }, 3500);
+      }
+
+      function copiarFallback(texto) {
+        var area = document.createElement('textarea');
+        area.value = texto;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      btnCopiar.addEventListener('click', function () {
+        if (!ultimoResumenCopiable) {
+          mostrarFeedback('Corregí los valores antes de copiar.');
+          return;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(ultimoResumenCopiable).then(function () {
+            mostrarFeedback('¡Resultado copiado al portapapeles!');
+          }).catch(function () {
+            mostrarFeedback(copiarFallback(ultimoResumenCopiable)
+              ? '¡Resultado copiado al portapapeles!'
+              : 'No se pudo copiar automáticamente.');
+          });
+        } else {
+          mostrarFeedback(copiarFallback(ultimoResumenCopiable)
+            ? '¡Resultado copiado al portapapeles!'
+            : 'No se pudo copiar automáticamente.');
+        }
+      });
+
+      btnRestablecer.addEventListener('click', function () {
+        inputTickets.value = '100';
+        inputCajas.value = '1';
+        inputDias.value = '26';
+        inputLargoTicket.value = '15';
+        selectTipoRollo.value = '80x50';
+        inputAnchoCustom.value = '80';
+        inputLargoCustom.value = '50';
+        inputPrecioRollo.value = '';
+        inputCostoTicketera.value = '';
+        inputVidaUtil.value = '';
+        copyFeedback.textContent = '';
+        calcular();
+      });
+
+      form.addEventListener('input', calcular);
+      form.addEventListener('change', calcular);
+      calcular();
+    })();
+  </script>
+  <script src="/js/cookie-consent.js"></script>
+  <script src="/js/ads-guard.js" defer></script>
+</body>
+</html>

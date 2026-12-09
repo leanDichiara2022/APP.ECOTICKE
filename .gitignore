@@ -14,3 +14,10 @@ yarn-error.log*
 
 dist/
 /public/downloads/EcoTicke-Setup.exe
+
+# Generado en cada deploy
+public/version.json
+# Conector Windows
+electron/dist/
+*.exe
+

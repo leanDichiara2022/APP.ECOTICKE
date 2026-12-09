@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow"/>
   <title>Gestión de Tickets y Estadísticas</title>
   <link rel="stylesheet" href="/css/tickets.css" />
+  <script src="/js/eco-ui.js?v=1"></script>
   <script src="/scripts/scripts.js" defer></script>
   <style>
     .stat-card { flex:1; min-width: 150px; padding:15px; border-radius:5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -320,7 +321,7 @@
       };
 
       window.deleteHistory = async function(id) {
-        if (!confirm("¿Borrar este comprobante del historial?")) return;
+        if (!(await EcoUI.confirm("¿Borrar este comprobante del historial?", { confirmText: "Borrar", danger: true }))) return;
         try {
           const token = localStorage.getItem("authToken");
           const res = await fetch(`/api/tickets/historial/${id}`, { 
@@ -337,7 +338,7 @@
       };
 
       async function clearAllHistory() {
-        if (!confirm("Se borrarán los comprobantes que estás viendo actualmente en pantalla. ¿Confirmar?")) return;
+        if (!(await EcoUI.confirm("Se borrarán los comprobantes que estás viendo actualmente en pantalla. ¿Confirmar?", { confirmText: "Borrar visibles", danger: true }))) return;
         
         // Obtenemos los filtrados actuales re-evaluando
         const searchTerm = searchInput.value.toLowerCase();
@@ -466,5 +467,6 @@
       fetchHistory();
     });
   </script>
+  <script src="/js/pwa-update.js?v=2"></script>
 </body>
 </html>

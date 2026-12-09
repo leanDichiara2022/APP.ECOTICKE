@@ -1,0 +1,66 @@
+/* EcoTicke - estilos compartidos para guías, herramientas y páginas editoriales */
+.articulo-container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+.breadcrumbs { font-size: 0.9rem; color: #64748b; margin-bottom: 18px; }
+.breadcrumbs a { color: #139b2d; text-decoration: none; font-weight: 600; }
+.breadcrumbs a:hover { text-decoration: underline; }
+.articulo {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+  border-left: 6px solid #139b2d;
+  line-height: 1.8;
+  color: #334155;
+}
+.articulo h1 { color: #0f172a; font-size: 2.2rem; line-height: 1.25; margin-bottom: 14px; }
+.articulo h2 { color: #0f172a; font-size: 1.55rem; margin: 34px 0 14px; line-height: 1.3; }
+.articulo h3 { color: #1e293b; font-size: 1.2rem; margin: 24px 0 10px; }
+.articulo p { margin-bottom: 16px; }
+.articulo ul, .articulo ol { margin: 0 0 20px 25px; }
+.articulo li { margin-bottom: 8px; }
+.articulo code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.92em; }
+.articulo table { width: 100%; border-collapse: collapse; margin: 18px 0 24px; font-size: 0.95rem; }
+.articulo th, .articulo td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; vertical-align: top; }
+.articulo th { background: #f0fdf4; color: #166534; }
+.articulo-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.9rem; color: #64748b; margin-bottom: 22px; font-weight: 500; }
+.articulo-tag { background: #e6f4ea; color: #139b2d; padding: 3px 10px; border-radius: 6px; font-weight: 600; }
+.articulo-lead { font-size: 1.15rem; color: #475569; }
+.indice { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 22px; margin: 10px 0 26px; }
+.indice strong { display: block; margin-bottom: 8px; color: #0f172a; }
+.indice ol { margin-bottom: 0; }
+.indice a { color: #0284c7; text-decoration: none; }
+.indice a:hover { text-decoration: underline; }
+.tips-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 18px 20px; margin: 20px 0; }
+.tips-box strong { color: #166534; }
+.alerta-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 18px 20px; margin: 20px 0; }
+.alerta-box strong { color: #9a3412; }
+.pasos { counter-reset: paso; list-style: none; margin-left: 0 !important; }
+.pasos > li { counter-increment: paso; position: relative; padding-left: 48px; margin-bottom: 18px; }
+.pasos > li::before {
+  content: counter(paso); position: absolute; left: 0; top: 2px; width: 32px; height: 32px; border-radius: 50%;
+  background: #139b2d; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.relacionadas { margin-top: 40px; padding-top: 24px; border-top: 1px solid #e2e8f0; }
+.relacionadas h2 { margin-top: 0; font-size: 1.3rem; }
+.relacionadas ul { list-style: none; margin-left: 0; }
+.relacionadas a { color: #139b2d; font-weight: 600; text-decoration: none; }
+.relacionadas a:hover { text-decoration: underline; }
+.cta-articulo { text-align: center; margin: 30px 0 10px; }
+.cta-articulo a {
+  display: inline-block; background: #139b2d; color: #fff; font-weight: 700; padding: 12px 26px;
+  border-radius: 8px; text-decoration: none;
+}
+.cta-articulo a:hover { background: #117a24; }
+.tarjetas-guias { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; margin: 24px 0 40px; }
+.tarjeta-guia { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.tarjeta-guia span { font-size: 0.8rem; color: #139b2d; font-weight: 700; text-transform: uppercase; }
+.tarjeta-guia h3 { font-size: 1.15rem; margin: 8px 0 10px; color: #0f172a; }
+.tarjeta-guia h3 a { color: inherit; text-decoration: none; }
+.tarjeta-guia p { color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 12px; }
+.tarjeta-guia > a { color: #139b2d; font-weight: 700; text-decoration: none; }
+.nav-links { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .articulo { padding: 24px 18px; }
+  .articulo h1 { font-size: 1.7rem; }
+  .articulo h2 { font-size: 1.3rem; }
+}

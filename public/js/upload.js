@@ -3,7 +3,7 @@ document.getElementById("btnSubir").addEventListener("click", async () => {
     const archivo = archivoInput.files[0];
 
     if (!archivo) {
-        alert("Por favor, selecciona un archivo");
+        if (window.EcoUI) EcoUI.alert("Por favor, selecciona un archivo", { type: "warning" });
         return;
     }
 
@@ -20,9 +20,9 @@ document.getElementById("btnSubir").addEventListener("click", async () => {
         if (!response.ok) throw new Error(data.error || "Error al subir");
 
         console.log("✅ Archivo subido:", data);
-        alert("Archivo subido correctamente: " + data.nombre);
+        if (window.EcoUI) EcoUI.alert("Archivo subido correctamente: " + data.nombre, { type: "success" });
     } catch (error) {
         console.error("❌ Error al subir:", error);
-        alert("Error al subir el archivo");
+        if (window.EcoUI) EcoUI.alert("Error al subir el archivo", { type: "error" });
     }
 });

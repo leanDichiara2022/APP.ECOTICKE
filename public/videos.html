@@ -7,6 +7,7 @@
   <title>Videos App - EcoTicke</title>
   <link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/main.css" />
+  <script src="/js/eco-ui.js?v=1"></script>
   <style>
     body {
       background: #f0fdf4;
@@ -164,23 +165,31 @@
     <p>Aprende paso a paso cómo sacar el máximo provecho de tu plataforma EcoTicke.</p>
   </header>
 
-  <!-- Panel Admin (ahora siempre visible para intentar cargar, el backend valida) -->
-  <div id="adminPanel" style="text-align: center; margin-top: 20px;">
-    <button id="btnCargarVideos" class="btn" style="display:none; background:#139b2d; color:white; font-size:1.1rem; padding:10px 20px;" onclick="document.getElementById('videoFormContainer').style.display='block';">➕ Cargar Videos</button>
-    
+  <!-- Panel exclusivo cuenta programador (oculto por defecto para usuarios normales) -->
+  <div id="adminPanel" style="display:none; text-align: center; margin-top: 20px;">
+    <p id="homeVideosCounter" style="margin:0 0 12px 0; font-weight:600; color:#0f172a;">🏠 Videos para la Home: 0 / 5</p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button id="btnCargarVideos" class="btn" style="background:#139b2d; color:white; font-size:1rem; padding:10px 18px;" onclick="openVideoForm(false)">➕ Cargar Video</button>
+      <button id="btnCargarVideosHome" class="btn" style="background:#0284c7; color:white; font-size:1rem; padding:10px 18px;" onclick="openVideoForm(true)">🏠 Cargar Video para la Home</button>
+    </div>
+
     <div id="videoFormContainer" style="display:none; max-width: 800px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 12px; border: 2px dashed #0284c7; text-align:left;">
-      <h3 style="color:#0284c7; margin-top:0;">👨‍💻 Cargar Nuevo Video</h3>
-    <form id="videoForm" style="display: flex; flex-direction: column; gap: 10px;">
-      <input type="hidden" id="videoId" />
-      <input type="text" id="vTitle" placeholder="Título del video" required class="input-group" style="padding:10px;" />
-      <textarea id="vDesc" placeholder="Descripción" rows="3" style="padding:10px;"></textarea>
-      <input type="text" id="vUrl" placeholder="URL del Video (Enlace de YouTube o MP4 directo)" required style="padding:10px;" />
-      <input type="number" id="vOrder" placeholder="Orden (ej: 1, 2, 3...)" style="padding:10px;" />
-      <div style="display:flex; gap:10px;">
-        <button type="submit" class="btn" style="background:#0284c7; border-color:#0284c7; flex:1;">Guardar Video</button>
-        <button type="button" class="btn" style="background:#ccc; color:#333; flex:1;" onclick="resetForm()">Cancelar</button>
-      </div>
-    </form>
+      <h3 style="color:#0284c7; margin-top:0;">👨‍💻 Cargar / Editar Video</h3>
+      <form id="videoForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="hidden" id="videoId" />
+        <input type="text" id="vTitle" placeholder="Título del video" required class="input-group" style="padding:10px;" />
+        <textarea id="vDesc" placeholder="Descripción" rows="3" style="padding:10px;"></textarea>
+        <input type="text" id="vUrl" placeholder="URL del Video (Enlace de Google Drive, YouTube o MP4)" required style="padding:10px;" />
+        <input type="number" id="vOrder" placeholder="Orden (ej: 1, 2, 3...)" style="padding:10px;" />
+        <label style="display:flex; align-items:center; gap:10px; padding:12px; background:#f0fdf4; border:1px solid #86efac; border-radius:8px; cursor:pointer;">
+          <input type="checkbox" id="vShowOnHome" style="width:18px; height:18px;" />
+          <span><strong>🏠 Videos para la Home:</strong> Mostrar este video en la página de inicio (Home) — máximo 5 videos</span>
+        </label>
+        <div style="display:flex; gap:10px;">
+          <button type="submit" class="btn" style="background:#0284c7; border-color:#0284c7; flex:1;">Guardar Video</button>
+          <button type="button" class="btn" style="background:#ccc; color:#333; flex:1;" onclick="resetForm()">Cancelar</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -195,59 +204,101 @@
 
   <script>
     let isAdmin = false;
+    let initialHomeHandled = false;
 
-    // Convertidor simple de URL a iframe para Youtube
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function openVideoForm(forHome) {
+      if (!isAdmin) return;
+      document.getElementById('videoForm').reset();
+      document.getElementById('videoId').value = '';
+      document.getElementById('vShowOnHome').checked = !!forHome;
+      document.getElementById('videoFormContainer').style.display = 'block';
+      document.getElementById('vTitle').focus();
+    }
+
+    // Convertidor de URL a reproductor embebido (Google Drive, YouTube, MP4)
     function getEmbedHtml(url) {
-      if (url.includes('youtube.com/watch')) {
-        const videoId = new URL(url).searchParams.get('v');
-        return `<iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>`;
+      const cleanUrl = String(url || '').trim();
+      if (cleanUrl.includes('youtube.com/watch')) {
+        const videoId = new URL(cleanUrl).searchParams.get('v');
+        if (videoId) return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}" allowfullscreen></iframe>`;
       }
-      if (url.includes('youtu.be/')) {
-        const videoId = url.split('youtu.be/')[1].split('?')[0];
-        return `<iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>`;
+      if (cleanUrl.includes('youtu.be/')) {
+        const videoId = cleanUrl.split('youtu.be/')[1].split(/[?#]/)[0];
+        if (videoId) return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}" allowfullscreen></iframe>`;
       }
-      if (url.includes('drive.google.com/file/d/')) {
-        const videoId = url.split('/d/')[1].split('/')[0];
-        return `<iframe src="https://drive.google.com/file/d/${videoId}/preview" allowfullscreen></iframe>`;
+      if (cleanUrl.includes('youtube.com/shorts/')) {
+        const videoId = cleanUrl.split('youtube.com/shorts/')[1].split(/[?#]/)[0];
+        if (videoId) return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}" allowfullscreen></iframe>`;
       }
-      if (url.endsWith('.mp4')) {
-        return `<video controls src="${url}"></video>`;
+      if (cleanUrl.includes('drive.google.com')) {
+        const fileMatch = cleanUrl.match(/\/file\/d\/([^/?#]+)/);
+        let id = fileMatch && fileMatch[1];
+        if (!id) {
+          try { id = new URL(cleanUrl).searchParams.get('id'); } catch (_) {}
+        }
+        if (id) return `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" allow="autoplay" allowfullscreen></iframe>`;
       }
-      // Por defecto intentar incrustar como iframe
-      return `<iframe src="${url}" allowfullscreen></iframe>`;
+      if (/\.mp4(\?.*)?$/i.test(cleanUrl)) {
+        return `<video controls src="${esc(cleanUrl)}"></video>`;
+      }
+      return `<iframe src="${esc(cleanUrl)}" allowfullscreen></iframe>`;
     }
 
     async function loadVideos() {
       try {
         const token = localStorage.getItem("authToken");
         const res = await fetch('/api/videos', {
+          cache: 'no-store',
+          credentials: 'include',
           headers: {
             'Authorization': token ? `Bearer ${token}` : ''
           }
         });
         if (!res.ok) throw new Error('No autorizado');
         const data = await res.json();
-        isAdmin = data.isAdmin;
-        if (isAdmin) {
-          const btnCargar = document.getElementById('btnCargarVideos');
-          if (btnCargar) btnCargar.style.display = 'inline-block';
+        isAdmin = !!data.isAdmin;
+
+        const adminPanel = document.getElementById('adminPanel');
+        if (adminPanel) {
+          adminPanel.style.display = isAdmin ? 'block' : 'none';
         }
+        const counterEl = document.getElementById('homeVideosCounter');
+        if (counterEl && isAdmin) {
+          counterEl.textContent = `🏠 Videos para la Home: ${data.homeCount || 0} / ${data.maxHomeVideos || 5}`;
+        }
+
+        if (isAdmin && !initialHomeHandled) {
+          initialHomeHandled = true;
+          if (new URLSearchParams(location.search).get('home') === '1') {
+            openVideoForm(true);
+          }
+        }
+
         const container = document.getElementById('videosList');
         container.innerHTML = '';
 
-        if (data.videos.length === 0) {
+        if (!data.videos || data.videos.length === 0) {
           container.innerHTML = '<p style="text-align:center; width:100%;">No hay videos disponibles en este momento.</p>';
         }
 
-        data.videos.forEach(v => {
+        (data.videos || []).forEach(v => {
           const card = document.createElement('div');
           card.className = 'video-card';
-          
+          const homeBadge = v.showOnHome
+            ? '<div style="margin-bottom:8px;"><span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:0.82rem;">🏠 Video para la Home</span></div>'
+            : '';
+
           let adminControls = '';
           if (isAdmin) {
             adminControls = `
               <div class="admin-controls">
-                <button onclick="editVideo('${v._id}', '${encodeURIComponent(v.title)}', '${encodeURIComponent(v.description)}', '${encodeURIComponent(v.videoUrl)}', ${v.order})" class="btn" style="background:#ff9800; padding:5px 10px; border:none; font-size:0.9rem;">Editar</button>
+                <button onclick="editVideo('${v._id}', '${encodeURIComponent(v.title)}', '${encodeURIComponent(v.description || '')}', '${encodeURIComponent(v.videoUrl)}', ${Number(v.order) || 0}, ${Boolean(v.showOnHome)})" class="btn" style="background:#ff9800; padding:5px 10px; border:none; font-size:0.9rem;">Editar</button>
                 <button onclick="deleteVideo('${v._id}')" class="btn" style="background:#d9534f; padding:5px 10px; border:none; font-size:0.9rem;">Eliminar</button>
               </div>
             `;
@@ -258,36 +309,42 @@
               ${getEmbedHtml(v.videoUrl)}
             </div>
             <div class="video-info">
-              <h3>${v.title}</h3>
-              <p>${v.description}</p>
+              ${homeBadge}
+              <h3>${esc(v.title)}</h3>
+              <p>${esc(v.description || '')}</p>
             </div>
             ${adminControls}
           `;
           container.appendChild(card);
         });
       } catch (err) {
+        const adminPanel = document.getElementById('adminPanel');
+        if (adminPanel) adminPanel.style.display = 'none';
         document.getElementById('videosList').innerHTML = '<p style="text-align:center; width:100%; color:red;">Debes iniciar sesión para ver los videos.</p>';
       }
     }
 
     document.getElementById('videoForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isAdmin) return;
       const id = document.getElementById('videoId').value;
       const payload = {
-        title: document.getElementById('vTitle').value,
-        description: document.getElementById('vDesc').value,
-        videoUrl: document.getElementById('vUrl').value,
-        order: parseInt(document.getElementById('vOrder').value) || 0
+        title: document.getElementById('vTitle').value.trim(),
+        description: document.getElementById('vDesc').value.trim(),
+        videoUrl: document.getElementById('vUrl').value.trim(),
+        order: parseInt(document.getElementById('vOrder').value) || 0,
+        showOnHome: document.getElementById('vShowOnHome').checked
       };
 
       try {
         const url = id ? '/api/videos/' + id : '/api/videos';
         const method = id ? 'PUT' : 'POST';
-        
+
         const token = localStorage.getItem("authToken");
         const res = await fetch(url, {
           method,
-          headers: { 
+          credentials: 'include',
+          headers: {
             'Content-Type': 'application/json',
             'Authorization': token ? `Bearer ${token}` : ''
           },
@@ -295,14 +352,17 @@
         });
 
         if (res.ok) {
-          alert('Video guardado correctamente');
+          EcoUI.toast('Video guardado correctamente', 'success');
+          await EcoUI.alert('Video guardado correctamente', { title: 'EcoTicke · Videos', type: 'success' });
           resetForm();
           loadVideos();
         } else {
-          alert('Error al guardar video');
+          const errData = await res.json().catch(() => ({}));
+          await EcoUI.alert(errData.error || 'Error al guardar video', { title: 'EcoTicke · Videos', type: 'error' });
         }
       } catch (e) {
         console.error(e);
+        await EcoUI.alert('Error de conexión al guardar video', { title: 'EcoTicke · Videos', type: 'error' });
       }
     });
 
@@ -312,30 +372,41 @@
       document.getElementById('videoFormContainer').style.display = 'none';
     }
 
-    window.editVideo = function(id, title, desc, url, order) {
+    window.editVideo = function(id, title, desc, url, order, showOnHome) {
+      if (!isAdmin) return;
       document.getElementById('videoId').value = id;
       document.getElementById('vTitle').value = decodeURIComponent(title);
       document.getElementById('vDesc').value = decodeURIComponent(desc);
       document.getElementById('vUrl').value = decodeURIComponent(url);
       document.getElementById('vOrder').value = order;
+      document.getElementById('vShowOnHome').checked = !!showOnHome;
       document.getElementById('videoFormContainer').style.display = 'block';
       window.scrollTo(0, 0);
     };
 
     window.deleteVideo = async function(id) {
-      if (!confirm('¿Seguro que deseas eliminar este video?')) return;
+      if (!isAdmin) return;
+      const ok = await EcoUI.confirm('¿Seguro que deseas eliminar este video?', {
+        title: 'EcoTicke · Videos',
+        confirmText: 'Eliminar',
+        cancelText: 'Cancelar',
+        danger: true
+      });
+      if (!ok) return;
       try {
         const token = localStorage.getItem("authToken");
-        const res = await fetch(`/api/videos/${id}`, { 
+        const res = await fetch(`/api/videos/${id}`, {
           method: 'DELETE',
+          credentials: 'include',
           headers: {
             'Authorization': token ? `Bearer ${token}` : ''
           }
         });
         if (res.ok) {
+          EcoUI.toast('Video eliminado', 'success');
           loadVideos();
         } else {
-          alert('Error eliminando video');
+          await EcoUI.alert('Error eliminando video', { title: 'EcoTicke · Videos', type: 'error' });
         }
       } catch (e) {
         console.error(e);
@@ -344,5 +415,6 @@
 
     loadVideos();
   </script>
+  <script src="/js/pwa-update.js?v=2"></script>
 </body>
 </html>

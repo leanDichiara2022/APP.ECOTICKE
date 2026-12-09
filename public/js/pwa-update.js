@@ -1,62 +1,88 @@
 // public/js/pwa-update.js
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then(reg => {
-      
-      // Si hay un SW esperando para activarse desde antes
-      if (reg.waiting) {
-        showUpdateBanner(reg.waiting);
-        return;
-      }
+// Detecta automáticamente cuando se publica una versión nueva (cada deploy en Vercel
+// genera /version.json) y muestra un botón visible "Actualizar ahora".
+// No hace falta apretar F5 ni borrar la caché a mano.
+(function () {
+  "use strict";
+  var CHECK_EVERY_MS = 60 * 1000;
+  var currentVersion = null;
+  var swReg = null;
+  var shown = false;
 
-      // Si se encuentra una actualización mientras el usuario navega
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        newWorker.addEventListener('statechange', () => {
-          // Ha terminado de instalarse y está esperando para activarse
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            showUpdateBanner(newWorker);
-          }
-        });
-      });
-
-    }).catch(err => console.error('Service Worker Error:', err));
-
-    let refreshing;
-    // Escuchar cuando el nuevo SW tome el control y recargar la página para limpiar caché
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
+  function showUpdateBanner(info) {
+    if (shown || document.getElementById("pwa-update-banner")) return;
+    shown = true;
+    var banner = document.createElement("div");
+    banner.id = "pwa-update-banner";
+    banner.setAttribute("role", "status");
+    banner.innerHTML =
+      '<div style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:14px 22px;border-radius:30px;box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;gap:14px;font-family:Inter,Segoe UI,Arial,sans-serif;max-width:94vw;flex-wrap:wrap;justify-content:center">' +
+      '<span style="font-size:1rem">🚀 Hay una versión nueva de EcoTicke' + (info && info.message ? ": <i>" + String(info.message).replace(/[<>&]/g, "") + "</i>" : "") + "</span>" +
+      '<button id="pwa-update-btn" type="button" style="background:#139b2d;color:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;font-weight:bold;font-size:.95rem">Actualizar ahora</button>' +
+      '<button id="pwa-update-later" type="button" aria-label="Más tarde" style="background:transparent;color:#cbd5e1;border:none;cursor:pointer;font-size:1.2rem">×</button>' +
+      "</div>";
+    document.body.appendChild(banner);
+    document.getElementById("pwa-update-btn").addEventListener("click", applyUpdate);
+    document.getElementById("pwa-update-later").addEventListener("click", function () {
+      banner.remove();
+      shown = false;
+      setTimeout(function () { if (!document.getElementById("pwa-update-banner")) showUpdateBanner(info); }, 10 * 60 * 1000);
     });
-  });
-}
+  }
 
-function showUpdateBanner(newWorker) {
-  // Prevenir mostrar más de un banner
-  if (document.getElementById('pwa-update-banner')) return;
+  function applyUpdate() {
+    var btn = document.getElementById("pwa-update-btn");
+    if (btn) btn.textContent = "Actualizando…";
+    var tasks = [];
+    if (swReg) {
+      tasks.push(swReg.update().catch(function () {}));
+      if (swReg.waiting) swReg.waiting.postMessage({ type: "SKIP_WAITING" });
+    }
+    if (window.caches && caches.keys) {
+      tasks.push(caches.keys().then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); }).catch(function () {}));
+    }
+    Promise.all(tasks).finally(function () {
+      var url = new URL(location.href);
+      url.searchParams.set("v", Date.now().toString(36));
+      location.replace(url.toString());
+    });
+  }
 
-  const banner = document.createElement('div');
-  banner.id = 'pwa-update-banner';
-  banner.innerHTML = `
-    <div style="position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1a1a1a; color:#fff; padding:15px 25px; border-radius:30px; box-shadow:0 10px 40px rgba(0,0,0,0.6); z-index:99999; display:flex; align-items:center; gap:15px; font-family:'Inter', sans-serif; animation: slideUp 0.5s ease-out;">
-      <span style="font-size: 1rem;">🚀 Nueva versión disponible.</span>
-      <button id="pwa-update-btn" style="background:#139b2d; color:#fff; border:none; padding:10px 20px; border-radius:20px; cursor:pointer; font-weight:bold; transition: background 0.3s; font-size:0.95rem;">Actualizar ahora</button>
-    </div>
-    <style>
-      @keyframes slideUp {
-        from { bottom: -100px; opacity: 0; }
-        to { bottom: 20px; opacity: 1; }
-      }
-      #pwa-update-btn:hover { background: #117a24 !important; }
-    </style>
-  `;
-  document.body.appendChild(banner);
+  function checkVersion() {
+    fetch("/version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.version) return;
+        if (currentVersion === null) { currentVersion = d.version; return; }
+        if (d.version !== currentVersion) showUpdateBanner(d);
+      })
+      .catch(function () { /* sin conexión: se reintenta en el próximo ciclo */ });
+  }
 
-  document.getElementById('pwa-update-btn').addEventListener('click', () => {
-    // Cambiar texto a "Actualizando..."
-    document.getElementById('pwa-update-btn').textContent = "Actualizando...";
-    // Enviar señal al Service Worker para que llame a skipWaiting()
-    newWorker.postMessage({ type: 'SKIP_WAITING' });
-  });
-}
+  // Limpia el ?v= que agrega applyUpdate
+  try {
+    var u = new URL(location.href);
+    if (u.searchParams.has("v")) { u.searchParams.delete("v"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash); }
+  } catch (e) {}
+
+  checkVersion();
+  setInterval(checkVersion, CHECK_EVERY_MS);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkVersion(); });
+  window.addEventListener("focus", checkVersion);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").then(function (reg) {
+        swReg = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner();
+        reg.addEventListener("updatefound", function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", function () {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) showUpdateBanner();
+          });
+        });
+      }).catch(function (err) { console.warn("Service Worker:", err); });
+    });
+  }
+})();

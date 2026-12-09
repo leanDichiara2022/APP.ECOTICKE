@@ -87,7 +87,7 @@ router.post("/support", async (req, res) => {
 
     // 1. Enviar Email al desarrollador
     await sendEmail({
-      to: "lean04_23@hotmail.com",
+      to: process.env.SUPPORT_EMAIL || "ldsoftware2026@gmail.com",
       subject: "NUEVA CONSULTA DE SOPORTE - ECOTICKE",
       html: `
         <h2>Nueva Consulta de Usuario</h2>

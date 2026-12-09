@@ -63,7 +63,10 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   function mostrarMensaje(text, type) {
-    if (!message) return alert(text);
+    if (!message) {
+      if (window.EcoUI) EcoUI.alert(text, { type: type === "error" ? "error" : "info" });
+      return;
+    }
     message.textContent = text;
     message.className = "message " + type;
   }

@@ -7,6 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Pago con MercadoPago</title>
     <script src="https://sdk.mercadopago.com/js/v2"></script>
+    <script src="/js/eco-ui.js?v=1"></script>
 </head>
 <body>
     <h1>Suscripción a tu plan</h1>
@@ -39,12 +40,12 @@
                     // Redirigir al checkout de MercadoPago
                     window.location.href = data.init_point;
                 } else {
-                    alert('Error al generar la preferencia de pago');
+                    EcoUI.alert('Error al generar la preferencia de pago', { type: 'error' });
                     console.error(data);
                 }
             } catch (error) {
                 console.error('Error al iniciar el pago:', error);
-                alert('Error al iniciar el pago');
+                EcoUI.alert('Error al iniciar el pago', { type: 'error' });
             }
         });
     </script>

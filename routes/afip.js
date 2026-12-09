@@ -151,28 +151,36 @@ router.post('/generar', checkAuth, async (req, res) => {
 
     // ----- GENERAR PDF (PDFKit) -----
     const PDFDocument = require("pdfkit");
+    const storage = require("../utils/storage");
     const doc = new PDFDocument({ margin: 50 });
     
     let docLabel = docType === 'afip' ? `Factura_${cbteTipo}_` : `Remito_`;
-    const fileName = `${docLabel}${puntoVenta}_${comprobanteNuevo}.pdf`;
-    
-    const dirPdf = path.join(__dirname, "../public/generated_pdfs");
-    if (!fs.existsSync(dirPdf)) fs.mkdirSync(dirPdf, { recursive: true });
+    // Sufijo corto para que dos remitos del mismo segundo no se pisen
+    const fileName = `${docLabel}${puntoVenta}_${comprobanteNuevo}_${Date.now().toString(36).slice(-4)}.pdf`;
 
-    const finalPath = path.join(dirPdf, fileName);
-    const stream = fs.createWriteStream(finalPath);
-    doc.pipe(stream);
+    // El PDF se arma en memoria (compatible con Vercel) y después se guarda
+    const pdfChunks = [];
+    doc.on('data', (c) => pdfChunks.push(c));
+    const pdfReady = new Promise((resolve, reject) => {
+      doc.on('end', resolve);
+      doc.on('error', reject);
+    });
 
-    // DIBUJAR LOGO
+    // DIBUJAR LOGO (disco, Vercel Blob o GridFS)
+    let logoDibujado = false;
     if (config.logoUrl) {
-       // El logoUrl suele venir como '/uploads/...'
-       const logoPath = path.join(__dirname, '../public', config.logoUrl.replace(/^\//, ''));
-       if (fs.existsSync(logoPath)) {
-          // Centrar el logo
-          doc.image(logoPath, 250, 40, { fit: [100, 80], align: 'center' });
-          doc.moveDown(5); // Espacio después del logo
+       try {
+          const logoBuffer = await storage.readByUrl(config.logoUrl);
+          if (logoBuffer) {
+             doc.image(logoBuffer, 250, 40, { fit: [100, 80], align: 'center' });
+             doc.moveDown(5); // Espacio después del logo
+             logoDibujado = true;
+          }
+       } catch (e) {
+          console.warn("No se pudo dibujar el logo:", e.message);
        }
-    } else {
+    }
+    if (!logoDibujado) {
        doc.moveDown(2);
     }
 
@@ -301,10 +309,14 @@ router.post('/generar', checkAuth, async (req, res) => {
     }
 
     doc.end();
+    await pdfReady;
 
-    await new Promise((resolve, reject) => {
-        stream.on('finish', resolve);
-        stream.on('error', reject);
+    const saved = await storage.saveFile({
+      folder: 'generated_pdfs',
+      name: fileName,
+      buffer: Buffer.concat(pdfChunks),
+      contentType: 'application/pdf',
+      req
     });
 
     const historyEntry = new History({
@@ -316,7 +328,7 @@ router.post('/generar', checkAuth, async (req, res) => {
       estado: docType === 'afip' ? `Autorizado (CAE: ${cae})` : "Remito Interno",
       detallesExtra: (items || []).map(i => i.detail).join(', ') || extra,
       fecha: new Date(),
-      fileUrl: `/generated_pdfs/${fileName}`,
+      fileUrl: saved.relativeUrl,
       usuario: req.userId
     });
     await historyEntry.save();
@@ -348,23 +360,19 @@ router.post('/generar', checkAuth, async (req, res) => {
 
     // ENLACE WHATSAPP
     let whatsappLink = null;
-    let absoluteUrl = `${req.protocol}://${req.get("host")}/generated_pdfs/${fileName}`;
-    if (process.env.BASE_URL) {
-      absoluteUrl = `${process.env.BASE_URL}/generated_pdfs/${fileName}`;
-    }
-    const relativeUrl = `/generated_pdfs/${fileName}`;
+    const absoluteUrl = saved.absoluteUrl;
+    const relativeUrl = saved.relativeUrl;
+    const docNombre = docType === 'afip' ? 'Factura Electrónica' : 'Remito';
+    let mensaje = `Hola, acá tenés tu ${docNombre}:\n\n${absoluteUrl}\n\nTotal: $${billTotal.toFixed(2)}`;
+    if (cae) mensaje += `\nCAE: ${cae}`;
 
-    if (method === 'whatsapp') {
-      const uploadToProduction = require('../utils/uploadToProduction');
-      const finalFileName = await uploadToProduction(req, finalPath, fileName);
-      if (finalFileName !== fileName) {
-         absoluteUrl = `https://ecoticke.com/generated_pdfs/${finalFileName}`;
+    if (phone) {
+      try {
+        const generarWhatsappLink = require('../utils/sendWhatsapp');
+        whatsappLink = generarWhatsappLink(phone, mensaje);
+      } catch (e) {
+        console.warn("Número de WhatsApp inválido, se omite el link:", e.message);
       }
-
-      const generarWhatsappLink = require('../utils/sendWhatsapp');
-      let text = `Hola 👋, Acá tenés tu ${docType === 'afip' ? 'Factura Electrónica' : 'Remito'}:\n\n${absoluteUrl}\n\nTotal: $${billTotal.toFixed(2)}`;
-      if (cae) text += `\nCAE: ${cae}`;
-      whatsappLink = generarWhatsappLink(phone, text);
     }
 
     res.json({
@@ -372,8 +380,13 @@ router.post('/generar', checkAuth, async (req, res) => {
       cae,
       vto,
       numero: comprobanteNuevo,
+      fileName: saved.name,
       fileUrl: relativeUrl,
+      relativeUrl,
       absoluteUrl,
+      mensaje,
+      docNombre,
+      total: billTotal,
       whatsappLink
     });
 

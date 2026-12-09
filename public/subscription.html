@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow"/>
   <title>Suscripción</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="/js/eco-ui.js?v=1"></script>
   <script src="https://www.paypal.com/sdk/js?client-id=AXZz7ZD3Ih_lhvxciMQyc-qEHgR-00OAKKA7Utb2mAa-bW9rQsiS2WhiPDEKVDiysnXckKRy2VEdnZF2&currency=USD"></script>
 </head>
 <body>
@@ -36,8 +37,8 @@
   </div>
 
   <script>
-    function subscribe(plan) {
-      alert(`Seleccionaste el plan: ${plan.toUpperCase()}. En breve serás redirigido al pago.`);
+    async function subscribe(plan) {
+      await EcoUI.alert(`Seleccionaste el plan: ${plan.toUpperCase()}. En breve serás redirigido al pago.`, { type: 'info' });
       window.location.href = `/api/subscribe?plan=${plan}`;
     }
 
@@ -53,8 +54,8 @@
         .then(data => data.id);
       },
       onApprove: function(data, actions) {
-        return actions.order.capture().then(function(details) {
-          alert('Pago completado por ' + details.payer.name.given_name);
+        return actions.order.capture().then(async function(details) {
+          await EcoUI.alert('Pago completado por ' + details.payer.name.given_name, { type: 'success' });
           window.location.href = '/gracias';
         });
       }

@@ -1,0 +1,6 @@
+{
+  "version": "2.1.0",
+  "url": "https://ecoticke.com/downloads/EcoTicke-Setup.exe",
+  "fecha": "2026-12-04",
+  "notas": "Detección automática de localhost:3000 en desarrollo, foco automático del navegador al capturar impresiones, reintento ante bloqueos del spooler de Windows e instalador más rápido."
+}

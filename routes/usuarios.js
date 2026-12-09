@@ -10,8 +10,8 @@ const JWT_SECRET =
   process.env.JWT_SECRET ||
   "clave_super_segura";
 
-// SIEMPRE false porque tu sitio no usa HTTPS internamente
-const COOKIE_SECURE = false; 
+// Cookie segura en HTTPS (Vercel) y HTTP en localhost
+const isHttps = (req) => !!(req.secure || req.headers["x-forwarded-proto"] === "https");
 
 // GET listado (pruebas)
 router.get("/", async (req, res) => {
@@ -48,6 +48,12 @@ router.post("/register", async (req, res) => {
 
     await nuevo.save();
 
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: isHttps(req),
+      sameSite: "lax",
+      path: "/",
+    });
     res.status(201).json({ message: "Usuario registrado con éxito" });
   } catch (error) {
     console.error("Error registrando usuario:", error);
@@ -99,10 +105,10 @@ router.post("/login", async (req, res) => {
     usuario.activeTokens.push(token);
     await usuario.save();
 
-    // COOKIE compatible con tu servidor actual
+    // COOKIE compatible con HTTP local y HTTPS en Vercel
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,      // 🔥 obligatorio porque no tenés HTTPS interno
+      secure: isHttps(req),
       sameSite: "lax",
       path: "/",
       maxAge: 365 * 24 * 60 * 60 * 1000,
@@ -160,7 +166,7 @@ router.post("/logout", async (req, res) => {
 
   res.clearCookie("token", {
     httpOnly: true,
-    secure: false,
+    secure: isHttps(req),
     sameSite: "lax",
     path: "/",
   });

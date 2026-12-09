@@ -5,6 +5,7 @@ const videoSchema = new mongoose.Schema({
   description: { type: String, default: '' },
   videoUrl: { type: String, required: true },
   order: { type: Number, default: 0 },
+  showOnHome: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now }
 });
 

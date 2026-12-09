@@ -1,13 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const ConfiguracionFiscal = require('../models/ConfiguracionFiscal');
-const { exec } = require('child_process');
 
 const checkAuth = require('../middlewares/auth');
 
 // Obtener la configuración del usuario actual
 router.get('/', checkAuth, async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store");
     const config = await ConfiguracionFiscal.findOne({ userId: req.userId });
     if (!config) {
       return res.json({ exists: false });
@@ -67,78 +67,50 @@ router.post('/', checkAuth, async (req, res) => {
   }
 });
 
-// Endpoint para subir logo
+// Endpoint para subir logo (en memoria + almacenamiento en la nube / disco)
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
+const storage = require("../utils/storage");
 
-const uploadDir = path.join(__dirname, "../public/uploads");
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: uploadDir,
-  filename: (req, file, cb) => {
-    cb(null, "logo_" + req.userId + "_" + Date.now() + path.extname(file.originalname));
-  }
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => cb(null, /^image\/(png|jpe?g|webp|gif)$/.test(file.mimetype)),
 });
-const upload = multer({ storage });
 
 router.post("/upload-logo", checkAuth, upload.single("logo"), async (req, res) => {
   try {
-    if (!req.file) return res.status(400).json({ error: "No se subió imagen" });
-    const logoUrl = "/uploads/" + req.file.filename;
-    res.json({ success: true, logoUrl });
+    if (!req.file) return res.status(400).json({ error: "Subí una imagen PNG, JPG o WEBP (máx. 3 MB)." });
+    const ext = path.extname(req.file.originalname || "").toLowerCase() || ".png";
+    const saved = await storage.saveFile({
+      folder: "uploads",
+      name: `logo_${req.userId}_${Date.now()}${ext}`,
+      buffer: req.file.buffer,
+      contentType: req.file.mimetype,
+      req,
+    });
+    res.json({ success: true, logoUrl: saved.relativeUrl });
   } catch (error) {
+    console.error("Error subiendo logo:", error);
     res.status(500).json({ error: "Error subiendo logo" });
   }
 });
 
-// Endpoint fallback para instalar impresora vía API
-router.post('/instalar-impresora', checkAuth, (req, res) => {
-  const os = require('os');
-  if (os.platform() !== 'win32') {
-    return res.status(400).json({ success: false, error: "La instalación de la impresora virtual solo está soportada en la aplicación de escritorio para Windows." });
-  }
-
-  const script = `
-$portName = "C:\\TickECO\\spool\\ticket.pdf"
-$printerName = "Impresora TickECO"
-$driverName = "Microsoft Print to PDF"
-if (!(Test-Path "C:\\TickECO\\spool")) { New-Item -ItemType Directory -Force -Path "C:\\TickECO\\spool" }
-Add-PrinterPort -Name $portName -ErrorAction SilentlyContinue
-Add-Printer -Name $printerName -PortName $portName -DriverName $driverName -ErrorAction SilentlyContinue
-  `;
-  const b64 = Buffer.from(script, 'utf16le').toString('base64');
-  const elevateCmd = `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -EncodedCommand ${b64}' -Verb RunAs -WindowStyle Hidden"`;
-  
-  exec(elevateCmd, (error) => {
-    if (error) {
-      return res.status(500).json({ success: false, error: error.message });
-    }
-    return res.json({ success: true });
+// La instalación de la impresora virtual y la impresión en papel las hace
+// el Conector de Windows en la PC del comercio (http://localhost:3005),
+// nunca el servidor web. Estos endpoints quedan solo por compatibilidad.
+router.post("/instalar-impresora", checkAuth, (req, res) => {
+  res.status(410).json({
+    success: false,
+    error: "La impresora virtual la instala el Conector EcoTicke para Windows. Descargalo desde /downloads/EcoTicke-Setup.exe",
   });
 });
 
-const pdfToPrinter = require("pdf-to-printer");
-
-router.post('/imprimir-bypass', checkAuth, async (req, res) => {
-  const os = require('os');
-  if (os.platform() !== 'win32') {
-    return res.status(400).json({ success: false, error: "La impresión directa en papel solo está soportada en la aplicación de escritorio para Windows." });
-  }
-
-  const { filePath } = req.body;
-  if (!filePath) return res.status(400).json({ success: false, error: "No filePath provided" });
-  
-  try {
-    await pdfToPrinter.print(filePath);
-    if (fs.existsSync(filePath)) {
-       fs.unlinkSync(filePath);
-    }
-    res.json({ success: true });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
+router.post("/imprimir-bypass", checkAuth, (req, res) => {
+  res.status(410).json({
+    success: false,
+    error: "La impresión en papel la hace el Conector EcoTicke en tu PC. No hace falta impresora: podés enviar por WhatsApp o Email.",
+  });
 });
 
 module.exports = router;
