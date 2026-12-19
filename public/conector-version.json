@@ -1,6 +1,6 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "url": "https://ecoticke.com/downloads/EcoTicke-Setup.exe",
-  "fecha": "2026-12-04",
-  "notas": "Detección automática de localhost:3000 en desarrollo, foco automático del navegador al capturar impresiones, reintento ante bloqueos del spooler de Windows e instalador más rápido."
+  "fecha": "2026-12-19",
+  "notas": "Instalador elevado NSIS que activa Microsoft Print to PDF y crea Impresora TickECO con permisos en C:\\ProgramData\\TickECO\\spool, log de instalación, fijado automático como impresora predeterminada, desinstalación limpia y estado real en el panel web."
 }

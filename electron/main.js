@@ -1,16 +1,18 @@
 // =====================================================================
-// Conector EcoTicke para Windows (v2.1.0)
+// Conector EcoTicke para Windows (v2.2.0)
 // ---------------------------------------------------------------------
 // Objetivo: que el comercio NO use papel. Crea la impresora virtual
-// "Impresora TickECO"; cuando el sistema de facturación imprime ahí, el
-// archivo se captura y el panel web abre automáticamente la vista previa
-// lista para mandar por WhatsApp o Email.
+// "Impresora TickECO" (con permisos elevados en el instalador NSIS);
+// cuando el sistema de facturación imprime ahí, el archivo se captura
+// al instante y el panel web abre la vista previa lista para mandar por
+// WhatsApp o Email.
 //
-// - Detecta automáticamente si corre el servidor local (http://localhost:3000)
-//   o el sitio en la nube (https://ecoticke.com), evitando errores 500 remotos.
-// - Funciona aunque no haya ninguna impresora física.
-// - "Imprimir en papel" es opcional y solo si hay impresora física.
-// - Si no hay ningún panel abierto, abre el navegador con la vista previa.
+// - Spool principal en C:\ProgramData\TickECO\spool (escribible por
+//   SYSTEM y Users en cualquier PC Windows), manteniendo vigilancia
+//   sobre C:\TickECO\spool si ya existe (sin borrar ticket.pdf).
+// - Log real sin silenciar errores en C:\ProgramData\TickECO\install.log.
+// - Reporta estado real de impresora, driver y predeterminada al panel.
+// - Detecta automáticamente localhost:3000 o https://ecoticke.com.
 // - Escucha dual-loopback en puerto 3005 (127.0.0.1 y ::1).
 // =====================================================================
 const { app, Tray, Menu, Notification, shell, nativeImage, dialog } = require("electron");
@@ -23,9 +25,16 @@ const { execFile } = require("child_process");
 const DEFAULT_REMOTE_URL = (process.env.ECOTICKE_URL || "https://ecoticke.com").replace(/\/+$/, "");
 const VERSION_URL = DEFAULT_REMOTE_URL + "/conector-version.json";
 const PORT = 3005;
-const SPOOL_DIR = path.join("C:\\", "TickECO", "spool");
+
+const BASE_DATA_DIR = path.join("C:\\", "ProgramData", "TickECO");
+const SPOOL_DIR = path.join(BASE_DATA_DIR, "spool");
 const CAPTURE_DIR = path.join(SPOOL_DIR, "capturas");
+const INSTALL_LOG = path.join(BASE_DATA_DIR, "install.log");
+const LEGACY_SPOOL_DIR = path.join("C:\\", "TickECO", "spool");
+
 const PRINTER_NAME = "Impresora TickECO";
+const DRIVER_NAME = "Microsoft Print to PDF";
+const PRINTER_PORT = path.join(SPOOL_DIR, "ticket.pdf");
 
 const ALLOWED_ORIGINS = [
   /^https:\/\/(www\.)?ecoticke\.com$/,
@@ -36,11 +45,46 @@ const ALLOWED_ORIGINS = [
 let tray = null;
 let sseClients = [];
 let httpServers = [];
-let printerStatus = { installed: false, driverMissing: false };
+let printerStatus = {
+  checked: false,
+  checkedAt: 0,
+  installed: false,
+  driverMissing: false,
+  portName: null,
+  driverName: null,
+  portOk: false,
+  isDefault: false,
+  lastError: null,
+};
 let physicalCache = { at: 0, list: [], defaultName: null };
 let updateInfo = null;
 let lastCaptures = [];
 let lastPanelOrigin = null;
+
+function logInstall(level, message) {
+  const line = `[${new Date().toISOString()}] [CONECTOR-${level}] ${message}\n`;
+  try {
+    fs.mkdirSync(BASE_DATA_DIR, { recursive: true });
+    fs.appendFileSync(INSTALL_LOG, line, "utf8");
+  } catch (_) {}
+  if (level === "ERROR") console.error(line.trim());
+  else console.log(line.trim());
+}
+
+function getPowerShellPath() {
+  const winDir = process.env.WINDIR || "C:\\Windows";
+  const sysNative = path.join(winDir, "SysNative", "WindowsPowerShell", "v1.0", "powershell.exe");
+  if (fs.existsSync(sysNative)) return sysNative;
+  const sys32 = path.join(winDir, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  if (fs.existsSync(sys32)) return sys32;
+  return "powershell.exe";
+}
+
+function getSetupScriptPath() {
+  const packagedPath = path.join(process.resourcesPath || "", "scripts", "setup-printer.ps1");
+  if (process.resourcesPath && fs.existsSync(packagedPath)) return packagedPath;
+  return path.join(__dirname, "scripts", "setup-printer.ps1");
+}
 
 function isAllowedOrigin(origin) {
   return !!(origin && ALLOWED_ORIGINS.some((re) => re.test(origin)));
@@ -92,9 +136,13 @@ if (!app.requestSingleInstanceLock()) {
     httpServers = [];
   });
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     if (process.platform === "win32") app.setAppUserModelId("com.ecoticke.app");
-    try { fs.mkdirSync(CAPTURE_DIR, { recursive: true }); } catch (e) { console.error("No se pudo crear la carpeta spool:", e); }
+    try {
+      fs.mkdirSync(CAPTURE_DIR, { recursive: true });
+    } catch (e) {
+      logInstall("ERROR", `No se pudo crear carpeta spool '${CAPTURE_DIR}': ${e.message}`);
+    }
 
     // Arrancar con Windows (solo en la versión instalada; ECOTICKE_NO_AUTOSTART=1 lo desactiva para pruebas)
     if (app.isPackaged && !process.env.ECOTICKE_NO_AUTOSTART) {
@@ -104,11 +152,11 @@ if (!app.requestSingleInstanceLock()) {
     createTray();
     startLocalServer();
     startPrinterWatcher();
-    installPrinterAuto();
+    await installPrinterAuto(false);
     checkForUpdate(false);
     setInterval(() => checkForUpdate(false), 6 * 60 * 60 * 1000);
 
-    if (!process.argv.includes("--oculto")) {
+    if (!process.argv.includes("--oculto") && printerStatus.installed) {
       notify("EcoTicke Conector activo", "Imprimí a 'Impresora TickECO' y se abre la vista previa para mandar por WhatsApp o Email. No hace falta impresora.");
     }
   });
@@ -128,17 +176,38 @@ function createTray() {
   refreshTrayMenu();
 }
 
+function getPrinterStatusLabel() {
+  if (!printerStatus.checked) return "⏳ Verificando impresora…";
+  if (printerStatus.installed) {
+    return printerStatus.isDefault
+      ? `✅ ${PRINTER_NAME} lista (predeterminada)`
+      : `✅ ${PRINTER_NAME} lista`;
+  }
+  if (printerStatus.driverMissing) return "⚠️ Falta 'Microsoft Print to PDF'";
+  return `⚠️ ${PRINTER_NAME} no instalada`;
+}
+
 function refreshTrayMenu() {
   if (!tray) return;
   const items = [
     { label: `EcoTicke Conector v${app.getVersion()}`, enabled: false },
-    { label: printerStatus.installed ? `✅ ${PRINTER_NAME} lista` : (printerStatus.driverMissing ? "⚠️ Falta 'Microsoft Print to PDF'" : "⏳ Preparando impresora…"), enabled: false },
+    { label: getPrinterStatusLabel(), enabled: false },
     { label: sseClients.length ? `🟢 Panel conectado (${sseClients.length})` : "⚪ Panel no abierto (se abre solo al imprimir)", enabled: false },
     { type: "separator" },
     { label: "Abrir panel EcoTicke", click: () => openPanel("/main") },
     { label: "Imprimir prueba (sin papel)", click: () => createTestPrint().catch((e) => notify("No se pudo crear la prueba", e.message)) },
+    {
+      label: "⭐ Fijar como impresora predeterminada",
+      enabled: printerStatus.installed,
+      click: async () => {
+        const ok = await setEcoTickeAsDefaultPrinter(false);
+        if (ok) notify("Impresora predeterminada", `'${PRINTER_NAME}' quedó fijada como predeterminada en Windows.`);
+        else notify("No se pudo fijar", "Probá reparando la impresora virtual desde este mismo menú.");
+      },
+    },
     { label: "Ver carpeta de capturas", click: () => shell.openPath(CAPTURE_DIR) },
-    { label: "Reinstalar impresora virtual", click: () => installPrinterAuto(true) },
+    { label: "🔧 Reparar / Reinstalar impresora virtual", click: () => installPrinterAuto(true) },
+    { label: "📄 Ver log de instalación", click: () => shell.openPath(INSTALL_LOG) },
     { label: "Guía de instalación", click: () => openPanel("/guias/instalar-conector-windows") },
     { type: "separator" },
     updateInfo
@@ -163,6 +232,29 @@ function notify(title, body) {
   } catch (_) {}
 }
 
+function runPowerShell(script, timeout = 25000) {
+  return new Promise((resolve) => {
+    const b64 = Buffer.from(script, "utf16le").toString("base64");
+    execFile(
+      getPowerShellPath(),
+      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-EncodedCommand", b64],
+      { windowsHide: true, timeout },
+      (error, stdout, stderr) => resolve({ error, stdout: String(stdout || ""), stderr: String(stderr || "") })
+    );
+  });
+}
+
+function runPowerShellFile(scriptPath, args = [], timeout = 90000) {
+  return new Promise((resolve) => {
+    execFile(
+      getPowerShellPath(),
+      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", scriptPath, ...args],
+      { windowsHide: true, timeout },
+      (error, stdout, stderr) => resolve({ error, stdout: String(stdout || ""), stderr: String(stderr || "") })
+    );
+  });
+}
+
 function focusBrowserWindow() {
   const script = `
 $ws = New-Object -ComObject WScript.Shell
@@ -173,55 +265,212 @@ if (-not $ws.AppActivate('Panel de Tickets')) {
   runPowerShell(script, 2500).catch(() => {});
 }
 
-/* ---------------- impresora virtual ---------------- */
-function runPowerShell(script, timeout = 20000) {
-  return new Promise((resolve) => {
-    const b64 = Buffer.from(script, "utf16le").toString("base64");
-    execFile("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-EncodedCommand", b64],
-      { windowsHide: true, timeout }, (error, stdout, stderr) => resolve({ error, stdout: String(stdout || ""), stderr: String(stderr || "") }));
-  });
+/* ---------------- impresora virtual y estado real ---------------- */
+function getPublicPrinterStatusPayload() {
+  const statusStr = printerStatus.installed
+    ? "ready"
+    : (printerStatus.driverMissing ? "driver_missing" : "printer_missing");
+  return {
+    status: statusStr,
+    connectorRunning: true,
+    printerInstalled: printerStatus.installed,
+    driverMissing: printerStatus.driverMissing,
+    portName: printerStatus.portName,
+    driverName: printerStatus.driverName,
+    portOk: printerStatus.portOk,
+    isDefaultPrinter: printerStatus.isDefault,
+    lastError: printerStatus.lastError,
+    installLogPath: INSTALL_LOG,
+  };
+}
+
+async function verifyPrinterState() {
+  const script = `
+$ErrorActionPreference = 'Stop'
+$printerName = '${PRINTER_NAME}'
+$driverName = '${DRIVER_NAME}'
+$expectedPort = '${PRINTER_PORT}'
+$legacyPort = 'C:\\TickECO\\spool\\ticket.pdf'
+$res = [ordered]@{
+  driverPresent = $false
+  printerExists = $false
+  portName = $null
+  driverName = $null
+  portOk = $false
+  isDefault = $false
+  error = $null
+}
+try {
+  $drv = Get-PrinterDriver -Name $driverName -ErrorAction SilentlyContinue
+  $res.driverPresent = [bool]$drv
+  $prn = Get-Printer -Name $printerName -ErrorAction SilentlyContinue
+  if ($prn) {
+    $res.printerExists = $true
+    $res.portName = [string]$prn.PortName
+    $res.driverName = [string]$prn.DriverName
+    $res.portOk = ($prn.PortName -eq $expectedPort -or $prn.PortName -eq $legacyPort) -and ($prn.DriverName -eq $driverName)
+  }
+  $def = Get-CimInstance -ClassName Win32_Printer -Filter "Default = TRUE" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($def -and $def.Name -eq $printerName) {
+    $res.isDefault = $true
+  }
+} catch {
+  $res.error = $_.Exception.Message
+}
+$res | ConvertTo-Json -Compress
+`;
+  const r = await runPowerShell(script, 15000);
+  const raw = r.stdout.trim();
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (_) {
+    const errMsg = (r.stderr || r.error?.message || raw || "Respuesta inválida al verificar impresora").trim();
+    logInstall("ERROR", `verifyPrinterState falló: ${errMsg}`);
+    printerStatus = {
+      checked: true,
+      checkedAt: Date.now(),
+      installed: false,
+      driverMissing: false,
+      portName: null,
+      driverName: null,
+      portOk: false,
+      isDefault: false,
+      lastError: errMsg,
+    };
+    refreshTrayMenu();
+    return printerStatus;
+  }
+
+  const installed = !!(parsed.printerExists && parsed.portOk);
+  let lastError = parsed.error || null;
+  if (!lastError && !installed) {
+    if (!parsed.driverPresent) lastError = `Falta el componente '${DRIVER_NAME}' en Windows.`;
+    else if (!parsed.printerExists) lastError = `La impresora '${PRINTER_NAME}' no está instalada.`;
+    else if (!parsed.portOk) lastError = `Puerto o controlador incorrecto (puerto='${parsed.portName}', driver='${parsed.driverName}').`;
+  }
+
+  printerStatus = {
+    checked: true,
+    checkedAt: Date.now(),
+    installed,
+    driverMissing: !parsed.driverPresent,
+    portName: parsed.portName || null,
+    driverName: parsed.driverName || null,
+    portOk: !!parsed.portOk,
+    isDefault: !!parsed.isDefault,
+    lastError,
+  };
+  refreshTrayMenu();
+  return printerStatus;
+}
+
+async function setEcoTickeAsDefaultPrinter(onlyFirstTime) {
+  const flagPath = path.join(app.getPath("userData"), "default-printer-initialized.flag");
+  if (onlyFirstTime && fs.existsSync(flagPath)) {
+    return printerStatus.isDefault;
+  }
+  const script = `
+$ErrorActionPreference = 'Stop'
+$winKey = 'HKCU:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows'
+if (Test-Path $winKey) {
+  Set-ItemProperty -Path $winKey -Name 'LegacyDefaultPrinterMode' -Value 1 -Type DWord
+}
+$net = New-Object -ComObject WScript.Network
+$net.SetDefaultPrinter('${PRINTER_NAME}')
+Write-Output 'DEFAULT_OK'
+`;
+  const r = await runPowerShell(script, 10000);
+  if (r.stdout.includes("DEFAULT_OK")) {
+    logInstall("INFO", `Impresora predeterminada fijada: '${PRINTER_NAME}'`);
+    try { fs.writeFileSync(flagPath, new Date().toISOString(), "utf8"); } catch (_) {}
+    await verifyPrinterState();
+    return printerStatus.isDefault;
+  }
+  logInstall("WARN", `No se pudo fijar impresora predeterminada: ${(r.stderr || r.error?.message || r.stdout).trim()}`);
+  return false;
+}
+
+async function repairPrinterElevated() {
+  const scriptPath = getSetupScriptPath();
+  if (!fs.existsSync(scriptPath)) {
+    const msg = `No se encontró setup-printer.ps1 en: ${scriptPath}`;
+    logInstall("ERROR", msg);
+    printerStatus.lastError = msg;
+    return printerStatus;
+  }
+  logInstall("INFO", `Ejecutando reparación elevada: ${scriptPath}`);
+  const escaped = scriptPath.replace(/'/g, "''");
+  const launcher = `Start-Process -FilePath '${getPowerShellPath().replace(/'/g, "''")}' -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','${escaped}')`;
+  const r = await runPowerShell(launcher, 180000);
+  if (r.error || r.stderr.trim()) {
+    logInstall("WARN", `repairPrinterElevated aviso/error: ${(r.stderr || r.error?.message || "").trim()}`);
+  }
+  await verifyPrinterState();
+  if (printerStatus.installed) {
+    await setEcoTickeAsDefaultPrinter(false);
+    notify("Impresora lista", `'${PRINTER_NAME}' quedó instalada y lista para capturar comprobantes.`);
+  }
+  return printerStatus;
 }
 
 async function installPrinterAuto(manual) {
-  const port = path.join(SPOOL_DIR, "ticket.pdf");
-  const script = `
-$ErrorActionPreference = 'SilentlyContinue'
-$portName = '${port}'
-$printerName = '${PRINTER_NAME}'
-$driverName = 'Microsoft Print to PDF'
-New-Item -ItemType Directory -Force -Path '${SPOOL_DIR}' | Out-Null
-if (-not (Get-PrinterDriver -Name $driverName)) { Write-Output 'NO_DRIVER'; exit }
-if (-not (Get-PrinterPort -Name $portName)) { Add-PrinterPort -Name $portName }
-if (-not (Get-Printer -Name $printerName)) { Add-Printer -Name $printerName -PortName $portName -DriverName $driverName }
-if (Get-Printer -Name $printerName) { Write-Output 'OK' } else { Write-Output 'FAIL' }
-`;
-  const r = await runPowerShell(script);
-  const out = r.stdout.trim();
-  printerStatus.installed = out.includes("OK");
-  printerStatus.driverMissing = out.includes("NO_DRIVER");
-  refreshTrayMenu();
+  await verifyPrinterState();
+  if (printerStatus.installed) {
+    logInstall("INFO", `Impresora '${PRINTER_NAME}' verificada OK (puerto='${printerStatus.portName}', default=${printerStatus.isDefault}).`);
+    if (!manual) await setEcoTickeAsDefaultPrinter(true);
+    else notify("Impresora lista", `'${PRINTER_NAME}' está instalada y operativa.`);
+    return printerStatus;
+  }
+
+  // Intentar instalar usando setup-printer.ps1 (si el usuario ya tiene privilegios o faltaba solo crearla)
+  const scriptPath = getSetupScriptPath();
+  if (fs.existsSync(scriptPath)) {
+    const r = await runPowerShellFile(scriptPath, [], 90000);
+    if (r.error || r.stderr.trim()) {
+      logInstall("WARN", `Intento setup-printer.ps1 sin elevación extra: ${(r.stderr || r.error?.message || r.stdout).trim()}`);
+    }
+    await verifyPrinterState();
+  }
 
   if (printerStatus.installed) {
-    console.log("Impresora TickECO instalada/verificada.");
-    if (manual) notify("Impresora lista", `'${PRINTER_NAME}' está instalada.`);
-  } else if (printerStatus.driverMissing) {
-    notify("Falta un componente de Windows", "Activá 'Microsoft Print to PDF' en 'Activar o desactivar características de Windows'. EcoTicke funciona igual desde el panel web.");
+    logInstall("INFO", `Impresora '${PRINTER_NAME}' creada/reparada automáticamente.`);
+    await setEcoTickeAsDefaultPrinter(!manual);
+    if (manual) notify("Impresora lista", `'${PRINTER_NAME}' quedó instalada correctamente.`);
+    return printerStatus;
+  }
+
+  logInstall("ERROR", `Impresora no disponible tras verificación inicial: ${printerStatus.lastError || "error desconocido"}`);
+  if (printerStatus.driverMissing) {
+    notify("Falta 'Microsoft Print to PDF'", "Windows requiere activar 'Microsoft Print to PDF'. Abrí el menú de la bandeja o el panel para repararla.");
   } else {
-    console.error("No se pudo instalar la impresora sin elevación:", r.stderr || out);
-    if (manual) {
+    notify("Impresora TickECO no instalada", "Hacé clic en el ícono de EcoTicke o en 'Reparar impresora' en el panel para instalarla como administrador.");
+  }
+
+  // Mostrar diálogo de reparación elevada tanto en modo manual como al arrancar (salvo en pruebas automáticas)
+  if (process.env.ECOTICKE_NO_PROMPT !== "1") {
+    try {
       const res = await dialog.showMessageBox({
-        type: "question",
-        buttons: ["Intentar como administrador", "Cancelar"],
-        message: "No se pudo crear la impresora virtual",
-        detail: "Windows pidió permisos. ¿Querés intentarlo como administrador? (EcoTicke funciona igual desde el panel web aunque no tengas impresora.)",
+        type: "warning",
+        buttons: ["Reparar como administrador", "Ver log", "Ahora no"],
+        defaultId: 0,
+        cancelId: 2,
+        title: "EcoTicke · Impresora virtual",
+        message: printerStatus.driverMissing
+          ? "Falta activar 'Microsoft Print to PDF' en Windows"
+          : `No se encontró '${PRINTER_NAME}' instalada en esta PC`,
+        detail: `${printerStatus.lastError || ""}\n\n¿Querés repararla automáticamente ahora como administrador? (EcoTicke web funciona igual sin impresora.)`,
       });
       if (res.response === 0) {
-        const b64 = Buffer.from(script, "utf16le").toString("base64");
-        await runPowerShell(`Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -EncodedCommand ${b64}'`, 120000);
-        setTimeout(() => installPrinterAuto(false), 1500);
+        await repairPrinterElevated();
+      } else if (res.response === 1) {
+        shell.openPath(INSTALL_LOG);
       }
+    } catch (e) {
+      logInstall("WARN", `No se pudo mostrar diálogo de reparación: ${e.message}`);
     }
   }
+  return printerStatus;
 }
 
 /* ---------------- impresoras físicas (para "Imprimir en papel") ---------------- */
@@ -259,13 +508,18 @@ function isInside(dir, p) {
 
 function startPrinterWatcher() {
   let chokidar;
-  try { chokidar = require("chokidar"); } catch (e) { console.error("chokidar no disponible", e); return; }
+  try { chokidar = require("chokidar"); } catch (e) { logInstall("ERROR", `chokidar no disponible: ${e.message}`); return; }
 
-  const watcher = chokidar.watch(SPOOL_DIR, {
+  const watchDirs = [SPOOL_DIR];
+  if (fs.existsSync(LEGACY_SPOOL_DIR)) {
+    watchDirs.push(LEGACY_SPOOL_DIR);
+  }
+
+  const watcher = chokidar.watch(watchDirs, {
     depth: 0,
     ignoreInitial: true,
     ignored: (p) => p === CAPTURE_DIR || p.startsWith(CAPTURE_DIR + path.sep) || /(^|[\\/])(~\$|\.)/.test(path.basename(p)) || /\.(tmp|crdownload|part)$/i.test(p),
-    awaitWriteFinish: { stabilityThreshold: 250, pollInterval: 50 },
+    awaitWriteFinish: { stabilityThreshold: 120, pollInterval: 30 },
   });
 
   const recent = new Map();
@@ -282,22 +536,23 @@ function startPrinterWatcher() {
         if (now - t > 10000) recent.delete(k);
       }
     }
-    captureFile(filePath).catch((e) => console.error("Error capturando impresión:", e));
+    captureFile(filePath).catch((e) => logInstall("ERROR", `Error capturando impresión '${filePath}': ${e.message}`));
   };
   watcher.on("add", onFile);
   watcher.on("change", onFile);
-  watcher.on("error", (e) => console.error("Watcher:", e));
+  watcher.on("error", (e) => logInstall("ERROR", `Watcher: ${e.message}`));
+  logInstall("INFO", `Watcher activo en: ${watchDirs.join(", ")}`);
 }
 
 async function readStableBuffer(filePath) {
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     try {
       const buf = await fs.promises.readFile(filePath);
       if (buf && buf.length > 0) return buf;
     } catch (e) {
-      if (!["EBUSY", "EACCES", "EPERM"].includes(e.code) && i === 5) throw e;
+      if (!["EBUSY", "EACCES", "EPERM"].includes(e.code) && i === 11) throw e;
     }
-    await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, 120));
   }
   return Buffer.alloc(0);
 }
@@ -460,7 +715,8 @@ async function handleRequest(req, res) {
 
       case "/api/printer/download-spool": {
         const p = url.searchParams.get("path");
-        if (!p || !isInside(SPOOL_DIR, p) || !fs.existsSync(p)) return json(res, 404, { success: false, error: "No encontrado" });
+        const allowedPath = p && (isInside(SPOOL_DIR, p) || isInside(LEGACY_SPOOL_DIR, p));
+        if (!allowedPath || !fs.existsSync(p)) return json(res, 404, { success: false, error: "No encontrado" });
         const stat = fs.statSync(p);
         const ext = path.extname(p).toLowerCase();
         const type = ext === ".png" ? "image/png"
@@ -473,7 +729,8 @@ async function handleRequest(req, res) {
 
       case "/api/printer/bypass-print": {
         const data = JSON.parse((await readBody(req)).toString() || "{}");
-        if (!data.filePath || !isInside(SPOOL_DIR, data.filePath) || !fs.existsSync(data.filePath)) return json(res, 404, { success: false, error: "Archivo no encontrado" });
+        const allowedPath = data.filePath && (isInside(SPOOL_DIR, data.filePath) || isInside(LEGACY_SPOOL_DIR, data.filePath));
+        if (!allowedPath || !fs.existsSync(data.filePath)) return json(res, 404, { success: false, error: "Archivo no encontrado" });
         const printer = await printOnPaper(data.filePath);
         if (isInside(CAPTURE_DIR, data.filePath)) fs.promises.unlink(data.filePath).catch(() => {});
         lastCaptures = lastCaptures.filter((f) => f !== data.filePath);
@@ -502,19 +759,45 @@ async function handleRequest(req, res) {
       }
 
       case "/api/printer/status": {
+        const force = url.searchParams.get("refresh") === "1";
+        if (force || !printerStatus.checked || Date.now() - printerStatus.checkedAt > 10000) {
+          await verifyPrinterState();
+        }
         const phys = await getPhysicalPrinters(false);
         return json(res, 200, {
           success: true,
-          status: "installed",
+          ...getPublicPrinterStatusPayload(),
           version: app.getVersion(),
-          printerInstalled: printerStatus.installed,
-          driverMissing: printerStatus.driverMissing,
           physicalPrinters: phys.list,
           panelesConectados: sseClients.length,
           panelUrl: await resolvePanelUrl(),
           lastPanelOrigin,
           spoolDir: SPOOL_DIR,
           update: updateInfo ? updateInfo.version : null,
+        });
+      }
+
+      case "/api/printer/repair": {
+        if (req.method !== "POST") return json(res, 405, { success: false, error: "Usá POST" });
+        await repairPrinterElevated();
+        return json(res, 200, {
+          success: printerStatus.installed,
+          ...getPublicPrinterStatusPayload(),
+          version: app.getVersion(),
+        });
+      }
+
+      case "/api/printer/set-default": {
+        if (req.method !== "POST") return json(res, 405, { success: false, error: "Usá POST" });
+        if (!printerStatus.installed) await verifyPrinterState();
+        if (!printerStatus.installed) {
+          return json(res, 400, { success: false, error: `Primero instalá '${PRINTER_NAME}'.`, ...getPublicPrinterStatusPayload() });
+        }
+        const ok = await setEcoTickeAsDefaultPrinter(false);
+        return json(res, ok ? 200 : 500, {
+          success: ok,
+          ...getPublicPrinterStatusPayload(),
+          version: app.getVersion(),
         });
       }
 

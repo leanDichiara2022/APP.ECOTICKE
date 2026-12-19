@@ -264,7 +264,7 @@
   <script src="/scripts/main-extra.js?v=1.2"></script>
   <script src="/js/eco-ui.js?v=1"></script>
   <script src="/js/main.js?v=1.3"></script>
-  <script src="/js/envio-rapido.js?v=5"></script>
+  <script src="/js/envio-rapido.js?v=6"></script>
 
   <!-- CAMBIO: BASE_URL dinámico -->
   <script>
@@ -506,26 +506,60 @@
         b.textContent = txt;
       });
 
-      // Estado del conector (opcional). Sin conector la web funciona igual.
+      // Estado real del conector e impresora virtual (opcional). Sin conector la web funciona igual.
       document.addEventListener('eco-connector', (ev) => {
         const c = ev.detail || {};
         const el = document.getElementById('connectorStatus');
         if (!el) return;
-        if (c.online) {
+        const escTxt = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+        if (!c.online) {
+          el.innerHTML = "ℹ️ Conector no detectado en esta PC. No es obligatorio: podés generar y enviar comprobantes igual." +
+            ' <button type="button" id="btnReconnectConnector" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid #0284c7;background:#fff;color:#0284c7;font-weight:bold;cursor:pointer;">🔄 Reconectar</button>' +
+            ' <a href="/downloads/EcoTicke-Setup.exe" style="margin-left:6px;color:#0284c7;font-weight:bold;">⬇️ Descargar Conector</a>';
+          el.style.color = "#555";
+          document.getElementById('btnReconnectConnector')?.addEventListener('click', () => {
+            EcoEnvio.reconnect();
+          });
+        } else if (c.driverMissing) {
+          el.innerHTML = "⚠️ <b>Falta 'Microsoft Print to PDF' en Windows</b> (conector v" + escTxt(c.version || "2.2.0") + "). " +
+            "Activá esa característica en Windows o tocá reparar como administrador." +
+            ' <button type="button" id="btnRepairPrinter" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid #d97706;background:#fffbeb;color:#b45309;font-weight:bold;cursor:pointer;">🔧 Reparar como administrador</button>';
+          el.style.color = "#b45309";
+          document.getElementById('btnRepairPrinter')?.addEventListener('click', (e) => {
+            const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Reparando…";
+            EcoEnvio.repairPrinter().then((r) => {
+              showInlineToast(r && r.printerInstalled ? "✅ Impresora TickECO lista" : "⚠️ Aún falta 'Microsoft Print to PDF'", r && r.printerInstalled ? "success" : "error");
+            }).catch(() => showInlineToast("❌ No se pudo reparar la impresora", "error"));
+          });
+        } else if (!c.printerInstalled) {
+          const detail = c.lastError ? ` (${escTxt(c.lastError)})` : "";
+          el.innerHTML = "⚠️ <b>Conector activo, pero 'Impresora TickECO' no está instalada</b>" + detail + "." +
+            ' <button type="button" id="btnRepairPrinter" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid #d97706;background:#fffbeb;color:#b45309;font-weight:bold;cursor:pointer;">🔧 Instalar / Reparar impresora</button>';
+          el.style.color = "#b45309";
+          document.getElementById('btnRepairPrinter')?.addEventListener('click', (e) => {
+            const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Instalando…";
+            EcoEnvio.repairPrinter().then((r) => {
+              showInlineToast(r && r.printerInstalled ? "✅ Impresora TickECO instalada" : "⚠️ No se pudo instalar: revisá install.log", r && r.printerInstalled ? "success" : "error");
+            }).catch(() => showInlineToast("❌ No se pudo comunicar con el conector", "error"));
+          });
+        } else {
           const fisicas = (c.physicalPrinters || []).length;
-          el.innerHTML = "✅ <b>Conector activo</b> en esta PC (v" + (c.version || "2.1.0") + "). Las impresiones a 'Impresora TickECO' se abren solas acá." +
+          const defHtml = c.isDefaultPrinter
+            ? ' <span>⭐ <b>Predeterminada</b></span>'
+            : ' <button type="button" id="btnSetDefaultPrinter" style="margin-left:6px;padding:4px 10px;border-radius:6px;border:1px solid #7c3aed;background:#fff;color:#6d28d9;font-weight:bold;cursor:pointer;">⭐ Fijar como predeterminada</button>';
+          el.innerHTML = "✅ <b>Conector e Impresora TickECO activos</b> en esta PC (v" + escTxt(c.version || "2.2.0") + ")." +
             (fisicas ? ` (Impresora física detectada: ${fisicas})` : " Sin impresora física: no hace falta.") +
+            defHtml +
             ' <button type="button" id="btnTestPrintSpool" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid #139b2d;background:#fff;color:#139b2d;font-weight:bold;cursor:pointer;">🖨️ Probar captura de impresora</button>';
           el.style.color = "#15803d";
           document.getElementById('btnTestPrintSpool')?.addEventListener('click', () => {
             fetch('http://localhost:3005/api/printer/test-print').catch(() => showInlineToast('❌ No se pudo comunicar con el conector', 'error'));
           });
-        } else {
-          el.innerHTML = "ℹ️ Conector no detectado en esta PC. No es obligatorio: podés generar y enviar comprobantes igual." +
-            ' <button type="button" id="btnReconnectConnector" style="margin-left:8px;padding:4px 10px;border-radius:6px;border:1px solid #0284c7;background:#fff;color:#0284c7;font-weight:bold;cursor:pointer;">🔄 Reconectar</button>';
-          el.style.color = "#555";
-          document.getElementById('btnReconnectConnector')?.addEventListener('click', () => {
-            EcoEnvio.reconnect();
+          document.getElementById('btnSetDefaultPrinter')?.addEventListener('click', (e) => {
+            const b = e.currentTarget; b.disabled = true; b.textContent = "⏳ Fijando…";
+            EcoEnvio.setDefaultPrinter().then((r) => {
+              showInlineToast(r && r.isDefaultPrinter ? "⭐ Impresora TickECO fijada como predeterminada" : "⚠️ No se pudo fijar como predeterminada", r && r.isDefaultPrinter ? "success" : "error");
+            }).catch(() => showInlineToast("❌ Error al fijar predeterminada", "error"));
           });
         }
       });

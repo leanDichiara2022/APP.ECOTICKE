@@ -87,10 +87,17 @@
   /* ---------------- conector local ---------------- */
   function checkConnector(force) {
     if (!force && Date.now() - connector.checkedAt < 10000) return Promise.resolve(connector);
-    return fetchTimeout(CONNECTOR + "/api/printer/status?origin=" + encodeURIComponent(location.origin), {}, 1500)
+    var qs = "?origin=" + encodeURIComponent(location.origin) + (force ? "&refresh=1" : "");
+    return fetchTimeout(CONNECTOR + "/api/printer/status" + qs, {}, 3500)
       .then(function (r) { return r.json(); })
       .then(function (d) {
         connector.online = !!(d && d.success);
+        connector.status = (d && d.status) || (d && d.printerInstalled ? "ready" : "printer_missing");
+        connector.printerInstalled = !!(d && d.printerInstalled);
+        connector.driverMissing = !!(d && d.driverMissing);
+        connector.isDefaultPrinter = !!(d && d.isDefaultPrinter);
+        connector.lastError = (d && d.lastError) || null;
+        connector.installLogPath = (d && d.installLogPath) || "C:\\ProgramData\\TickECO\\install.log";
         connector.physicalPrinters = (d && d.physicalPrinters) || [];
         connector.version = (d && d.version) || null;
         connector.checkedAt = Date.now();
@@ -98,6 +105,11 @@
       })
       .catch(function () {
         connector.online = false;
+        connector.status = "offline";
+        connector.printerInstalled = false;
+        connector.driverMissing = false;
+        connector.isDefaultPrinter = false;
+        connector.lastError = null;
         connector.physicalPrinters = [];
         connector.checkedAt = Date.now();
         return connector;
@@ -105,6 +117,24 @@
       .then(function (c) {
         document.dispatchEvent(new CustomEvent("eco-connector", { detail: c }));
         return c;
+      });
+  }
+
+  function repairPrinter() {
+    return fetchTimeout(CONNECTOR + "/api/printer/repair", { method: "POST" }, 180000)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        checkConnector(true);
+        return d;
+      });
+  }
+
+  function setDefaultPrinter() {
+    return fetchTimeout(CONNECTOR + "/api/printer/set-default", { method: "POST" }, 15000)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        checkConnector(true);
+        return d;
       });
   }
 
@@ -730,6 +760,8 @@
     demo: demo,
     listenConnector: listenConnector,
     reconnect: function () { retry = 1000; listenConnector(); return checkConnector(true); },
+    repairPrinter: repairPrinter,
+    setDefaultPrinter: setDefaultPrinter,
     handleSpoolParam: handleSpoolParam,
     checkConnector: checkConnector,
     connector: connector,

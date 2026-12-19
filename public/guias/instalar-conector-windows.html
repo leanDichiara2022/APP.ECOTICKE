@@ -144,7 +144,7 @@
           <strong>Superá Windows SmartScreen (si aparece):</strong> si Windows muestra "Windows protegió su PC", hacé clic en <strong>"Más información"</strong> y luego en <strong>"Ejecutar de todas formas"</strong>.
         </li>
         <li>
-          <strong>Creación de la impresora virtual:</strong> el asistente crea la impresora <code>Impresora TickECO</code> usando el controlador <strong>"Microsoft Print to PDF"</strong> de Windows, con salida en <code>C:\TickECO\spool</code>. No hace falta enchufar una impresora física.
+          <strong>Creación automática de la impresora virtual:</strong> el instalador solicita permisos de administrador una sola vez, verifica o activa <strong>"Microsoft Print to PDF"</strong>, crea la impresora <code>Impresora TickECO</code> con salida en <code>C:\ProgramData\TickECO\spool</code> (con permisos para todos los usuarios y registro en <code>C:\ProgramData\TickECO\install.log</code>) y la deja fijada como predeterminada para abrir la vista previa al instante. No hace falta enchufar una impresora física.
         </li>
         <li>
           <strong>Inicio automático:</strong> el Conector queda configurado para arrancar solo con Windows cada vez que prendés la PC.
@@ -156,7 +156,7 @@
       <ul>
         <li><strong>Abrir panel:</strong> abre tu panel web de EcoTicke en el navegador.</li>
         <li><strong>Imprimir prueba:</strong> envía un ticket de prueba para validar la captura hacia el navegador.</li>
-        <li><strong>Ver carpeta:</strong> abre <code>C:\TickECO\spool</code> en el Explorador de Windows.</li>
+        <li><strong>Ver carpeta:</strong> abre <code>C:\ProgramData\TickECO\spool\capturas</code> en el Explorador de Windows.</li>
         <li><strong>Buscar actualización:</strong> comprueba si hay una versión más reciente del Conector.</li>
         <li><strong>Salir:</strong> cierra el Conector en segundo plano (mientras esté cerrado no capturará nuevas impresiones).</li>
       </ul>
@@ -221,7 +221,7 @@
       <ol>
         <li>Abrí <strong>Configuración → Aplicaciones</strong> en Windows.</li>
         <li>Buscá <strong>EcoTicke</strong> y seleccioná <strong>Desinstalar</strong>.</li>
-        <li>Si querés, revisá <em>Impresoras y escáneres</em> y la carpeta <code>C:\TickECO\spool</code> para limpiar restos de prueba. Tu cuenta, historial y contactos siguen disponibles en <code>ecoticke.com</code>.</li>
+        <li>Si querés, revisá <em>Impresoras y escáneres</em>: el desinstalador elimina automáticamente <code>Impresora TickECO</code> y su puerto de spool. El log de diagnóstico queda en <code>C:\ProgramData\TickECO\install.log</code>. Tu cuenta, historial y contactos siguen disponibles en <code>ecoticke.com</code>.</li>
       </ol>
 
       <h2 id="preguntas-rapidas">Preguntas rápidas</h2>

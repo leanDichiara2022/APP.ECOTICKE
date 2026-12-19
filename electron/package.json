@@ -1,6 +1,6 @@
 {
   "name": "ecoticke-conector",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Conector EcoTicke para Windows: impresora virtual sin papel con vista previa para WhatsApp y Email",
   "author": "Leandro Javier Dichiara",
@@ -37,18 +37,25 @@
     "asarUnpack": [
       "node_modules/pdf-to-printer/**/*.exe"
     ],
+    "extraResources": [
+      {
+        "from": "scripts",
+        "to": "scripts"
+      }
+    ],
     "win": {
       "target": [
         "nsis"
       ],
       "icon": "assets/icon.png",
-      "requestedExecutionLevel": "asInvoker"
+      "requestedExecutionLevel": "requireAdministrator"
     },
     "nsis": {
       "artifactName": "EcoTicke-Setup.exe",
       "oneClick": true,
-      "perMachine": false,
-      "allowElevation": false,
+      "perMachine": true,
+      "allowElevation": true,
+      "include": "build/installer.nsh",
       "runAfterFinish": true,
       "createDesktopShortcut": false,
       "createStartMenuShortcut": true,

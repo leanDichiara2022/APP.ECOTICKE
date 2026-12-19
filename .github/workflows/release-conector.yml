@@ -1,0 +1,152 @@
+name: Release Conector EcoTicke (Windows Clean VM)
+
+on:
+  push:
+    tags:
+      - "conector-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release (ej: conector-v2.2.0)"
+        required: false
+        default: "conector-v2.2.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install connector dependencies
+        run: npm --prefix electron ci --no-audit --no-fund
+
+      - name: Build Windows NSIS installer
+        shell: pwsh
+        run: |
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          npm --prefix electron run dist
+          $exe = Get-Item "electron/dist/EcoTicke-Setup.exe"
+          Write-Host "Instalador compilado: $($exe.FullName) ($($exe.Length) bytes)"
+
+      - name: Clean VM test - Silent install, printer check, status API, uninstall check
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          Write-Host "=== 1) Instalacion silenciosa en VM limpia ==="
+          $installer = Resolve-Path "electron\dist\EcoTicke-Setup.exe"
+          $proc = Start-Process -FilePath $installer -ArgumentList "/S" -Wait -PassThru
+          Write-Host "Exit code instalador: $($proc.ExitCode)"
+          if ($proc.ExitCode -ne 0) { throw "El instalador fallo con exit code $($proc.ExitCode)" }
+
+          Write-Host "=== 2) Log de instalacion (C:\ProgramData\TickECO\install.log) ==="
+          if (-not (Test-Path "C:\ProgramData\TickECO\install.log")) {
+            throw "No se genero C:\ProgramData\TickECO\install.log"
+          }
+          Get-Content "C:\ProgramData\TickECO\install.log"
+
+          Write-Host "=== 3) Permisos de C:\ProgramData\TickECO\spool ==="
+          if (-not (Test-Path "C:\ProgramData\TickECO\spool\capturas")) {
+            throw "No se creo C:\ProgramData\TickECO\spool\capturas"
+          }
+          $acl = & icacls.exe "C:\ProgramData\TickECO\spool"
+          Write-Host ($acl -join "`n")
+
+          Write-Host "=== 4) Verificacion de Impresora TickECO ==="
+          $printer = Get-Printer -Name "Impresora TickECO" -ErrorAction Stop
+          $printer | Format-List Name, PortName, DriverName
+          $expectedPort = "C:\ProgramData\TickECO\spool\ticket.pdf"
+          if ($printer.PortName -ne $expectedPort) {
+            throw "Puerto inesperado: $($printer.PortName) (esperado: $expectedPort)"
+          }
+          if ($printer.DriverName -ne "Microsoft Print to PDF") {
+            throw "Driver inesperado: $($printer.DriverName)"
+          }
+
+          Write-Host "=== 5) Verificacion de API local :3005 del conector instalado ==="
+          $appExe = "C:\Program Files\EcoTicke\EcoTicke.exe"
+          if (-not (Test-Path $appExe)) {
+            $appExe = Join-Path $env:LOCALAPPDATA "Programs\EcoTicke\EcoTicke.exe"
+          }
+          if (-not (Test-Path $appExe)) {
+            throw "No se encontro EcoTicke.exe instalado"
+          }
+          Write-Host "Ejecutando conector instalado: $appExe"
+          $env:ECOTICKE_NO_AUTOSTART = "1"
+          $env:ECOTICKE_NO_PROMPT = "1"
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          $appProc = Start-Process -FilePath $appExe -ArgumentList "--oculto" -PassThru
+
+          $status = $null
+          for ($i = 0; $i -lt 40; $i++) {
+            Start-Sleep -Milliseconds 500
+            try {
+              $status = Invoke-RestMethod -Uri "http://127.0.0.1:3005/api/printer/status?refresh=1" -TimeoutSec 5
+              if ($status.success) { break }
+            } catch {}
+          }
+          if (-not $status) { throw "El conector no respondio en http://127.0.0.1:3005/api/printer/status" }
+          Write-Host "Status JSON: $($status | ConvertTo-Json -Compress)"
+          if ($status.status -ne "ready" -or -not $status.printerInstalled -or $status.driverMissing) {
+            throw "Estado inesperado del conector: $($status | ConvertTo-Json -Compress)"
+          }
+
+          Get-Process -Name "EcoTicke" -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+
+          Write-Host "=== 6) Desinstalacion silenciosa y limpieza de impresora + puerto ==="
+          $uninst = "C:\Program Files\EcoTicke\Uninstall EcoTicke.exe"
+          if (-not (Test-Path $uninst)) {
+            $uninst = Join-Path $env:LOCALAPPDATA "Programs\EcoTicke\Uninstall EcoTicke.exe"
+          }
+          if (-not (Test-Path $uninst)) {
+            throw "No se encontro Uninstall EcoTicke.exe"
+          }
+          $uProc = Start-Process -FilePath $uninst -ArgumentList "/S" -Wait -PassThru
+          Write-Host "Exit code desinstalador: $($uProc.ExitCode)"
+          Start-Sleep -Seconds 3
+
+          $remPrinter = Get-Printer -Name "Impresora TickECO" -ErrorAction SilentlyContinue
+          $remPort = Get-PrinterPort -Name $expectedPort -ErrorAction SilentlyContinue
+          if ($remPrinter) { throw "La impresora no se elimino al desinstalar" }
+          if ($remPort) { throw "El puerto no se elimino al desinstalar" }
+
+          Write-Host "=== Log final tras desinstalacion ==="
+          Get-Content "C:\ProgramData\TickECO\install.log"
+          Write-Host "CLEAN_VM_VERIFICATION=PASSED"
+
+      - name: Publish GitHub Release with EcoTicke-Setup.exe
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } elseif ("${{ inputs.tag }}") { "${{ inputs.tag }}" } else { "conector-v2.2.0" }
+          Write-Host "Publicando Release para tag: $tag"
+          $exists = $false
+          try {
+            gh release view $tag --repo "${{ github.repository }}" | Out-Null
+            $exists = ($LASTEXITCODE -eq 0)
+          } catch {}
+
+          if ($exists) {
+            gh release upload $tag "electron/dist/EcoTicke-Setup.exe" --clobber --repo "${{ github.repository }}"
+            gh release edit $tag --latest --repo "${{ github.repository }}"
+          } else {
+            gh release create $tag "electron/dist/EcoTicke-Setup.exe" `
+              --repo "${{ github.repository }}" `
+              --title "EcoTicke Conector Windows ($tag)" `
+              --notes "Instalador oficial de EcoTicke Conector para Windows con creacion automatica elevada de Impresora TickECO, permisos en C:\ProgramData\TickECO\spool, log de instalacion, fijado como predeterminada y desinstalacion limpia." `
+              --latest
+          }
+          Write-Host "RELEASE_URL=https://github.com/${{ github.repository }}/releases/latest/download/EcoTicke-Setup.exe"

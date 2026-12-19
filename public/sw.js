@@ -3,7 +3,7 @@
 // - Copia en caché solo como respaldo sin conexión.
 // - NO intercepta: el conector local (localhost:3005), la API, los comprobantes,
 //   version.json ni nada de otros dominios (AdSense, fuentes, WhatsApp).
-const CACHE_NAME = 'ecoticke-v5';
+const CACHE_NAME = 'ecoticke-v6';
 const PRECACHE = [
   '/',
   '/css/index.css',

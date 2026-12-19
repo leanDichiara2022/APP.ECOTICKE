@@ -155,14 +155,34 @@
       
       async function checkPrinterStatus() {
          try {
-            const res = await fetch('http://localhost:3005/api/printer/status');
+            const res = await fetch('http://localhost:3005/api/printer/status?refresh=1');
             const data = await res.json();
-            if (data.success) {
+            if (data.success && data.printerInstalled) {
                localStorage.setItem('printerInstalled', 'true');
                if (btnInstall) btnInstall.style.display = 'none';
                if (status) {
-                 status.innerHTML = "✅ <b>Conectado</b> - El conector está activo en esta PC" + ((data.physicalPrinters || []).length ? "" : " (sin impresora física: no hace falta)");
+                 status.innerHTML = "✅ <b>Conectado</b> - Impresora TickECO lista en esta PC" + (data.isDefaultPrinter ? " (⭐ predeterminada)" : "") + ((data.physicalPrinters || []).length ? "" : " (sin impresora física: no hace falta)");
                  status.style.color = "green";
+               }
+               return true;
+            }
+            if (data.success) {
+               localStorage.removeItem('printerInstalled');
+               if (btnInstall) btnInstall.style.display = 'inline-block';
+               if (status) {
+                 const msg = data.driverMissing
+                   ? "⚠️ <b>Falta 'Microsoft Print to PDF'</b> en Windows. Activá esa característica o tocá reparar."
+                   : "⚠️ <b>Conector activo, pero 'Impresora TickECO' no está instalada.</b>";
+                 status.innerHTML = msg + ' <button type="button" id="btnCfgRepair" style="margin-left:6px;padding:5px 12px;border-radius:6px;border:1px solid #d97706;background:#fffbeb;color:#b45309;font-weight:bold;cursor:pointer;">🔧 Reparar impresora</button>';
+                 status.style.color = "#b45309";
+                 document.getElementById('btnCfgRepair')?.addEventListener('click', async (e) => {
+                   e.currentTarget.disabled = true;
+                   e.currentTarget.textContent = "⏳ Reparando…";
+                   try {
+                     await fetch('http://localhost:3005/api/printer/repair', { method: 'POST' });
+                   } catch (_) {}
+                   checkPrinterStatus();
+                 });
                }
                return true;
             }
