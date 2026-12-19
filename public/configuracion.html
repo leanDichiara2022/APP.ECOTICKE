@@ -196,9 +196,21 @@
          }
       }
 
-      // Check on load and every 5 seconds
-      checkPrinterStatus();
-      setInterval(checkPrinterStatus, 15000);
+      // Detectar si este dispositivo es una PC con Windows (fuera de Windows no hace polling a localhost:3005)
+      const ua = navigator.userAgent || "";
+      const isMobileOrTablet = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+      const isWin = !isMobileOrTablet && (/Windows/i.test(ua) || /Win/i.test(navigator.platform || ""));
+
+      if (isWin) {
+        checkPrinterStatus();
+        setInterval(checkPrinterStatus, 15000);
+      } else {
+        if (btnInstall) btnInstall.style.display = 'none';
+        if (status) {
+          status.innerHTML = '📱 <b>En este dispositivo no necesitás conector ni impresora:</b> usá EcoTicke web directamente para subir o generar comprobantes. <a href="/downloads/EcoTicke-Setup.exe" style="color:#0284c7;">Descargar conector para PC Windows</a>';
+          status.style.color = '#15803d';
+        }
+      }
 
       if (btnInstall) {
         btnInstall.addEventListener('click', async () => {

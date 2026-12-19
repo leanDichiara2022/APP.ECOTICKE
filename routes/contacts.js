@@ -103,11 +103,13 @@ router.get("/search", auth, async (req, res) => {
     }
 
     try {
+        const safeRegex = String(searchValue).trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const contacts = await Contact.find({
             usuario: req.user.id,
             $or: [
-                { phone: { $regex: searchValue, $options: "i" } },
-                { email: { $regex: searchValue, $options: "i" } }
+                { name: { $regex: safeRegex, $options: "i" } },
+                { phone: { $regex: safeRegex, $options: "i" } },
+                { email: { $regex: safeRegex, $options: "i" } }
             ]
         }).limit(10);
 

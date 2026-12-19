@@ -21,7 +21,7 @@
 
   var CONNECTOR = "http://localhost:3005";
   var state = null; // envío en curso
-  var connector = { online: false, physicalPrinters: [], version: null, checkedAt: 0 };
+  var connector = { online: false, supported: false, physicalPrinters: [], version: null, checkedAt: 0 };
 
   /* ---------------- utilidades ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -32,7 +32,21 @@
     if (t) h.Authorization = "Bearer " + t;
     return h;
   }
-  function isMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }
+  function isMobile() {
+    var ua = navigator.userAgent || "";
+    var isIpadOS = /Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || isIpadOS;
+  }
+  function isWindows() {
+    if (isMobile()) return false;
+    var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    var ua = navigator.userAgent || "";
+    return /Win/i.test(plat) || /Windows/i.test(ua);
+  }
+  function isStandalonePwa() {
+    return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  }
+  connector.supported = isWindows();
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -55,11 +69,81 @@
   function mimeFromName(name) {
     var ext = String(name || "").split(".").pop().toLowerCase();
     if (ext === "png") return "image/png";
-    if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+    if (ext === "jpg" || ext === "jpeg" || ext === "jfif") return "image/jpeg";
     if (ext === "webp") return "image/webp";
+    if (ext === "gif") return "image/gif";
+    if (ext === "bmp") return "image/bmp";
+    if (ext === "avif") return "image/avif";
+    if (ext === "heic") return "image/heic";
+    if (ext === "heif") return "image/heif";
     if (ext === "doc") return "application/msword";
     if (ext === "docx") return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     return "application/pdf";
+  }
+
+  function compressImageIfNeeded(file) {
+    var MAX_BYTES = 2.5 * 1024 * 1024;
+    var type = (file && (file.type || mimeFromName(file.name))) || "";
+    if (!file || !/^image\/(jpeg|jpg|png|webp)$/i.test(type) || file.size <= MAX_BYTES) {
+      return Promise.resolve(file);
+    }
+    return new Promise(function (resolve) {
+      var done = false;
+      var tmpUrl = "";
+      var timer = setTimeout(function () { finish(file); }, 8000);
+      function finish(result) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (tmpUrl) { try { URL.revokeObjectURL(tmpUrl); } catch (e) {} }
+        resolve(result || file);
+      }
+      try {
+        tmpUrl = URL.createObjectURL(file);
+        var img = new Image();
+        img.onerror = function () { finish(file); };
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width || 0;
+            var h = img.naturalHeight || img.height || 0;
+            if (!w || !h) return finish(file);
+            var maxSide = 1600;
+            if (w > maxSide || h > maxSide) {
+              var ratio = Math.min(maxSide / w, maxSide / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            var canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext("2d");
+            if (!ctx || !canvas.toBlob) return finish(file);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var baseName = String(file.name || "imagen").replace(/\.[^.]+$/, "") || "imagen";
+            function toJpg(quality, retry) {
+              canvas.toBlob(function (blob) {
+                if (!blob || !blob.size) return finish(file);
+                if (retry && blob.size > 3.5 * 1024 * 1024) {
+                  return toJpg(0.65, false);
+                }
+                if (blob.size < file.size) {
+                  return finish(new File([blob], baseName + ".jpg", { type: "image/jpeg" }));
+                }
+                finish(file);
+              }, "image/jpeg", quality);
+            }
+            toJpg(0.82, true);
+          } catch (err) {
+            finish(file);
+          }
+        };
+        img.src = tmpUrl;
+      } catch (e) {
+        finish(file);
+      }
+    });
   }
 
   /* ------- número de WhatsApp (misma regla que el servidor) ------- */
@@ -86,6 +170,20 @@
 
   /* ---------------- conector local ---------------- */
   function checkConnector(force) {
+    if (!isWindows()) {
+      connector.online = false;
+      connector.supported = false;
+      connector.status = "unsupported_os";
+      connector.printerInstalled = false;
+      connector.driverMissing = false;
+      connector.isDefaultPrinter = false;
+      connector.lastError = null;
+      connector.physicalPrinters = [];
+      connector.checkedAt = Date.now();
+      document.dispatchEvent(new CustomEvent("eco-connector", { detail: connector }));
+      return Promise.resolve(connector);
+    }
+    connector.supported = true;
     if (!force && Date.now() - connector.checkedAt < 10000) return Promise.resolve(connector);
     var qs = "?origin=" + encodeURIComponent(location.origin) + (force ? "&refresh=1" : "");
     return fetchTimeout(CONNECTOR + "/api/printer/status" + qs, {}, 3500)
@@ -251,7 +349,7 @@
           })
             .then(function (r) { return r.ok ? r.json() : { contacts: [] }; })
             .then(function (d) {
-              var list = (d && d.contacts) || [];
+              var list = Array.isArray(d && d.contacts) ? d.contacts : (d && (d._id || d.phone || d.email || d.name) ? [d] : []);
               if (!list.length) { box.style.display = "none"; return; }
               box.innerHTML = "";
               list.slice(0, 6).forEach(function (c) {
@@ -331,11 +429,15 @@
   function startUpload() {
     if (!state || state.uploaded || state.uploadPromise || !state.file) return;
     var my = state;
-    setStatus("☁️ Preparando el link para enviar…");
-    var fd = new FormData();
-    fd.append("archivo", my.file, my.fileName);
-    fd.append("origen", my.source === "spool" ? "conector" : my.source);
-    my.uploadPromise = fetch("/api/pdf/upload", { method: "POST", body: fd, headers: authHeaders(), credentials: "include" })
+    var isBigImg = /^image\/(jpeg|jpg|png|webp)$/i.test(my.file.type || mimeFromName(my.fileName)) && my.file.size > 2.5 * 1024 * 1024;
+    setStatus(isBigImg ? "🗜️ Optimizando imagen para envío rápido…" : "☁️ Preparando el link para enviar…");
+    my.uploadPromise = compressImageIfNeeded(my.file).then(function (uploadFile) {
+      if (state === my && isBigImg) setStatus("☁️ Preparando el link para enviar…");
+      var fd = new FormData();
+      fd.append("archivo", uploadFile, uploadFile.name || my.fileName);
+      fd.append("origen", my.source === "spool" ? "conector" : my.source);
+      return fetch("/api/pdf/upload", { method: "POST", body: fd, headers: authHeaders(), credentials: "include" });
+    })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (!r.ok || !d.fileName) throw new Error(d.error || (r.status === 413 ? "El archivo es demasiado grande (máx. 4 MB)" : "No se pudo subir el archivo"));
@@ -437,7 +539,7 @@
     setOpenLink(state.uploaded ? (state.uploaded.absoluteUrl || (location.origin + state.uploaded.relativeUrl)) : "");
 
     // botones según capacidades
-    var canShare = isMobile() && !!navigator.canShare;
+    var canShare = isMobile() && (!!navigator.canShare || !!navigator.share);
     $("ecoShare").classList.toggle("eco-hidden-el", !canShare);
     $("ecoDl").classList.toggle("eco-wide", !canShare);
     ["ecoWa", "ecoMail", "ecoDl", "ecoShare", "ecoPrint"].forEach(function (id) { $(id).disabled = false; });
@@ -476,7 +578,7 @@
     document.body.style.overflow = "";
     $("ecoPreview").innerHTML = "";
     // limpiar el archivo temporal del spool (la copia en la nube queda para el link)
-    if (my.localPath) {
+    if (my.localPath && isWindows()) {
       fetch(CONNECTOR + "/api/printer/delete-spool", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filePath: my.localPath }),
       }).catch(function () {});
@@ -520,31 +622,7 @@
     catch (e) { setStatus("⚠️ " + e.message, "#b45309"); $("ecoPhone").focus(); return; }
     setFallback("");
 
-    // Abrir la pestaña EN EL MISMO CLIC para que el navegador no la bloquee.
-    // Si el link ya está listo (lo normal: se subió en segundo plano) se abre directo.
-    var win = null;
-    if (my.uploaded) {
-      win = window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(buildMessage(my.uploaded)), "_blank");
-      my._waDirect = true;
-    } else {
-      win = window.open("", "_blank");
-      if (win) { try { win.document.write('<p style="font-family:sans-serif;padding:20px">Abriendo WhatsApp…</p>'); } catch (e) {} }
-    }
-
-    var btn = $("ecoWa");
-    btn.disabled = true;
-    btn.textContent = "⏳ Abriendo WhatsApp…";
-
-    ensureUploaded().then(function (up) {
-      var link = "https://wa.me/" + numero + "?text=" + encodeURIComponent(buildMessage(up));
-      if (win && !win.closed && !my._waDirect) {
-        win.location.href = link;
-      }
-      my._waDirect = false;
-      if (!win) {
-        setFallback('La ventana fue bloqueada por el navegador. <a href="' + esc(link) + '" target="_blank" rel="noopener">👉 Tocá acá para abrir WhatsApp</a>');
-      }
-      // historial + contacto en segundo plano
+    function sendWaHistory(up) {
       fetch("/api/send/whatsapp", {
         method: "POST",
         keepalive: true,
@@ -556,11 +634,60 @@
           extra: ($("ecoExtra") ? $("ecoExtra").value.trim() : "") || my.extra || "",
         }),
       }).catch(function () {});
-      setStatus("✅ WhatsApp abierto con el comprobante. Solo tocá Enviar.", "#15803d");
+    }
+
+    var mobileOrPwa = isMobile() || isStandalonePwa();
+    var btn = $("ecoWa");
+    btn.disabled = true;
+    btn.textContent = my.uploaded ? "⏳ Abriendo WhatsApp…" : "⏳ Preparando comprobante…";
+
+    // Si el link ya está listo (lo normal: se subió en segundo plano), se abre en el mismo clic.
+    if (my.uploaded) {
+      var directLink = "https://wa.me/" + numero + "?text=" + encodeURIComponent(buildMessage(my.uploaded));
+      var directOpened = false;
+      if (isMobile() && isStandalonePwa()) {
+        window.location.href = directLink;
+        directOpened = true;
+      } else {
+        var directWin = window.open(directLink, "_blank");
+        directOpened = !!directWin;
+      }
+      sendWaHistory(my.uploaded);
       markSent("whatsapp");
-      if (win) {
+      if (directOpened) {
+        setStatus("✅ WhatsApp abierto con el comprobante. Solo tocá Enviar.", "#15803d");
         toast("✅ WhatsApp abierto con el comprobante", "ok");
         setTimeout(function () { if (state === my) close(); }, 350);
+      } else {
+        setStatus("✅ Link listo. Tocá el botón de abajo para abrir WhatsApp.", "#15803d");
+        setFallback('La ventana fue bloqueada por el navegador. <a class="eco-btn eco-wa" style="margin-top:6px" href="' + esc(directLink) + '" target="_blank" rel="noopener">👉 Tocá acá para abrir WhatsApp</a>');
+      }
+      btn.disabled = false;
+      btn.textContent = "💬 Enviar por WhatsApp";
+      return;
+    }
+
+    // Si todavía se está subiendo:
+    // - En móvil/tablet/PWA NO abrimos about:blank (evita pestañas trabadas en iOS Safari/PWA)
+    // - En PC preabrimos la pestaña en el mismo clic para evitar bloqueo de popups
+    var win = null;
+    if (!mobileOrPwa) {
+      win = window.open("", "_blank");
+      if (win) { try { win.document.write('<p style="font-family:sans-serif;padding:20px">Abriendo WhatsApp…</p>'); } catch (e) {} }
+    }
+
+    ensureUploaded().then(function (up) {
+      var link = "https://wa.me/" + numero + "?text=" + encodeURIComponent(buildMessage(up));
+      sendWaHistory(up);
+      markSent("whatsapp");
+      if (!mobileOrPwa && win && !win.closed) {
+        win.location.href = link;
+        setStatus("✅ WhatsApp abierto con el comprobante. Solo tocá Enviar.", "#15803d");
+        toast("✅ WhatsApp abierto con el comprobante", "ok");
+        setTimeout(function () { if (state === my) close(); }, 350);
+      } else {
+        setStatus("✅ Link listo. Tocá el botón de abajo para abrir WhatsApp.", "#15803d");
+        setFallback('<a class="eco-btn eco-wa" style="margin-top:6px" href="' + esc(link) + '" target="_blank" rel="noopener">👉 Tocá acá para abrir WhatsApp</a>');
       }
     }).catch(function (e) {
       if (win && !win.closed) win.close();
@@ -600,7 +727,7 @@
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); });
     }).then(function (res) {
       if (!res.ok || !res.d.success) throw Object.assign(new Error(res.d.error || "No se pudo enviar el email"), { mailFallback: true });
-      setStatus("✅ Email enviado a " + email + (res.d.adjunto ? " (con el PDF adjunto)" : ""), "#15803d");
+      setStatus("✅ Email enviado a " + email + (res.d.adjunto ? " (con el archivo adjunto)" : ""), "#15803d");
       toast("✅ Email enviado", "ok");
       markSent("email");
       setTimeout(function () { if (state === my) close(); }, 500);
@@ -713,7 +840,14 @@
   }
 
   function listenConnector() {
-    if (typeof EventSource === "undefined") return;
+    if (!isWindows() || typeof EventSource === "undefined") {
+      connector.supported = isWindows();
+      connector.online = false;
+      connector.status = "unsupported_os";
+      document.dispatchEvent(new CustomEvent("eco-connector", { detail: connector }));
+      return;
+    }
+    connector.supported = true;
     bindFocusReconnect();
     try { if (es) es.close(); } catch (e) {}
     es = new EventSource(CONNECTOR + "/api/printer/events?origin=" + encodeURIComponent(location.origin));
@@ -765,6 +899,8 @@
     handleSpoolParam: handleSpoolParam,
     checkConnector: checkConnector,
     connector: connector,
+    isWindows: isWindows,
+    isMobile: isMobile,
     normalizarNumero: normalizarNumero,
     toast: toast,
   };
