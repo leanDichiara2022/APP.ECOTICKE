@@ -48,7 +48,7 @@
         "nsis"
       ],
       "icon": "assets/icon.png",
-      "requestedExecutionLevel": "requireAdministrator"
+      "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {
       "artifactName": "EcoTicke-Setup.exe",

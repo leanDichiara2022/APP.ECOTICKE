@@ -85,22 +85,74 @@ jobs:
           Write-Host "Ejecutando conector instalado: $appExe"
           $env:ECOTICKE_NO_AUTOSTART = "1"
           $env:ECOTICKE_NO_PROMPT = "1"
+          $env:ELECTRON_ENABLE_LOGGING = "1"
           Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-          $appProc = Start-Process -FilePath $appExe -ArgumentList "--oculto" -PassThru
+          $outLog = Join-Path $env:TEMP "ecoticke-stdout.log"
+          $errLog = Join-Path $env:TEMP "ecoticke-stderr.log"
+          Remove-Item $outLog, $errLog -ErrorAction SilentlyContinue
+          $appProc = Start-Process -FilePath $appExe -ArgumentList "--oculto" -RedirectStandardOutput $outLog -RedirectStandardError $errLog -PassThru
+          Write-Host "PID inicial: $($appProc.Id)"
 
           $status = $null
+          $lastErr = ""
           for ($i = 0; $i -lt 40; $i++) {
-            Start-Sleep -Milliseconds 500
+            Start-Sleep -Milliseconds 1000
+            if ($appProc.HasExited -and $i -ge 2) {
+              $procs = Get-Process -Name "EcoTicke" -ErrorAction SilentlyContinue
+              if (-not $procs) {
+                $lastErr = "El proceso EcoTicke termino prematuramente con exit code $($appProc.ExitCode)"
+                break
+              }
+            }
             try {
-              $status = Invoke-RestMethod -Uri "http://127.0.0.1:3005/api/printer/status?refresh=1" -TimeoutSec 5
+              $status = Invoke-RestMethod -Uri "http://127.0.0.1:3005/api/printer/status?refresh=1" -TimeoutSec 20
               if ($status.success) { break }
-            } catch {}
+            } catch {
+              $lastErr = $_.Exception.Message
+            }
           }
-          if (-not $status) { throw "El conector no respondio en http://127.0.0.1:3005/api/printer/status" }
+          if (-not $status) {
+            Write-Host "=== DIAGNOSTICO DE FALLO ==="
+            Write-Host "Ultimo error HTTP: $lastErr"
+            Write-Host "--- Procesos EcoTicke ---"
+            Get-Process -Name "EcoTicke" -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime
+            Write-Host "--- Conexiones puerto 3005 ---"
+            Get-NetTCPConnection -LocalPort 3005 -ErrorAction SilentlyContinue | Format-Table LocalAddress, LocalPort, State, OwningProcess
+            Write-Host "--- STDOUT ---"
+            if (Test-Path $outLog) { Get-Content $outLog -ErrorAction SilentlyContinue }
+            Write-Host "--- STDERR ---"
+            if (Test-Path $errLog) { Get-Content $errLog -ErrorAction SilentlyContinue }
+            Write-Host "--- install.log ---"
+            if (Test-Path "C:\ProgramData\TickECO\install.log") { Get-Content "C:\ProgramData\TickECO\install.log" -ErrorAction SilentlyContinue }
+            throw "El conector no respondio en http://127.0.0.1:3005/api/printer/status ($lastErr)"
+          }
           Write-Host "Status JSON: $($status | ConvertTo-Json -Compress)"
           if ($status.status -ne "ready" -or -not $status.printerInstalled -or $status.driverMissing) {
             throw "Estado inesperado del conector: $($status | ConvertTo-Json -Compress)"
           }
+
+          Write-Host "=== 5b) Prueba de captura de impresion en C:\ProgramData\TickECO\spool ==="
+          $samplePdf = "C:\ProgramData\TickECO\spool\test-vm.pdf"
+          $pdfContent = "%PDF-1.4`n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj`n2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj`ntrailer<</Root 1 0 R>>`n%%EOF"
+          [System.IO.File]::WriteAllText($samplePdf, $pdfContent, [System.Text.Encoding]::ASCII)
+          $captured = $null
+          for ($k = 0; $k -lt 20; $k++) {
+            Start-Sleep -Milliseconds 500
+            try {
+              $lat = Invoke-RestMethod -Uri "http://127.0.0.1:3005/api/printer/latest" -TimeoutSec 5
+              if ($lat.success -and $lat.latest) {
+                $captured = $lat.latest
+                break
+              }
+            } catch {}
+          }
+          Write-Host "Archivo capturado: $captured"
+          if (-not $captured -or -not (Test-Path $captured)) {
+            Write-Host "--- install.log tras prueba de captura ---"
+            if (Test-Path "C:\ProgramData\TickECO\install.log") { Get-Content "C:\ProgramData\TickECO\install.log" -ErrorAction SilentlyContinue }
+            throw "No se capturo el PDF de prueba desde C:\ProgramData\TickECO\spool"
+          }
+          Remove-Item $samplePdf, $captured -ErrorAction SilentlyContinue
 
           Get-Process -Name "EcoTicke" -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 2
@@ -115,7 +167,12 @@ jobs:
           }
           $uProc = Start-Process -FilePath $uninst -ArgumentList "/S" -Wait -PassThru
           Write-Host "Exit code desinstalador: $($uProc.ExitCode)"
-          Start-Sleep -Seconds 3
+          for ($w = 0; $w -lt 15; $w++) {
+            $rp = Get-Printer -Name "Impresora TickECO" -ErrorAction SilentlyContinue
+            $rport = Get-PrinterPort -Name $expectedPort -ErrorAction SilentlyContinue
+            if (-not $rp -and -not $rport) { break }
+            Start-Sleep -Seconds 1
+          }
 
           $remPrinter = Get-Printer -Name "Impresora TickECO" -ErrorAction SilentlyContinue
           $remPort = Get-PrinterPort -Name $expectedPort -ErrorAction SilentlyContinue

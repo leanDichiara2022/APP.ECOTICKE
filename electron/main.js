@@ -71,6 +71,13 @@ function logInstall(level, message) {
   else console.log(line.trim());
 }
 
+process.on("uncaughtException", (err) => {
+  logInstall("ERROR", `uncaughtException: ${(err && err.stack) || err}`);
+});
+process.on("unhandledRejection", (err) => {
+  logInstall("ERROR", `unhandledRejection: ${(err && err.stack) || err}`);
+});
+
 function getPowerShellPath() {
   const winDir = process.env.WINDIR || "C:\\Windows";
   const sysNative = path.join(winDir, "SysNative", "WindowsPowerShell", "v1.0", "powershell.exe");
@@ -121,6 +128,7 @@ async function openPanel(route = "/main") {
 
 /* ---------------- una sola instancia ---------------- */
 if (!app.requestSingleInstanceLock()) {
+  logInstall("WARN", "Otra instancia de EcoTicke ya está en ejecución; esta instancia sale.");
   app.quit();
 } else {
   app.on("second-instance", () => {
@@ -137,6 +145,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(async () => {
+    logInstall("INFO", `app.whenReady iniciado (v${app.getVersion()}, packaged=${app.isPackaged}, args=${JSON.stringify(process.argv.slice(1))})`);
     if (process.platform === "win32") app.setAppUserModelId("com.ecoticke.app");
     try {
       fs.mkdirSync(CAPTURE_DIR, { recursive: true });
@@ -144,14 +153,33 @@ if (!app.requestSingleInstanceLock()) {
       logInstall("ERROR", `No se pudo crear carpeta spool '${CAPTURE_DIR}': ${e.message}`);
     }
 
-    // Arrancar con Windows (solo en la versión instalada; ECOTICKE_NO_AUTOSTART=1 lo desactiva para pruebas)
+    // 1. Levantar primero el micro-servidor :3005 para respuesta inmediata
+    startLocalServer();
+
+    // 2. Arrancar con Windows (solo en la versión instalada; ECOTICKE_NO_AUTOSTART=1 lo desactiva para pruebas)
     if (app.isPackaged && !process.env.ECOTICKE_NO_AUTOSTART) {
-      app.setLoginItemSettings({ openAtLogin: true, args: ["--oculto"] });
+      try {
+        app.setLoginItemSettings({ openAtLogin: true, args: ["--oculto"] });
+      } catch (e) {
+        logInstall("WARN", `No se pudo configurar inicio automático: ${e.message}`);
+      }
     }
 
-    createTray();
-    startLocalServer();
-    startPrinterWatcher();
+    // 3. Bandeja del sistema (no debe impedir que el conector funcione si falla en sesión sin explorer)
+    try {
+      createTray();
+    } catch (e) {
+      logInstall("WARN", `No se pudo crear el ícono de bandeja: ${e.message}`);
+    }
+
+    // 4. Vigilancia de spool
+    try {
+      startPrinterWatcher();
+    } catch (e) {
+      logInstall("ERROR", `No se pudo iniciar el watcher de impresión: ${e.message}`);
+    }
+
+    // 5. Verificar / instalar impresora virtual y buscar actualizaciones
     await installPrinterAuto(false);
     checkForUpdate(false);
     setInterval(() => checkForUpdate(false), 6 * 60 * 60 * 1000);
@@ -159,6 +187,8 @@ if (!app.requestSingleInstanceLock()) {
     if (!process.argv.includes("--oculto") && printerStatus.installed) {
       notify("EcoTicke Conector activo", "Imprimí a 'Impresora TickECO' y se abre la vista previa para mandar por WhatsApp o Email. No hace falta impresora.");
     }
+  }).catch((e) => {
+    logInstall("ERROR", `Fallo en app.whenReady: ${(e && e.stack) || e}`);
   });
 }
 
@@ -189,41 +219,45 @@ function getPrinterStatusLabel() {
 
 function refreshTrayMenu() {
   if (!tray) return;
-  const items = [
-    { label: `EcoTicke Conector v${app.getVersion()}`, enabled: false },
-    { label: getPrinterStatusLabel(), enabled: false },
-    { label: sseClients.length ? `🟢 Panel conectado (${sseClients.length})` : "⚪ Panel no abierto (se abre solo al imprimir)", enabled: false },
-    { type: "separator" },
-    { label: "Abrir panel EcoTicke", click: () => openPanel("/main") },
-    { label: "Imprimir prueba (sin papel)", click: () => createTestPrint().catch((e) => notify("No se pudo crear la prueba", e.message)) },
-    {
-      label: "⭐ Fijar como impresora predeterminada",
-      enabled: printerStatus.installed,
-      click: async () => {
-        const ok = await setEcoTickeAsDefaultPrinter(false);
-        if (ok) notify("Impresora predeterminada", `'${PRINTER_NAME}' quedó fijada como predeterminada en Windows.`);
-        else notify("No se pudo fijar", "Probá reparando la impresora virtual desde este mismo menú.");
+  try {
+    const items = [
+      { label: `EcoTicke Conector v${app.getVersion()}`, enabled: false },
+      { label: getPrinterStatusLabel(), enabled: false },
+      { label: sseClients.length ? `🟢 Panel conectado (${sseClients.length})` : "⚪ Panel no abierto (se abre solo al imprimir)", enabled: false },
+      { type: "separator" },
+      { label: "Abrir panel EcoTicke", click: () => openPanel("/main") },
+      { label: "Imprimir prueba (sin papel)", click: () => createTestPrint().catch((e) => notify("No se pudo crear la prueba", e.message)) },
+      {
+        label: "⭐ Fijar como impresora predeterminada",
+        enabled: printerStatus.installed,
+        click: async () => {
+          const ok = await setEcoTickeAsDefaultPrinter(false);
+          if (ok) notify("Impresora predeterminada", `'${PRINTER_NAME}' quedó fijada como predeterminada en Windows.`);
+          else notify("No se pudo fijar", "Probá reparando la impresora virtual desde este mismo menú.");
+        },
       },
-    },
-    { label: "Ver carpeta de capturas", click: () => shell.openPath(CAPTURE_DIR) },
-    { label: "🔧 Reparar / Reinstalar impresora virtual", click: () => installPrinterAuto(true) },
-    { label: "📄 Ver log de instalación", click: () => shell.openPath(INSTALL_LOG) },
-    { label: "Guía de instalación", click: () => openPanel("/guias/instalar-conector-windows") },
-    { type: "separator" },
-    updateInfo
-      ? { label: `⬆️ Descargar versión ${updateInfo.version}`, click: async () => shell.openExternal(updateInfo.url || (await resolvePanelUrl()) + "/downloads/EcoTicke-Setup.exe") }
-      : { label: "Buscar actualización", click: () => checkForUpdate(true) },
-    {
-      label: "Iniciar con Windows",
-      type: "checkbox",
-      checked: app.getLoginItemSettings().openAtLogin,
-      enabled: app.isPackaged,
-      click: (mi) => app.setLoginItemSettings({ openAtLogin: mi.checked, args: ["--oculto"] }),
-    },
-    { type: "separator" },
-    { label: "Salir", click: () => { app.exit(0); } },
-  ];
-  tray.setContextMenu(Menu.buildFromTemplate(items));
+      { label: "Ver carpeta de capturas", click: () => shell.openPath(CAPTURE_DIR) },
+      { label: "🔧 Reparar / Reinstalar impresora virtual", click: () => installPrinterAuto(true) },
+      { label: "📄 Ver log de instalación", click: () => shell.openPath(INSTALL_LOG) },
+      { label: "Guía de instalación", click: () => openPanel("/guias/instalar-conector-windows") },
+      { type: "separator" },
+      updateInfo
+        ? { label: `⬆️ Descargar versión ${updateInfo.version}`, click: async () => shell.openExternal(updateInfo.url || (await resolvePanelUrl()) + "/downloads/EcoTicke-Setup.exe") }
+        : { label: "Buscar actualización", click: () => checkForUpdate(true) },
+      {
+        label: "Iniciar con Windows",
+        type: "checkbox",
+        checked: app.getLoginItemSettings().openAtLogin,
+        enabled: app.isPackaged,
+        click: (mi) => app.setLoginItemSettings({ openAtLogin: mi.checked, args: ["--oculto"] }),
+      },
+      { type: "separator" },
+      { label: "Salir", click: () => { app.exit(0); } },
+    ];
+    tray.setContextMenu(Menu.buildFromTemplate(items));
+  } catch (e) {
+    logInstall("WARN", `refreshTrayMenu falló: ${e.message}`);
+  }
 }
 
 function notify(title, body) {
@@ -298,12 +332,16 @@ $res = [ordered]@{
   driverName = $null
   portOk = $false
   isDefault = $false
+  printers = @()
+  defaultPrinter = $null
   error = $null
 }
 try {
   $drv = Get-PrinterDriver -Name $driverName -ErrorAction SilentlyContinue
   $res.driverPresent = [bool]$drv
-  $prn = Get-Printer -Name $printerName -ErrorAction SilentlyContinue
+  $allPrn = @(Get-Printer -ErrorAction SilentlyContinue)
+  $res.printers = @($allPrn | ForEach-Object { [string]$_.Name })
+  $prn = $allPrn | Where-Object { $_.Name -eq $printerName } | Select-Object -First 1
   if ($prn) {
     $res.printerExists = $true
     $res.portName = [string]$prn.PortName
@@ -311,13 +349,16 @@ try {
     $res.portOk = ($prn.PortName -eq $expectedPort -or $prn.PortName -eq $legacyPort) -and ($prn.DriverName -eq $driverName)
   }
   $def = Get-CimInstance -ClassName Win32_Printer -Filter "Default = TRUE" -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($def -and $def.Name -eq $printerName) {
-    $res.isDefault = $true
+  if ($def) {
+    $res.defaultPrinter = [string]$def.Name
+    if ($def.Name -eq $printerName) {
+      $res.isDefault = $true
+    }
   }
 } catch {
   $res.error = $_.Exception.Message
 }
-$res | ConvertTo-Json -Compress
+$res | ConvertTo-Json -Compress -Depth 3
 `;
   const r = await runPowerShell(script, 15000);
   const raw = r.stdout.trim();
@@ -341,6 +382,11 @@ $res | ConvertTo-Json -Compress
     refreshTrayMenu();
     return printerStatus;
   }
+
+  const allNames = Array.isArray(parsed.printers) ? parsed.printers : (parsed.printers ? [String(parsed.printers)] : []);
+  const physical = allNames.filter((n) => n && !VIRTUAL_RE.test(n));
+  const defPhys = parsed.defaultPrinter && !VIRTUAL_RE.test(parsed.defaultPrinter) ? parsed.defaultPrinter : null;
+  physicalCache = { at: Date.now(), list: physical, defaultName: defPhys };
 
   const installed = !!(parsed.printerExists && parsed.portOk);
   let lastError = parsed.error || null;
@@ -607,7 +653,11 @@ async function deliver(filePath) {
   } else {
     const base = await resolvePanelUrl();
     console.log("Sin panel abierto: abriendo navegador en", base);
-    shell.openExternal(`${base}/main?spool=${encodeURIComponent(filePath)}`);
+    if (process.env.ECOTICKE_NO_PROMPT !== "1") {
+      shell.openExternal(`${base}/main?spool=${encodeURIComponent(filePath)}`);
+    } else {
+      logInstall("INFO", `Modo prueba sin navegador: captura lista en '${filePath}'`);
+    }
   }
 }
 
@@ -763,12 +813,11 @@ async function handleRequest(req, res) {
         if (force || !printerStatus.checked || Date.now() - printerStatus.checkedAt > 10000) {
           await verifyPrinterState();
         }
-        const phys = await getPhysicalPrinters(false);
         return json(res, 200, {
           success: true,
           ...getPublicPrinterStatusPayload(),
           version: app.getVersion(),
-          physicalPrinters: phys.list,
+          physicalPrinters: physicalCache.list || [],
           panelesConectados: sseClients.length,
           panelUrl: await resolvePanelUrl(),
           lastPanelOrigin,
@@ -825,25 +874,26 @@ function startLocalServer() {
   httpServers.push(serverV4);
 
   serverV4.on("error", (e) => {
+    logInstall("ERROR", `Error en servidor local IPv4 :${PORT}: ${e.code || ""} ${e.message}`);
     if (e.code === "EADDRINUSE") {
       notify("EcoTicke Conector", "El puerto 3005 está ocupado (¿hay otra versión abierta?). Cerrala desde el ícono de la bandeja y volvé a abrir EcoTicke.");
       setTimeout(() => { try { serverV4.listen(PORT, "127.0.0.1"); } catch (_) {} }, 15000);
-    } else {
-      console.error("Error en servidor local IPv4:", e);
     }
   });
 
   serverV4.listen(PORT, "127.0.0.1", () => {
-    console.log(`Conector EcoTicke escuchando en http://127.0.0.1:${PORT}`);
+    logInstall("INFO", `Servidor local escuchando en http://127.0.0.1:${PORT}`);
   });
 
   // Loopback IPv6 opcional (::1) por si algún cliente resuelve localhost como ::1
   const serverV6 = http.createServer(handleRequest);
   httpServers.push(serverV6);
-  serverV6.on("error", () => {});
+  serverV6.on("error", (e) => {
+    logInstall("WARN", `Servidor local IPv6 [::1]:${PORT} no disponible: ${e.code || e.message}`);
+  });
   try {
     serverV6.listen(PORT, "::1", () => {
-      console.log(`Conector EcoTicke escuchando también en http://[::1]:${PORT}`);
+      logInstall("INFO", `Servidor local escuchando también en http://[::1]:${PORT}`);
     });
   } catch (_) {}
 }
